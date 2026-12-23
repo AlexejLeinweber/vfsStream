@@ -29,19 +29,10 @@ use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\File.
- */
 class FileTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     protected File $file;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->file = VfsStream::newFile('foo');
@@ -289,9 +280,6 @@ class FileTestCase extends TestCase
         self::assertSame(0, $this->file->getBytesRead());
     }
 
-    /**
-     * test writing data into the file
-     */
     #[Test]
     public function writeReturnsAmountsOfBytesWritten(): void
     {

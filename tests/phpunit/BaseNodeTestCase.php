@@ -19,9 +19,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\BaseNode.
- */
 class BaseNodeTestCase extends TestCase
 {
     private const int OTHER = -1;

@@ -16,20 +16,11 @@ use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\Directory with names given as integers.
- */
 #[Small]
 class DirectoryWithNumericNameTestCase extends TestCase
 {
-    /**
-     * access to root directory
-     */
     protected Directory $rootDirectory;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->rootDirectory = VfsStream::newDirectory('/');

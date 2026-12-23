@@ -20,19 +20,10 @@ use function str_repeat;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\Content\LargeFileContent.
- */
 class LargeFileContentTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     private LargeFileContent $largeFileContent;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->largeFileContent = new LargeFileContent(100);

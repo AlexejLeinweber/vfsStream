@@ -14,24 +14,14 @@ namespace Alein\VfsStream;
 use ArrayIterator;
 use Iterator;
 
-/**
- * Directory container.
- */
 final class DotDirectory extends Directory
 {
-    /**
-     * returns iterator for the children
-     *
-     * @return Iterator<string, Node>
-     */
+    /** @return Iterator<string, Node> */
     public function getIterator(): Iterator
     {
         return new ArrayIterator([]);
     }
 
-    /**
-     * checks whether dir is a dot dir
-     */
     public function isDot(): bool
     {
         return true;

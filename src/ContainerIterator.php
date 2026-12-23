@@ -18,28 +18,12 @@ use function current;
 use function next;
 use function reset;
 
-/**
- * Iterator for children of a directory container.
- *
- * @implements Iterator<string, Node>
- */
+/** @implements Iterator<string, Node> */
 final class ContainerIterator implements Iterator
 {
-    /**
-     * list of children from container to iterate over
-     *
-     * @var  Node[]
-     */
-    protected array $children;
-
-    /**
-     * constructor
-     *
-     * @param  Node[] $children
-     */
-    public function __construct(array $children)
+    /** @param  Node[] $children */
+    public function __construct(protected array $children)
     {
-        $this->children = $children;
         if (VfsStream::useDotfiles()) {
             array_unshift($this->children, new DotDirectory('.'), new DotDirectory('..'));
         }
@@ -47,17 +31,11 @@ final class ContainerIterator implements Iterator
         reset($this->children);
     }
 
-    /**
-     * resets children pointer
-     */
     public function rewind(): void
     {
         reset($this->children);
     }
 
-    /**
-     * returns the current child
-     */
     public function current(): Node|null
     {
         $child = current($this->children);
@@ -68,9 +46,6 @@ final class ContainerIterator implements Iterator
         return $child;
     }
 
-    /**
-     * returns the name of the current child
-     */
     public function key(): string|null
     {
         $child = current($this->children);
@@ -81,17 +56,11 @@ final class ContainerIterator implements Iterator
         return $child->getName();
     }
 
-    /**
-     * iterates to next child
-     */
     public function next(): void
     {
         next($this->children);
     }
 
-    /**
-     * checks if the current value is valid
-     */
     public function valid(): bool
     {
         return current($this->children) !== false;

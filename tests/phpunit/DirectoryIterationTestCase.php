@@ -30,16 +30,10 @@ use function rewinddir;
 
 use const DIRECTORY_SEPARATOR;
 
-/**
- * Test for directory iteration.
- */
 #[Group('dir')]
 #[Group('iteration')]
 class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
 {
-    /**
-     * clean up test environment
-     */
     protected function tearDown(): void
     {
         VfsStream::enableDotfiles();

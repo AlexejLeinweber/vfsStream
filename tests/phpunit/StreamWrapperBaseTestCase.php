@@ -16,31 +16,13 @@ use Alein\VfsStream\File;
 use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 abstract class StreamWrapperBaseTestCase extends TestCase
 {
-    /**
-     * root directory
-     */
     protected Directory $root;
-    /**
-     * sub directory
-     */
     protected Directory $subdir;
-    /**
-     * a file
-     */
     protected File $fileInSubdir;
-    /**
-     * another file
-     */
     protected File $fileInRoot;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup();

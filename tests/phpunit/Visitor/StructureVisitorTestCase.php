@@ -16,9 +16,6 @@ use Alein\VfsStream\Visitor\StructureVisitor;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\Visitor\StructureVisitor.
- */
 class StructureVisitorTestCase extends TestCase
 {
     private StructureVisitor $structureVisitor;

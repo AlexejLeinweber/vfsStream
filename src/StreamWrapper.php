@@ -58,16 +58,9 @@ class StreamWrapper
     /** @deprecated use AccessMode::ReadWrite instead */
     public const int ALL = AccessMode::ReadWrite->value;
 
-    /**
-     * The current context or null if none passed.
-     *
-     * @var resource|null
-     */
+    /** @var resource|null */
     public $context;
 
-    /**
-     * switch whether class has already been registered as stream wrapper or not
-     */
     protected static bool $registered = false;
 
     private static FileSystem|null $fileSystem = null;
@@ -78,8 +71,6 @@ class StreamWrapper
     private Iterator|null $dirIterator = null;
 
     /**
-     * method to register the stream wrapper
-     *
      * Please be aware that a call to this method will reset the root element
      * to null.
      * If the stream is already registered the method returns silently. If there
@@ -105,8 +96,6 @@ class StreamWrapper
     }
 
     /**
-     * Unregisters a previously registered URL wrapper for the vfs scheme.
-     *
      * If this stream wrapper wasn't registered, the method returns silently.
      *
      * If unregistering fails, or if the URL wrapper for vfs:// was not
@@ -136,9 +125,6 @@ class StreamWrapper
         self::$registered = false;
     }
 
-    /**
-     * sets the root content
-     */
     public static function setRoot(Directory $root): Directory
     {
         self::fileSystem()->setRoot($root);
@@ -146,17 +132,11 @@ class StreamWrapper
         return $root;
     }
 
-    /**
-     * returns the root content
-     */
     public static function getRoot(): Directory|null
     {
         return self::fileSystem()->root();
     }
 
-    /**
-     * sets quota for disk space
-     */
     public static function setQuota(Quota $quota): void
     {
         self::fileSystem()->setQuota($quota);
@@ -167,14 +147,6 @@ class StreamWrapper
         return self::$fileSystem ??= new FileSystem();
     }
 
-    /**
-     * open the stream
-     *
-     * @param string      $path        the path to open
-     * @param string      $mode        mode for opening
-     * @param int         $options     options for opening
-     * @param string|null $opened_path full path that was actually opened
-     */
     public function stream_open(string $path, string $mode, int $options, string|null $opened_path = null): bool
     {
         $openMode = OpenMode::tryFrom(str_replace(['t', 'b', '+'], '', $mode));
@@ -205,97 +177,59 @@ class StreamWrapper
         return true;
     }
 
-    /**
-     * closes the stream
-     */
     public function stream_close(): void
     {
         $this->openedFile()->lock($this, LOCK_UN);
     }
 
-    /**
-     * read the stream up to $count bytes
-     *
-     * @param int $count amount of bytes to read
-     */
     public function stream_read(int $count): string
     {
         return $this->openedFile()->read($count);
     }
 
-    /**
-     * writes data into the stream
-     *
-     * @return  int     amount of bytes written
-     */
+    /** @return  int     amount of bytes written */
     public function stream_write(string $data): int
     {
         return $this->openedFile()->write($data);
     }
 
-    /**
-     * truncates a file to a given length
-     *
-     * @param int $size length to truncate file to
-     */
     public function stream_truncate(int $size): bool
     {
         return $this->openedFile()->truncate($size);
     }
 
-    /**
-     * sets metadata like owner, user or permissions
-     */
     public function stream_metadata(string $path, int $option, mixed $var): bool
     {
         return self::fileSystem()->changeMetadata(Path::ofUrl($path), $option, $var);
     }
 
-    /**
-     * checks whether stream is at end of file
-     */
     public function stream_eof(): bool
     {
         return $this->openedFile()->eof();
     }
 
-    /**
-     * returns the current position of the stream
-     */
     public function stream_tell(): int
     {
         return $this->openedFile()->tell();
     }
 
-    /**
-     * seeks to the given offset
-     */
     public function stream_seek(int $offset, int $whence): bool
     {
         return $this->openedFile()->seek($offset, $whence);
     }
 
-    /**
-     * flushes unstored data into storage
-     */
     public function stream_flush(): bool
     {
         return true;
     }
 
-    /**
-     * returns status of stream
-     *
-     * @return array<int|string, int>|false
-     */
+    /** @return array<int|string, int>|false */
     public function stream_stat(): array|false
     {
         return $this->openedFile()->stat();
     }
 
     /**
-     * retrieve the underlaying resource
-     *
      * Please note that this method always returns false as there is no
      * underlaying resource to return.
      */
@@ -304,9 +238,6 @@ class StreamWrapper
         return false;
     }
 
-    /**
-     * set lock status for stream
-     */
     public function stream_lock(int $operation): bool
     {
         if ((LOCK_NB & $operation) === LOCK_NB) {
@@ -326,43 +257,27 @@ class StreamWrapper
         return false;
     }
 
-    /**
-     * remove the data under the given path
-     */
     public function unlink(string $path): bool
     {
         return self::fileSystem()->unlink(Path::ofUrl($path), $path);
     }
 
-    /**
-     * rename from one path to another
-     */
     public function rename(string $path_from, string $path_to): bool
     {
         return self::fileSystem()->rename(Path::ofUrl($path_from), Path::ofUrl($path_to));
     }
 
-    /**
-     * creates a new directory
-     */
     public function mkdir(string $path, int $mode, int $options): bool
     {
         return self::fileSystem()->mkdir(Path::ofUrl($path), $mode, $options);
     }
 
-    /**
-     * removes a directory
-     *
-     * @todo    consider $options with STREAM_MKDIR_RECURSIVE
-     */
+    /** @todo    consider $options with STREAM_MKDIR_RECURSIVE */
     public function rmdir(string $path, int $options): bool
     {
         return self::fileSystem()->rmdir(Path::ofUrl($path));
     }
 
-    /**
-     * opens a directory
-     */
     public function dir_opendir(string $path, int $options): bool
     {
         $dir = self::fileSystem()->findDirectory(Path::ofUrl($path));
@@ -375,9 +290,6 @@ class StreamWrapper
         return true;
     }
 
-    /**
-     * reads directory contents
-     */
     public function dir_readdir(): string|false
     {
         $iterator = $this->openedDirectory();
@@ -391,9 +303,6 @@ class StreamWrapper
         return $name;
     }
 
-    /**
-     * reset directory iteration
-     */
     public function dir_rewinddir(): bool
     {
         $this->openedDirectory()->rewind();
@@ -401,9 +310,6 @@ class StreamWrapper
         return true;
     }
 
-    /**
-     * closes directory
-     */
     public function dir_closedir(): bool
     {
         $this->dirIterator = null;
@@ -411,14 +317,7 @@ class StreamWrapper
         return true;
     }
 
-    /**
-     * returns status of url
-     *
-     * @param string $path  path of url to return status for
-     * @param int    $flags flags set by the stream API
-     *
-     * @return array<int|string, int>|false
-     */
+    /** @return array<int|string, int>|false */
     public function url_stat(string $path, int $flags): array|false
     {
         return self::fileSystem()->stat(Path::ofUrl($path), $path, $flags);

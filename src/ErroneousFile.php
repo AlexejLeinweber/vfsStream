@@ -25,10 +25,7 @@ use const SEEK_SET;
  */
 final class ErroneousFile extends File
 {
-    /**
-     * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
-     * @param int|null $permissions   optional
-     */
+    /** @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message'] */
     public function __construct(string $name, private readonly array $errorMessages, int|null $permissions = null)
     {
         parent::__construct($name, $permissions);
@@ -157,9 +154,7 @@ final class ErroneousFile extends File
         return parent::size();
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    /** @param resource|StreamWrapper $resource */
     public function lock($resource, int $operation): bool
     {
         if (isset($this->errorMessages['lock'])) {

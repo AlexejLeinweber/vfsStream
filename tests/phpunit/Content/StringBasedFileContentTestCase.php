@@ -19,19 +19,10 @@ use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\Content\StringBasedFileContent.
- */
 class StringBasedFileContentTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     private StringBasedFileContent $stringBasedFileContent;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->stringBasedFileContent = new StringBasedFileContent('foobarbaz');

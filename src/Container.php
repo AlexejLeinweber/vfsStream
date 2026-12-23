@@ -20,35 +20,16 @@ use IteratorAggregate;
  */
 interface Container extends IteratorAggregate
 {
-    /**
-     * adds child to the directory
-     */
     public function addChild(Node $child): void;
 
-    /**
-     * removes child from the directory
-     */
     public function removeChild(string $name): bool;
 
-    /**
-     * checks whether the container contains a child with the given name
-     */
     public function hasChild(string $name): bool;
 
-    /**
-     * returns the child with the given name
-     */
     public function getChild(string $name): Node|null;
 
-    /**
-     * checks whether directory contains any children
-     */
     public function hasChildren(): bool;
 
-    /**
-     * returns a list of children for this directory
-     *
-     * @return  Node[]
-     */
+    /** @return  Node[] */
     public function getChildren(): array;
 }

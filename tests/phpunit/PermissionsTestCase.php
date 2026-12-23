@@ -22,9 +22,6 @@ use function chmod;
 use function chown;
 use function touch;
 
-/**
- * Test for permissions related functionality.
- */
 #[Group('permissions')]
 class PermissionsTestCase extends TestCase
 {
@@ -32,9 +29,6 @@ class PermissionsTestCase extends TestCase
 
     private Directory $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup(

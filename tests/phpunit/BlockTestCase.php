@@ -20,9 +20,6 @@ use PHPUnit\Framework\TestCase;
 
 use function filetype;
 
-/**
- * Test for Alein\VfsStream\Block.
- */
 class BlockTestCase extends TestCase
 {
     #[Test]
@@ -55,20 +52,14 @@ class BlockTestCase extends TestCase
         self::assertSame('foo', (new Block('foo'))->getName());
     }
 
-    /**
-     * tests how external functions see this object
-     */
     #[Test]
-    public function external(): void
+    public function filetypeOfBlockIsBlock(): void
     {
         $root = VfsStream::setup('root');
         $root->addChild(VfsStream::newBlock('foo'));
         self::assertSame('block', filetype(VfsStream::url('root/foo')));
     }
 
-    /**
-     * tests adding a complex structure
-     */
     #[Test]
     public function addStructure(): void
     {

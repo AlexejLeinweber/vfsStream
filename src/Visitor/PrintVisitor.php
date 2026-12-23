@@ -28,20 +28,9 @@ use const STDOUT;
  */
 class PrintVisitor extends BaseVisitor
 {
-    /**
-     * target to write output to
-     *
-     * @var  resource
-     */
-    protected $out;
-    /**
-     * current depth in directory tree
-     */
     protected int $depth = 0;
 
     /**
-     * constructor
-     *
      * If no file pointer given it will fall back to STDOUT.
      *
      * @param   resource $out optional
@@ -50,20 +39,14 @@ class PrintVisitor extends BaseVisitor
      *
      * @api
      */
-    public function __construct($out = STDOUT)
+    public function __construct(protected $out = STDOUT)
     {
         if (! is_resource($out) || get_resource_type($out) !== 'stream') {
             throw new InvalidArgumentException('Given filepointer is not a resource of type stream');
         }
-
-        $this->out = $out;
     }
 
-    /**
-     * visit a file and process it
-     *
-     * @return  PrintVisitor
-     */
+    /** @return  PrintVisitor */
     public function visitFile(File $file): Visitor
     {
         $this->printContent($file->getName());
@@ -71,11 +54,7 @@ class PrintVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * visit a block device and process it
-     *
-     * @return  PrintVisitor
-     */
+    /** @return  PrintVisitor */
     public function visitBlockDevice(Block $block): Visitor
     {
         $name = '[' . $block->getName() . ']';
@@ -84,11 +63,7 @@ class PrintVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * visit a directory and process it
-     *
-     * @return  PrintVisitor
-     */
+    /** @return  PrintVisitor */
     public function visitDirectory(Directory $dir): Visitor
     {
         $this->printContent($dir->getName());
@@ -102,9 +77,6 @@ class PrintVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * helper method to print the content
-     */
     protected function printContent(string $name): void
     {
         fwrite($this->out, str_repeat('  ', $this->depth) . '- ' . $name . "\n");

@@ -11,18 +11,9 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-/**
- * Block container.
- *
- * @api
- */
+/** @api */
 final class Block extends File
 {
-    /**
-     * constructor
-     *
-     * @param  int|null $permissions optional
-     */
     public function __construct(string $name, int|null $permissions = null)
     {
         if (empty($name)) {

@@ -19,9 +19,6 @@ use PHPUnit\Framework\TestCase;
 use function file_put_contents;
 use function mkdir;
 
-/**
- * Test for umask settings.
- */
 #[Group('permissions')]
 #[Group('umask')]
 class VfsStreamUmaskTestCase extends TestCase

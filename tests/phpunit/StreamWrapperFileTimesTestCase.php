@@ -30,16 +30,10 @@ use function sleep;
 use function time;
 use function unlink;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperFileTimesTestCase extends TestCase
 {
     private Directory $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup()

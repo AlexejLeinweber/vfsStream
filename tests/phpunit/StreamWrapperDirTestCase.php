@@ -29,9 +29,6 @@ use function unlink;
 
 use const E_USER_WARNING;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper around mkdir().
- */
 class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
 {
     use CapturesErrors;

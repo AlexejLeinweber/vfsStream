@@ -17,60 +17,23 @@ use function strncmp;
 use function strstr;
 use function time;
 
-/**
- * Base stream contents container.
- */
 abstract class BaseNode implements Node
 {
-    /**
-     * name of the container
-     */
-    protected string $name;
-    /**
-     * type of the container
-     */
     protected ContentType $type;
-    /**
-     * timestamp of last access
-     */
     protected int $lastAccessed;
-    /**
-     * timestamp of last attribute modification
-     */
     protected int $lastAttributeModified;
-    /**
-     * timestamp of last modification
-     */
     protected int $lastModified;
-    /**
-     * permissions for content
-     */
     protected int $permissions;
-    /**
-     * owner of the file
-     */
     protected int $user;
-    /**
-     * owner group of the file
-     */
     protected int $group;
-    /**
-     * path to to this content
-     */
     private string|null $parentPath = null;
 
-    /**
-     * constructor
-     *
-     * @param  int|null $permissions optional
-     */
-    public function __construct(string $name, int|null $permissions = null)
+    public function __construct(protected string $name, int|null $permissions = null)
     {
         if (strstr($name, '/') !== false) {
             throw new VfsStreamException('Name can not contain /.');
         }
 
-        $this->name = $name;
         $time = time();
         if ($permissions === null) {
             $permissions = $this->getDefaultPermissions() & ~VfsStream::umask();
@@ -84,22 +47,13 @@ abstract class BaseNode implements Node
         $this->group = VfsStream::getCurrentGroup();
     }
 
-    /**
-     * returns default permissions for concrete implementation
-     */
     abstract protected function getDefaultPermissions(): int;
 
-    /**
-     * returns the file name of the content
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * renames the content
-     */
     public function rename(string $newName): void
     {
         if (strstr($newName, '/') !== false) {
@@ -109,9 +63,6 @@ abstract class BaseNode implements Node
         $this->name = $newName;
     }
 
-    /**
-     * checks whether the container can be applied to given name
-     */
     public function appliesTo(string $name): bool
     {
         if ($name === $this->name) {
@@ -123,9 +74,6 @@ abstract class BaseNode implements Node
         return strncmp($segment_name, $name, strlen($segment_name)) === 0;
     }
 
-    /**
-     * returns the type of the container
-     */
     public function getType(): ContentType
     {
         return $this->type;
@@ -141,9 +89,6 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * returns the last modification time of the stream content
-     */
     public function filemtime(): int
     {
         return $this->lastModified;
@@ -159,9 +104,6 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * returns the last access time of the stream content
-     */
     public function fileatime(): int
     {
         return $this->lastAccessed;
@@ -177,9 +119,6 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * returns the last attribute modification time of the stream content
-     */
     public function filectime(): int
     {
         return $this->lastAttributeModified;
@@ -197,9 +136,6 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * change file mode to given permissions
-     */
     public function chmod(int $permissions): Node
     {
         $this->permissions = $permissions;
@@ -209,20 +145,11 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * returns permissions
-     */
     public function getPermissions(): int
     {
         return $this->permissions;
     }
 
-    /**
-     * checks whether content is readable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isReadable(int $user, int $group): bool
     {
         if ($this->user === $user) {
@@ -236,12 +163,6 @@ abstract class BaseNode implements Node
         return (bool) ($this->permissions & $check);
     }
 
-    /**
-     * checks whether content is writable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isWritable(int $user, int $group): bool
     {
         if ($this->user === $user) {
@@ -255,12 +176,6 @@ abstract class BaseNode implements Node
         return (bool) ($this->permissions & $check);
     }
 
-    /**
-     * checks whether content is executable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isExecutable(int $user, int $group): bool
     {
         if ($this->user === $user) {
@@ -274,9 +189,6 @@ abstract class BaseNode implements Node
         return (bool) ($this->permissions & $check);
     }
 
-    /**
-     * change owner of file to given user
-     */
     public function chown(int $user): Node
     {
         $this->user = $user;
@@ -285,25 +197,16 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * checks whether file is owned by given user
-     */
     public function isOwnedByUser(int $user): bool
     {
         return $this->user === $user;
     }
 
-    /**
-     * returns owner of file
-     */
     public function getUser(): int
     {
         return $this->user;
     }
 
-    /**
-     * change owner group of file to given group
-     */
     public function chgrp(int $group): Node
     {
         $this->group = $group;
@@ -312,45 +215,28 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    /**
-     * checks whether file is owned by group
-     */
     public function isOwnedByGroup(int $group): bool
     {
         return $this->group === $group;
     }
 
-    /**
-     * returns owner group of file
-     */
     public function getGroup(): int
     {
         return $this->group;
     }
 
-    /**
-     * sets parent path
-     *
-     * @internal  only to be set by parent
-     */
+    /** @internal  only to be set by parent */
     public function setParentPath(string $parentPath): void
     {
         $this->parentPath = $parentPath;
     }
 
-    /**
-     * removes parent path
-     *
-     * @internal  only to be set by parent
-     */
+    /** @internal  only to be set by parent */
     public function removeParentPath(): void
     {
         $this->parentPath = null;
     }
 
-    /**
-     * returns path to this content
-     */
     public function path(): string
     {
         if ($this->parentPath === null) {
@@ -360,9 +246,6 @@ abstract class BaseNode implements Node
         return $this->parentPath . '/' . $this->name;
     }
 
-    /**
-     * returns complete vfsStream url for this content
-     */
     public function url(): string
     {
         return VfsStream::url($this->path());

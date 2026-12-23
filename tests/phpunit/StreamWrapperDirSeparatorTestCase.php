@@ -25,14 +25,8 @@ use function mkdir;
  */
 class StreamWrapperDirSeparatorTestCase extends TestCase
 {
-    /**
-     * root diretory
-     */
     protected Directory $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup();

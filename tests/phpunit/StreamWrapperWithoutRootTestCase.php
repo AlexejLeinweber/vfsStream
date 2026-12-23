@@ -21,14 +21,8 @@ use function fopen;
 use function rename;
 use function unlink;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperWithoutRootTestCase extends TestCase
 {
-    /**
-     * set up test environment but without root
-     */
     protected function setUp(): void
     {
         StreamWrapper::register();

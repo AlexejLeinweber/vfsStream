@@ -21,18 +21,12 @@ use function mkdir;
 
 use const DIRECTORY_SEPARATOR;
 
-/**
- * Test for directory iteration.
- */
 class FilenameTestCase extends TestCase
 {
     private string $rootDir;
 
     private string $lostAndFound;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         VfsStream::setup('root');

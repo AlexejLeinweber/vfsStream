@@ -23,15 +23,10 @@ use function stream_wrapper_register;
 use function stream_wrapper_unregister;
 
 /**
- * Helper class for the test.
- *
  * Required to be able to reset the internal state of StreamWrapper.
  */
 class TestStreamWrapper extends StreamWrapper
 {
-    /**
-     * unregisters StreamWrapper
-     */
     public static function unregister(): void
     {
         if (in_array(VfsStream::SCHEME, stream_get_wrappers()) === true) {
@@ -42,14 +37,8 @@ class TestStreamWrapper extends StreamWrapper
     }
 }
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperAlreadyRegisteredTestCase extends TestCase
 {
-    /**
-     * clean up test environment
-     */
     protected function tearDown(): void
     {
         TestStreamWrapper::unregister();

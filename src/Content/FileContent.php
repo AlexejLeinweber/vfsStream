@@ -11,60 +11,27 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Content;
 
-/**
- * Interface for actual file contents.
- */
 interface FileContent
 {
-    /**
-     * returns actual content
-     */
     public function content(): string;
 
-    /**
-     * returns size of content
-     */
     public function size(): int;
 
-    /**
-     * reads the given amount of bytes from content
-     */
     public function read(int $count): string;
 
-    /**
-     * seeks to the given offset
-     */
     public function seek(int $offset, int $whence): bool;
 
-    /**
-     * checks whether pointer is at end of file
-     */
     public function eof(): bool;
 
-    /**
-     * writes an amount of data
-     *
-     * @return  int     amount of written bytes
-     */
+    /** @return  int     amount of written bytes */
     public function write(string $data): int;
 
-    /**
-     * Truncates a file to a given length
-     *
-     * @param   int $size length to truncate file to
-     */
     public function truncate(int $size): bool;
 
-    /**
-     * Returns the current position within the file.
-     *
-     * @internal
-     */
+    /** @internal */
     public function bytesRead(): int;
 
     /**
-     * Returns the content until its end from current offset.
-     *
      * Using this method changes the time when the file was last accessed.
      *
      * @internal

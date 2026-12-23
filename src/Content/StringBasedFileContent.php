@@ -20,46 +20,25 @@ use function substr;
  */
 class StringBasedFileContent extends SeekableFileContent implements FileContent
 {
-    /**
-     * actual content
-     */
-    private string $content;
-
-    /**
-     * constructor
-     */
-    public function __construct(string $content)
+    public function __construct(private string $content)
     {
-        $this->content = $content;
     }
 
-    /**
-     * returns actual content
-     */
     public function content(): string
     {
         return $this->content;
     }
 
-    /**
-     * returns size of content
-     */
     public function size(): int
     {
         return strlen($this->content);
     }
 
-    /**
-     * actual reading of length starting at given offset
-     */
     protected function doRead(int $offset, int $count): string
     {
         return substr($this->content, $offset, $count);
     }
 
-    /**
-     * actual writing of data with specified length at given offset
-     */
     protected function doWrite(string $data, int $offset, int $length): void
     {
         $this->content = substr($this->content, 0, $offset)
@@ -67,11 +46,6 @@ class StringBasedFileContent extends SeekableFileContent implements FileContent
                        . substr($this->content, $offset + $length);
     }
 
-    /**
-     * Truncates a file to a given length
-     *
-     * @param   int $size length to truncate file to
-     */
     public function truncate(int $size): bool
     {
         if ($size > $this->size()) {

@@ -37,61 +37,26 @@ use function strpos;
 use function substr;
 use function trim;
 
-/**
- * Some utility methods for vfsStream.
- *
- * @api
- */
+/** @api */
 class VfsStream
 {
-    /**
-     * url scheme
-     */
     public const string SCHEME = 'vfs';
 
-    /**
-     * owner: root
-     */
     public const int OWNER_ROOT = 0;
 
-    /**
-     * owner: user 1
-     */
     public const int OWNER_USER_1 = 1;
 
-    /**
-     * owner: user 2
-     */
     public const int OWNER_USER_2 = 2;
 
-    /**
-     * group: root
-     */
     public const int GROUP_ROOT = 0;
 
-    /**
-     * group: user 1
-     */
     public const int GROUP_USER_1 = 1;
 
-    /**
-     * group: user 2
-     */
     public const int GROUP_USER_2 = 2;
-    /**
-     * initial umask setting
-     */
     protected static int $umask = 0000;
-    /**
-     * switch whether dotfiles are enabled in directory listings
-     */
     private static bool $dotFiles = true;
 
-    /**
-     * prepends the scheme to the given URL
-     *
-     * @param string $path path to translate to vfsStream url
-     */
+    /** prepends the scheme to the given URL */
     public static function url(string $path): string
     {
         return self::SCHEME . '://' . implode(
@@ -106,11 +71,7 @@ class VfsStream
         );
     }
 
-    /**
-     * restores the path from the url
-     *
-     * @param string $url vfsStream url to translate into path
-     */
+    /** restores the path from the url */
     public static function path(string $url): string
     {
         // remove line feeds and trailing whitespaces and path separators
@@ -127,8 +88,6 @@ class VfsStream
      * sets new umask setting and returns previous umask setting
      *
      * If no value is given only the current umask setting is returned.
-     *
-     * @param int|null $umask new umask setting
      */
     public static function umask(int|null $umask = null): int
     {
@@ -141,8 +100,6 @@ class VfsStream
     }
 
     /**
-     * helper method for setting up vfsStream in unit tests
-     *
      * Instead of
      * StreamWrapper::register();
      * StreamWrapper::setRoot(VfsStream::newDirectory('root'));
@@ -181,9 +138,7 @@ class VfsStream
      * strings becomes files with their key as file name and their value as file
      * content.
      *
-     * @param string               $rootDirName name of root directory
-     * @param int|null             $permissions file permissions of root directory
-     * @param array<string, mixed> $structure   directory structure to add under root directory
+     * @param array<string, mixed> $structure directory structure to add under root directory
      */
     public static function setup(
         string $rootDirName = 'root',
@@ -250,8 +205,6 @@ class VfsStream
     }
 
     /**
-     * helper method to create subdirectories recursively
-     *
      * @param mixed[]   $structure subdirectory structure to add
      * @param Directory $baseDir   directory to add the structure to
      */
@@ -291,7 +244,6 @@ class VfsStream
      * the file is larger file content will be mocked, see
      * https://github.com/mikey179/vfsStream/wiki/MockingLargeFiles.
      *
-     * @param string         $path        path to copy the structure from
      * @param Directory|null $baseDir     directory to add the structure to
      * @param int            $maxFileSize maximum file size of files to copy content from
      *
@@ -358,12 +310,6 @@ class VfsStream
         return $baseDir;
     }
 
-    /**
-     * returns a new file with given name
-     *
-     * @param string   $name        name of file to create
-     * @param int|null $permissions permissions of file to create
-     */
     public static function newFile(string $name, int|null $permissions = null): File
     {
         return new File($name, $permissions);
@@ -383,9 +329,7 @@ class VfsStream
      * You can set errors for: open, read, write, truncate, tell, seek, stat,
      * eof, and lock.
      *
-     * @param string   $name          name of file to create
      * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
-     * @param int|null $permissions   permissions of file to create
      */
     public static function newErroneousFile(
         string $name,
@@ -396,14 +340,9 @@ class VfsStream
     }
 
     /**
-     * returns a new directory with given name
-     *
      * If the name contains slashes, a new directory structure will be created.
      * The returned directory will always be the parent directory of this
      * directory structure.
-     *
-     * @param string   $name        name of directory to create
-     * @param int|null $permissions permissions of directory to create
      */
     public static function newDirectory(string $name, int|null $permissions = null): Directory
     {
@@ -426,20 +365,12 @@ class VfsStream
         return $directory;
     }
 
-    /**
-     * returns a new block with the given name
-     *
-     * @param string   $name        name of the block device
-     * @param int|null $permissions permissions of block to create
-     */
     public static function newBlock(string $name, int|null $permissions = null): Block
     {
         return new Block($name, $permissions);
     }
 
     /**
-     * returns current user
-     *
      * If the system does not support posix_getuid() the current user will be root (0).
      */
     public static function getCurrentUser(): int
@@ -448,8 +379,6 @@ class VfsStream
     }
 
     /**
-     * returns current group
-     *
      * If the system does not support posix_getgid() the current group will be root (0).
      */
     public static function getCurrentGroup(): int
@@ -458,8 +387,6 @@ class VfsStream
     }
 
     /**
-     * use visitor to inspect a content structure
-     *
      * If the given content is null it will fall back to use the current root
      * directory of the stream wrapper.
      *
@@ -492,25 +419,16 @@ class VfsStream
         StreamWrapper::setQuota(new Quota($bytes));
     }
 
-    /**
-     * checks if vfsStream lists dotfiles in directory listings
-     */
     public static function useDotfiles(): bool
     {
         return self::$dotFiles;
     }
 
-    /**
-     * disable dotfiles in directory listings
-     */
     public static function disableDotfiles(): void
     {
         self::$dotFiles = false;
     }
 
-    /**
-     * enable dotfiles in directory listings
-     */
     public static function enableDotfiles(): void
     {
         self::$dotFiles = true;

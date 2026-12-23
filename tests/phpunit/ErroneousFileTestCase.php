@@ -20,9 +20,6 @@ use function uniqid;
 
 use const E_USER_WARNING;
 
-/**
- * Test for Alein\VfsStream\ErroneousFile.
- */
 class ErroneousFileTestCase extends FileTestCase
 {
     use CapturesErrors;
@@ -30,9 +27,6 @@ class ErroneousFileTestCase extends FileTestCase
     /** @var ErroneousFile */
     protected File $file;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->file = VfsStream::newErroneousFile('foo', []);

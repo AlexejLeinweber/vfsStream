@@ -20,9 +20,6 @@ use ZipArchive;
 
 use const DIRECTORY_SEPARATOR;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper in conjunction with ext/zip.
- */
 #[Group('zip')]
 class VfsStreamZipTestCase extends TestCase
 {

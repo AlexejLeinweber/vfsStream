@@ -31,14 +31,8 @@ use function realpath;
 
 use const DIRECTORY_SEPARATOR;
 
-/**
- * Test for Alein\VfsStream\VfsStream.
- */
 class VfsStreamTestCase extends TestCase
 {
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         StreamWrapper::register();

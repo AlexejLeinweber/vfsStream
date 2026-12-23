@@ -23,9 +23,6 @@ use function fstat;
 use function uniqid;
 use function unlink;
 
-/**
- * Test for unlink() functionality.
- */
 #[Group('unlink')]
 class UnlinkTestCase extends TestCase
 {

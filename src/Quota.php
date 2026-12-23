@@ -11,53 +11,31 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-/**
- * Represents a quota for disk space.
- *
- * @internal
- */
+/** @internal */
 final class Quota
 {
-    /**
-     * unlimited quota
-     */
     public const int UNLIMITED = -1;
     /**
-     * quota in bytes
-     *
      * A value of -1 is treated as unlimited.
      */
     private readonly int $amount;
 
-    /**
-     * constructor
-     *
-     * @param  int $amount quota in bytes
-     */
+    /** @param  int $amount quota in bytes */
     public function __construct(int $amount)
     {
         $this->amount = $amount;
     }
 
-    /**
-     * create with unlimited space
-     */
     public static function unlimited(): self
     {
         return new self(self::UNLIMITED);
     }
 
-    /**
-     * checks if a quota is set
-     */
     public function isLimited(): bool
     {
         return self::UNLIMITED < $this->amount;
     }
 
-    /**
-     * checks if given used space exceeda quota limit
-     */
     public function spaceLeft(int $usedSpace): int
     {
         if ($this->amount === self::UNLIMITED) {

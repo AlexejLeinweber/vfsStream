@@ -21,19 +21,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\Directory.
- */
 class DirectoryTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     protected Directory $dir;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->dir = VfsStream::newDirectory('foo');
@@ -216,11 +207,6 @@ class DirectoryTestCase extends TestCase
         self::assertSame($content2, $this->dir->getChild('bar'));
     }
 
-    /**
-     * When testing for a nested path, verify that directory separators are
-     * respected properly so that subdir1/subdir2 is not considered equal to
-     * subdir1Xsubdir2.
-     */
     #[Test]
     #[Group('regression')]
     public function nestedPathsRespectDirectorySeparator(): void

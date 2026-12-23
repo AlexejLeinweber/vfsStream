@@ -19,27 +19,13 @@ use function strlen;
 use function substr;
 use function time;
 
-/**
- * Directory container.
- *
- * @api
- */
+/** @api */
 class Directory extends BaseNode implements Container
 {
-    /**
-     * list of directory children
-     *
-     * @var  Node[]
-     */
+    /** @var  Node[] */
     protected array $children = [];
 
-    /**
-     * constructor
-     *
-     * @param   int|null $permissions optional
-     *
-     * @throws  VfsStreamException
-     */
+    /** @throws  VfsStreamException */
     public function __construct(string $name, int|null $permissions = null)
     {
         $this->type = ContentType::Directory;
@@ -47,17 +33,12 @@ class Directory extends BaseNode implements Container
         parent::__construct($name, $permissions);
     }
 
-    /**
-     * returns default permissions for concrete implementation
-     */
     protected function getDefaultPermissions(): int
     {
         return 0777;
     }
 
     /**
-     * returns size of directory
-     *
      * The size of a directory is always 0 bytes. To calculate the summarized
      * size of all children in the directory use sizeSummarized().
      */
@@ -83,11 +64,7 @@ class Directory extends BaseNode implements Container
         return $size;
     }
 
-    /**
-     * sets parent path
-     *
-     * @internal  only to be set by parent
-     */
+    /** @internal  only to be set by parent */
     public function setParentPath(string $parentPath): void
     {
         parent::setParentPath($parentPath);
@@ -97,9 +74,6 @@ class Directory extends BaseNode implements Container
         }
     }
 
-    /**
-     * adds child to the directory
-     */
     public function addChild(Node $child): void
     {
         $child->setParentPath($this->path());
@@ -107,9 +81,6 @@ class Directory extends BaseNode implements Container
         $this->updateModifications();
     }
 
-    /**
-     * removes child from the directory
-     */
     public function removeChild(string $name): bool
     {
         foreach ($this->children as $key => $child) {
@@ -125,9 +96,6 @@ class Directory extends BaseNode implements Container
         return false;
     }
 
-    /**
-     * updates internal timestamps
-     */
     protected function updateModifications(): void
     {
         $time = time();
@@ -135,17 +103,11 @@ class Directory extends BaseNode implements Container
         $this->lastModified = $time;
     }
 
-    /**
-     * checks whether the container contains a child with the given name
-     */
     public function hasChild(string $name): bool
     {
         return $this->getChild($name) !== null;
     }
 
-    /**
-     * returns the child with the given name
-     */
     public function getChild(string $name): Node|null
     {
         $childName = $this->getRealChildName($name);
@@ -166,9 +128,6 @@ class Directory extends BaseNode implements Container
         return null;
     }
 
-    /**
-     * helper method to detect the real child name
-     */
     protected function getRealChildName(string $name): string
     {
         if ($this->appliesTo($name) === true) {
@@ -178,9 +137,6 @@ class Directory extends BaseNode implements Container
         return $name;
     }
 
-    /**
-     * helper method to calculate the child name
-     */
     protected static function getChildName(string $name, string $ownName): string
     {
         if ($name === $ownName) {
@@ -190,37 +146,23 @@ class Directory extends BaseNode implements Container
         return substr($name, strlen($ownName) + 1);
     }
 
-    /**
-     * checks whether directory contains any children
-     */
     public function hasChildren(): bool
     {
         return count($this->children) > 0;
     }
 
-    /**
-     * returns a list of children for this directory
-     *
-     * @return  Node[]
-     */
+    /** @return  Node[] */
     public function getChildren(): array
     {
         return array_values($this->children);
     }
 
-    /**
-     * returns iterator for the children
-     *
-     * @return  ContainerIterator
-     */
+    /** @return  ContainerIterator */
     public function getIterator(): Iterator
     {
         return new ContainerIterator($this->children);
     }
 
-    /**
-     * checks whether dir is a dot dir
-     */
     public function isDot(): bool
     {
         return $this->name === '.' || $this->name === '..';

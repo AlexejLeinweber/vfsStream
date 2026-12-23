@@ -11,9 +11,6 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-/**
- * Interface for stream contents.
- */
 interface Node
 {
     /** @deprecated use ContentType::File instead */
@@ -25,29 +22,14 @@ interface Node
     /** @deprecated use ContentType::Block instead */
     public const ContentType TYPE_BLOCK = ContentType::Block;
 
-    /**
-     * returns the file name of the content
-     */
     public function getName(): string;
 
-    /**
-     * renames the content
-     */
     public function rename(string $newName): void;
 
-    /**
-     * checks whether the container can be applied to given name
-     */
     public function appliesTo(string $name): bool;
 
-    /**
-     * returns the type of the container
-     */
     public function getType(): ContentType;
 
-    /**
-     * returns size of content
-     */
     public function size(): int;
 
     /**
@@ -55,9 +37,6 @@ interface Node
      */
     public function lastModified(int $filemtime): self;
 
-    /**
-     * returns the last modification time of the stream content
-     */
     public function filemtime(): int;
 
     /**
@@ -67,91 +46,35 @@ interface Node
      */
     public function at(Container $container): self;
 
-    /**
-     * change file mode to given permissions
-     */
     public function chmod(int $permissions): self;
 
-    /**
-     * returns permissions
-     */
     public function getPermissions(): int;
 
-    /**
-     * checks whether content is readable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isReadable(int $user, int $group): bool;
 
-    /**
-     * checks whether content is writable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isWritable(int $user, int $group): bool;
 
-    /**
-     * checks whether content is executable
-     *
-     * @param   int $user  id of user to check for
-     * @param   int $group id of group to check for
-     */
     public function isExecutable(int $user, int $group): bool;
 
-    /**
-     * change owner of file to given user
-     */
     public function chown(int $user): self;
 
-    /**
-     * checks whether file is owned by given user
-     */
     public function isOwnedByUser(int $user): bool;
 
-    /**
-     * returns owner of file
-     */
     public function getUser(): int;
 
-    /**
-     * change owner group of file to given group
-     */
     public function chgrp(int $group): self;
 
-    /**
-     * checks whether file is owned by group
-     */
     public function isOwnedByGroup(int $group): bool;
 
-    /**
-     * returns owner group of file
-     */
     public function getGroup(): int;
 
-    /**
-     * sets parent path
-     *
-     * @internal  only to be set by parent
-     */
+    /** @internal  only to be set by parent */
     public function setParentPath(string $parentPath): void;
 
-    /**
-     * removes parent path
-     *
-     * @internal  only to be set by parent
-     */
+    /** @internal  only to be set by parent */
     public function removeParentPath(): void;
 
-    /**
-     * returns path to this content
-     */
     public function path(): string;
 
-    /**
-     * returns complete vfsStream url for this content
-     */
     public function url(): string;
 }

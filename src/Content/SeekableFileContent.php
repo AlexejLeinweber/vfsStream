@@ -18,19 +18,10 @@ use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Default implementation for file contents based on simple strings.
- */
 abstract class SeekableFileContent implements FileContent
 {
-    /**
-     * current position within content
-     */
     private int $offset = 0;
 
-    /**
-     * reads the given amount of bytes from content
-     */
     public function read(int $count): string
     {
         $data = $this->doRead($this->offset, $count);
@@ -39,14 +30,8 @@ abstract class SeekableFileContent implements FileContent
         return $data;
     }
 
-    /**
-     * actual reading of given byte count starting at given offset
-     */
     abstract protected function doRead(int $offset, int $count): string;
 
-    /**
-     * seeks to the given offset
-     */
     public function seek(int $offset, int $whence): bool
     {
         $newOffset = $this->offset;
@@ -76,19 +61,12 @@ abstract class SeekableFileContent implements FileContent
         return true;
     }
 
-    /**
-     * checks whether pointer is at end of file
-     */
     public function eof(): bool
     {
         return $this->size() <= $this->offset;
     }
 
-    /**
-     * writes an amount of data
-     *
-     * @return  int     amount of written bytes
-     */
+    /** @return  int     amount of written bytes */
     public function write(string $data): int
     {
         $dataLength = strlen($data);
@@ -98,26 +76,15 @@ abstract class SeekableFileContent implements FileContent
         return $dataLength;
     }
 
-    /**
-     * actual writing of data with specified length at given offset
-     */
     abstract protected function doWrite(string $data, int $offset, int $length): void;
 
-    /**
-     * for backwards compatibility with File::bytesRead()
-     *
-     * @internal
-     */
+    /** @internal */
     public function bytesRead(): int
     {
         return $this->offset;
     }
 
-    /**
-     * for backwards compatibility with File::readUntilEnd()
-     *
-     * @internal
-     */
+    /** @internal */
     public function readUntilEnd(): string
     {
         return substr($this->content(), $this->offset);

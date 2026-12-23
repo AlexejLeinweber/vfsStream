@@ -21,9 +21,6 @@ use function file_get_contents;
 use function fopen;
 use function xml_parser_create;
 
-/**
- * Test for Alein\VfsStream\Visitor\PrintVisitor.
- */
 class PrintVisitorTestCase extends TestCase
 {
     #[Test]

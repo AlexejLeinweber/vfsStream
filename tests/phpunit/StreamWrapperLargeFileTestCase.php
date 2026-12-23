@@ -28,19 +28,10 @@ use function str_repeat;
 use const PHP_INT_MAX;
 use const SEEK_SET;
 
-/**
- * Test for large file mocks.
- */
 class StreamWrapperLargeFileTestCase extends TestCase
 {
-    /**
-     * large file to test
-     */
     private File $largeFile;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $root = VfsStream::setup();

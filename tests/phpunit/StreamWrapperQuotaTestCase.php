@@ -21,21 +21,12 @@ use function file_put_contents;
 use function fopen;
 use function ftruncate;
 
-/**
- * Test for quota related functionality of Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperQuotaTestCase extends TestCase
 {
     use CapturesErrors;
 
-    /**
-     * access to root
-     */
     private Directory $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup();

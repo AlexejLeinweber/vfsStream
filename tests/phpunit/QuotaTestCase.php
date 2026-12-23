@@ -15,19 +15,10 @@ use Alein\VfsStream\Quota;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\Quota.
- */
 class QuotaTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     private Quota $quota;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->quota = new Quota(10);

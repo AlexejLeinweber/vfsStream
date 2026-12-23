@@ -29,70 +29,39 @@ use function substr;
  */
 final class LargeFileContent extends SeekableFileContent implements FileContent
 {
-    /**
-     * byte array of written content
-     *
-     * @var string[]
-     */
+    /** @var string[] */
     private array $content = [];
-    /**
-     * file size in bytes
-     */
-    private int $size;
 
-    /**
-     * constructor
-     *
-     * @param  int $size file size in bytes
-     */
-    public function __construct(int $size)
+    /** @param  int $size file size in bytes */
+    public function __construct(private int $size)
     {
-        $this->size = $size;
     }
 
-    /**
-     * create large file with given size in kilobyte
-     */
     public static function withKilobytes(int $kilobyte): self
     {
         return new self($kilobyte * 1024);
     }
 
-    /**
-     * create large file with given size in megabyte
-     */
     public static function withMegabytes(int $megabyte): self
     {
         return self::withKilobytes($megabyte * 1024);
     }
 
-    /**
-     * create large file with given size in gigabyte
-     */
     public static function withGigabytes(int $gigabyte): self
     {
         return self::withMegabytes($gigabyte * 1024);
     }
 
-    /**
-     * returns actual content
-     */
     public function content(): string
     {
         return $this->doRead(0, $this->size);
     }
 
-    /**
-     * returns size of content
-     */
     public function size(): int
     {
         return $this->size;
     }
 
-    /**
-     * actual reading of given byte count starting at given offset
-     */
     protected function doRead(int $offset, int $count): string
     {
         if ($offset + $count > $this->size) {
@@ -107,9 +76,6 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
         return $result;
     }
 
-    /**
-     * actual writing of data with specified length at given offset
-     */
     protected function doWrite(string $data, int $offset, int $length): void
     {
         for ($i = 0; $i < $length; $i++) {
@@ -123,11 +89,6 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
         }
     }
 
-    /**
-     * Truncates a file to a given length
-     *
-     * @param   int $size length to truncate file to
-     */
     public function truncate(int $size): bool
     {
         $this->size = $size;

@@ -54,17 +54,12 @@ use const E_USER_WARNING;
 use const E_WARNING;
 use const PHP_OS;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 {
     use CapturesErrors;
 
     /**
      * ensure that a call to StreamWrapper::register() resets the stream
-     *
-     * Implemented after a request by David Zülke.
      */
     #[Test]
     public function resetByRegister(): void

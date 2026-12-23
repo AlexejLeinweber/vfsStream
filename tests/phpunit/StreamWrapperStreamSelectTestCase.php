@@ -21,9 +21,6 @@ use function stream_select;
 
 use const E_WARNING;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperStreamSelectTestCase extends TestCase
 {
     use CapturesErrors;

@@ -28,9 +28,6 @@ use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\OpenedFile.
- */
 class OpenedFileTestCase extends TestCase
 {
     /** @var list<array{int, int}> */

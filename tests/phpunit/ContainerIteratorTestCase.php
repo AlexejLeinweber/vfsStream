@@ -20,27 +20,12 @@ use PHPUnit\Framework\TestCase;
 
 use function is_string;
 
-/**
- * Test for Alein\VfsStream\ContainerIterator.
- */
 class ContainerIteratorTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     private Directory $dir;
-    /**
-     * child one
-     */
     private Node $child1;
-    /**
-     * child two
-     */
     private Node $child2;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->dir = new Directory('foo');
@@ -53,9 +38,6 @@ class ContainerIteratorTestCase extends TestCase
         $this->dir->addChild($this->child2);
     }
 
-    /**
-     * clean up test environment
-     */
     protected function tearDown(): void
     {
         VfsStream::enableDotfiles();

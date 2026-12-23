@@ -23,9 +23,6 @@ use function stream_resolve_include_path;
 
 use const PATH_SEPARATOR;
 
-/**
- * Test for Alein\VfsStream\VfsStream.
- */
 class VfsStreamResolveIncludePathTestCase extends TestCase
 {
     protected string $backupIncludePath;

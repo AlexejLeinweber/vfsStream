@@ -34,9 +34,6 @@ use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
 {
     #[Test]
@@ -90,9 +87,6 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         self::assertSame('file 2', $this->fileInRoot->getContent());
     }
 
-    /**
-     * assert that file_put_contents() delivers correct file contents
-     */
     #[Test]
     public function file_put_contentsNonExistingFile(): void
     {

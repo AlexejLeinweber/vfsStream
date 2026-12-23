@@ -26,17 +26,11 @@ use function fwrite;
 use const LOCK_EX;
 use const LOCK_UN;
 
-/**
- * Test for LOCK_EX behaviour related to file_put_contents().
- */
 #[Group('lock_fpc')]
 class VfsStreamExLockTestCase extends TestCase
 {
     use CapturesErrors;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $root = VfsStream::setup();

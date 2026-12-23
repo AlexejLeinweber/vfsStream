@@ -23,9 +23,6 @@ use function stream_get_wrappers;
 use function stream_wrapper_register;
 use function stream_wrapper_unregister;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperUnregisterTestCase extends TestCase
 {
     #[Test]

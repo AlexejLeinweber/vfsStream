@@ -20,9 +20,6 @@ use function mkdir;
 
 use const GLOB_MARK;
 
-/**
- * Test for Alein\VfsStream\VfsStream.
- */
 class VfsStreamGlobTestCase extends TestCase
 {
     #[Test]

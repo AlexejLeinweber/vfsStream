@@ -26,19 +26,10 @@ use const LOCK_NB;
 use const LOCK_SH;
 use const LOCK_UN;
 
-/**
- * Test for flock() implementation.
- */
 class StreamWrapperFlockTestCase extends TestCase
 {
-    /**
-     * root directory
-     */
     private Container $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup();

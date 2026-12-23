@@ -27,21 +27,13 @@ class StructureVisitor extends BaseVisitor
      */
     protected array $structure = [];
 
-    /**
-     * constructor
-     *
-     * @api
-     */
+    /** @api */
     public function __construct()
     {
         $this->reset();
     }
 
-    /**
-     * visit a file and process it
-     *
-     * @return  StructureVisitor
-     */
+    /** @return  StructureVisitor */
     public function visitFile(File $file): Visitor
     {
         $this->structure[$file->getName()] = $file->getContent();
@@ -49,11 +41,7 @@ class StructureVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * visit a block device and process it
-     *
-     * @return  StructureVisitor
-     */
+    /** @return  StructureVisitor */
     public function visitBlockDevice(Block $block): Visitor
     {
         $this->structure['[' . $block->getName() . ']'] = $block->getContent();
@@ -61,11 +49,7 @@ class StructureVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * visit a directory and process it
-     *
-     * @return  StructureVisitor
-     */
+    /** @return  StructureVisitor */
     public function visitDirectory(Directory $dir): Visitor
     {
         $parent = $this->structure;
@@ -81,8 +65,6 @@ class StructureVisitor extends BaseVisitor
     }
 
     /**
-     * returns structure of visited contents
-     *
      * @return array<string, string|mixed[]>
      *
      * @api
@@ -92,9 +74,6 @@ class StructureVisitor extends BaseVisitor
         return $this->structure;
     }
 
-    /**
-     * resets structure so visitor could be reused
-     */
     public function reset(): self
     {
         $this->structure = [];

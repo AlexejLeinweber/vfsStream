@@ -22,19 +22,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Test for Alein\VfsStream\Visitor\BaseVisitor.
- */
 class BaseVisitorTestCase extends TestCase
 {
-    /**
-     * instance to test
-     */
     protected BaseVisitor&MockObject $abstractVisitor;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         // visitBlockDevice stays real: it is expected to delegate to visitFile

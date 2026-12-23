@@ -36,9 +36,6 @@ use const E_WARNING;
 use const LOCK_SH;
 use const SEEK_SET;
 
-/**
- * Test for Alein\VfsStream\StreamWrapper.
- */
 class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 {
     use CapturesErrors;

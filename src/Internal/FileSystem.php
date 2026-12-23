@@ -171,9 +171,6 @@ final class FileSystem
         return $openedFile;
     }
 
-    /**
-     * creates a file at given path
-     */
     public function createFile(string $path, OpenMode|null $mode, int $options): File|null
     {
         $names = Path::split($path);
@@ -274,11 +271,7 @@ final class FileSystem
         return true;
     }
 
-    /**
-     * removes the file at given path
-     *
-     * @param string $url URL the path was resolved from, used in warnings
-     */
+    /** @param string $url URL the path was resolved from, used in warnings */
     public function unlink(string $path, string $url): bool
     {
         $content = $this->find($path);

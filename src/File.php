@@ -29,16 +29,9 @@ use const LOCK_SH;
 use const SEEK_END;
 use const SEEK_SET;
 
-/**
- * File container.
- *
- * @api
- */
+/** @api */
 class File extends BaseNode
 {
-    /**
-     * content of the file
-     */
     private FileContent $content;
     /**
      * Resource id which exclusively locked this file
@@ -51,11 +44,6 @@ class File extends BaseNode
      */
     protected array $sharedLock = [];
 
-    /**
-     * constructor
-     *
-     * @param int|null $permissions optional
-     */
     public function __construct(string $name, int|null $permissions = null)
     {
         $this->content = new StringBasedFileContent('');
@@ -64,17 +52,11 @@ class File extends BaseNode
         parent::__construct($name, $permissions);
     }
 
-    /**
-     * returns default permissions for concrete implementation
-     */
     protected function getDefaultPermissions(): int
     {
         return 0666;
     }
 
-    /**
-     * checks whether the container can be applied to given name
-     */
     public function appliesTo(string $name): bool
     {
         return $this->name === $name;
@@ -91,8 +73,6 @@ class File extends BaseNode
     }
 
     /**
-     * sets the contents of the file
-     *
      * Setting content with this method does not change the time when the file
      * was last modified.
      */
@@ -104,8 +84,6 @@ class File extends BaseNode
     }
 
     /**
-     * returns the contents of the file
-     *
      * Getting content does not change the time when the file
      * was last accessed.
      */
@@ -114,37 +92,24 @@ class File extends BaseNode
         return $this->content->content();
     }
 
-    /**
-     * returns the raw content object.
-     *
-     * @internal
-     */
+    /** @internal */
     public function getContentObject(): FileContent
     {
         return $this->content;
     }
 
-    /**
-     * simply open the file
-     */
     public function open(): void
     {
         $this->content->seek(0, SEEK_SET);
         $this->lastAccessed = time();
     }
 
-    /**
-     * open file and set pointer to end of file
-     */
     public function openForAppend(): void
     {
         $this->content->seek(0, SEEK_END);
         $this->lastAccessed = time();
     }
 
-    /**
-     * open file and truncate content
-     */
     public function openWithTruncate(): void
     {
         $this->open();
@@ -155,8 +120,6 @@ class File extends BaseNode
     }
 
     /**
-     * reads the given amount of bytes from content
-     *
      * Using this method changes the time when the file was last accessed.
      */
     public function read(int $count): string
@@ -167,8 +130,6 @@ class File extends BaseNode
     }
 
     /**
-     * returns the content until its end from current offset
-     *
      * Using this method changes the time when the file was last accessed.
      *
      * @internal  since 1.3.0
@@ -181,8 +142,6 @@ class File extends BaseNode
     }
 
     /**
-     * writes an amount of data
-     *
      * Using this method changes the time when the file was last modified.
      *
      * @return  int     amount of written bytes
@@ -194,11 +153,6 @@ class File extends BaseNode
         return $this->content->write($data);
     }
 
-    /**
-     * Truncates a file to a given length
-     *
-     * @param int $size length to truncate file to
-     */
     public function truncate(int $size): bool
     {
         $this->content->truncate($size);
@@ -207,45 +161,28 @@ class File extends BaseNode
         return true;
     }
 
-    /**
-     * checks whether pointer is at end of file
-     */
     public function eof(): bool
     {
         return $this->content->eof();
     }
 
-    /**
-     * returns the current position within the file
-     *
-     * @internal  since 1.3.0
-     */
+    /** @internal  since 1.3.0 */
     public function getBytesRead(): int
     {
         return $this->content->bytesRead();
     }
 
-    /**
-     * seeks to the given offset
-     */
     public function seek(int $offset, int $whence = SEEK_SET): bool
     {
         return $this->content->seek($offset, $whence);
     }
 
-    /**
-     * returns size of content
-     */
     public function size(): int
     {
         return $this->content->size();
     }
 
-    /**
-     * locks file for
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     public function lock($resource, int $operation): bool
     {
         if ((LOCK_NB & $operation) === LOCK_NB) {
@@ -290,41 +227,25 @@ class File extends BaseNode
         unset($this->sharedLock[$this->getResourceId($resource)]);
     }
 
-    /**
-     * Set exlusive lock on file by given resource
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     protected function setExclusiveLock($resource): void
     {
         $this->exclusiveLock = $this->getResourceId($resource);
     }
 
-    /**
-     * Add shared lock on file by given resource
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     protected function addSharedLock($resource): void
     {
         $this->sharedLock[$this->getResourceId($resource)] = true;
     }
 
-    /**
-     * checks whether file is locked
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     public function isLocked($resource = null): bool
     {
         return $this->hasSharedLock($resource) || $this->hasExclusiveLock($resource);
     }
 
-    /**
-     * checks whether file is locked in shared mode
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     public function hasSharedLock($resource = null): bool
     {
         if ($resource !== null) {
@@ -334,11 +255,7 @@ class File extends BaseNode
         return ! empty($this->sharedLock);
     }
 
-    /**
-     * Returns unique resource id
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     public function getResourceId($resource): string
     {
         $owner = is_resource($resource) ? stream_get_meta_data($resource)['wrapper_data'] : $resource;
@@ -349,11 +266,7 @@ class File extends BaseNode
         return (string) spl_object_id($owner);
     }
 
-    /**
-     * checks whether file is locked in exclusive mode
-     *
-     * @param resource|StreamWrapper $resource
-     */
+    /** @param resource|StreamWrapper $resource */
     public function hasExclusiveLock($resource = null): bool
     {
         if ($resource !== null) {

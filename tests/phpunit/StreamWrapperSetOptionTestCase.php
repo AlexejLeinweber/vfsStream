@@ -22,19 +22,10 @@ use function stream_set_blocking;
 use function stream_set_timeout;
 use function stream_set_write_buffer;
 
-/**
- * Test for stream_set_option() implementation.
- */
 class StreamWrapperSetOptionTestCase extends TestCase
 {
-    /**
-     * root directory
-     */
     protected Container $root;
 
-    /**
-     * set up test environment
-     */
     protected function setUp(): void
     {
         $this->root = VfsStream::setup();

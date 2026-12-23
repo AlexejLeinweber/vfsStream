@@ -22,11 +22,7 @@ use InvalidArgumentException;
  */
 abstract class BaseVisitor implements Visitor
 {
-    /**
-     * visit a content and process it
-     *
-     * @throws InvalidArgumentException
-     */
+    /** @throws InvalidArgumentException */
     public function visit(Node $content): Visitor
     {
         if ($content instanceof Block) {
@@ -46,9 +42,6 @@ abstract class BaseVisitor implements Visitor
         return $this;
     }
 
-    /**
-     * visit a block device and process it
-     */
     public function visitBlockDevice(Block $block): Visitor
     {
         return $this->visitFile($block);

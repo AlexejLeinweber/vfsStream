@@ -16,28 +16,13 @@ use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
 use Alein\VfsStream\Node;
 
-/**
- * Interface for a visitor to work on a vfsStream content structure.
- */
 interface Visitor
 {
-    /**
-     * visit a content and process it
-     */
     public function visit(Node $content): self;
 
-    /**
-     * visit a file and process it
-     */
     public function visitFile(File $file): self;
 
-    /**
-     * visit a directory and process it
-     */
     public function visitDirectory(Directory $dir): self;
 
-    /**
-     * visit a block device and process it
-     */
     public function visitBlockDevice(Block $block): self;
 }

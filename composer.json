@@ -17,7 +17,7 @@
     ],
     "support": {
         "issues": "https://github.com/AlexejLeinweber/vfsStream/issues",
-        "source": "https://github.com/AlexejLeinweber/vfsStream/tree/master"
+        "source": "https://github.com/AlexejLeinweber/vfsStream/tree/main"
     },
     "require": {
         "php": "^8.5"
@@ -43,7 +43,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.0.x-dev"
+            "dev-main": "1.0.x-dev"
         }
     },
     "scripts": {

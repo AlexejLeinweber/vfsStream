@@ -17,6 +17,7 @@ use bovigo\vfs\content\FileContent;
 use bovigo\vfs\content\StringBasedFileContent;
 
 use function class_alias;
+use function is_object;
 use function is_resource;
 use function is_string;
 use function spl_object_id;
@@ -374,12 +375,12 @@ class vfsStreamFile extends vfsStreamAbstractContent
      */
     public function getResourceId($resource): string
     {
-        if (is_resource($resource)) {
-            $data = stream_get_meta_data($resource);
-            $resource = $data['wrapper_data'];
+        $owner = is_resource($resource) ? stream_get_meta_data($resource)['wrapper_data'] : $resource;
+        if (! is_object($owner)) {
+            throw new vfsStreamException('Locks can only be held by streams opened through vfsStream.');
         }
 
-        return (string) spl_object_id($resource);
+        return (string) spl_object_id($owner);
     }
 
     /**

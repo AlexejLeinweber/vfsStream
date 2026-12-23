@@ -11,42 +11,24 @@ declare(strict_types=1);
 
 namespace bovigo\vfs;
 
-use function array_merge;
-use function array_pop;
-use function array_values;
+use bovigo\vfs\internal\FileStream;
+use bovigo\vfs\internal\FileSystem;
+use bovigo\vfs\internal\Path;
+use Iterator;
+
 use function class_alias;
-use function clearstatcache;
-use function count;
-use function explode;
-use function implode;
 use function in_array;
-use function spl_object_id;
+use function str_contains;
 use function str_replace;
 use function stream_get_wrappers;
 use function stream_wrapper_register;
 use function stream_wrapper_unregister;
-use function strlen;
-use function strpos;
-use function strrpos;
-use function strstr;
-use function substr;
-use function time;
 use function trigger_error;
 
 use const E_USER_WARNING;
 use const LOCK_NB;
 use const LOCK_UN;
-use const STREAM_META_ACCESS;
-use const STREAM_META_GROUP;
-use const STREAM_META_GROUP_NAME;
-use const STREAM_META_OWNER;
-use const STREAM_META_OWNER_NAME;
-use const STREAM_META_TOUCH;
-use const STREAM_OPTION_BLOCKING;
-use const STREAM_OPTION_READ_TIMEOUT;
-use const STREAM_OPTION_WRITE_BUFFER;
 use const STREAM_REPORT_ERRORS;
-use const STREAM_URL_STAT_QUIET;
 
 /**
  * Stream wrapper to mock file system requests.
@@ -83,34 +65,18 @@ class vfsStreamWrapper
      * @var resource|null
      */
     public $context;
+
     /**
      * switch whether class has already been registered as stream wrapper or not
      */
     protected static bool $registered = false;
-    /**
-     * root content
-     */
-    protected static vfsStreamDirectory|null $root = null;
-    /**
-     * disk space quota
-     */
-    private static Quota $quota;
-    /**
-     * file mode: read only, write only, all
-     */
-    protected int $mode;
-    /**
-     * shortcut to file container
-     */
-    protected OpenedFile|null $content = null;
-    /**
-     * shortcut to directory container
-     */
-    protected vfsStreamDirectory|null $dir = null;
-    /**
-     * shortcut to directory container iterator
-     */
-    protected vfsStreamContainerIterator|null $dirIterator = null;
+
+    private static FileSystem|null $fileSystem = null;
+
+    private FileStream|null $file = null;
+
+    /** @var Iterator<string, vfsStreamContent>|null */
+    private Iterator|null $dirIterator = null;
 
     /**
      * method to register the stream wrapper
@@ -125,8 +91,7 @@ class vfsStreamWrapper
      */
     public static function register(): void
     {
-        self::$root = null;
-        self::$quota = Quota::unlimited();
+        self::fileSystem()->reset();
         if (self::$registered === true) {
             return;
         }
@@ -179,10 +144,9 @@ class vfsStreamWrapper
      */
     public static function setRoot(vfsStreamDirectory $root): vfsStreamDirectory
     {
-        self::$root = $root;
-        clearstatcache();
+        self::fileSystem()->setRoot($root);
 
-        return self::$root;
+        return $root;
     }
 
     /**
@@ -190,7 +154,7 @@ class vfsStreamWrapper
      */
     public static function getRoot(): vfsStreamDirectory|null
     {
-        return self::$root;
+        return self::fileSystem()->root();
     }
 
     /**
@@ -200,87 +164,12 @@ class vfsStreamWrapper
      */
     public static function setQuota(Quota $quota): void
     {
-        self::$quota = $quota;
+        self::fileSystem()->setQuota($quota);
     }
 
-    /**
-     * returns content for given path
-     */
-    protected function getContent(string $path): vfsStreamContent|null
+    private static function fileSystem(): FileSystem
     {
-        if (self::$root === null) {
-            return null;
-        }
-
-        if (self::$root->getName() === $path) {
-            return self::$root;
-        }
-
-        if ($this->isInRoot($path) && self::$root->hasChild($path) === true) {
-            return self::$root->getChild($path);
-        }
-
-        return null;
-    }
-
-    /**
-     * helper method to detect whether given path is in root path
-     */
-    private function isInRoot(string $path): bool
-    {
-        return substr($path, 0, strlen(self::$root->getName())) === self::$root->getName();
-    }
-
-    /**
-     * returns content for given path but only when it is of given type
-     */
-    protected function getContentOfType(string $path, ContentType $type): vfsStreamContent|null
-    {
-        $content = $this->getContent($path);
-        if ($content !== null && $content->getType() === $type) {
-            return $content;
-        }
-
-        return null;
-    }
-
-    /**
-     * splits path into its dirname and the basename
-     *
-     * @return  string[]
-     */
-    protected function splitPath(string $path): array
-    {
-        $lastSlashPos = strrpos($path, '/');
-        if ($lastSlashPos === false) {
-            return ['dirname' => '', 'basename' => $path];
-        }
-
-        return [
-            'dirname' => substr($path, 0, $lastSlashPos),
-            'basename' => substr($path, $lastSlashPos + 1),
-        ];
-    }
-
-    /**
-     * helper method to resolve a path from /foo/bar/. to /foo/bar
-     */
-    protected function resolvePath(string $path): string
-    {
-        $newPath = [];
-        foreach (explode('/', $path) as $pathPart) {
-            if ($pathPart === '.') {
-                continue;
-            }
-
-            if ($pathPart !== '..') {
-                $newPath[] = $pathPart;
-            } elseif (count($newPath) > 1) {
-                array_pop($newPath);
-            }
-        }
-
-        return implode('/', $newPath);
+        return self::$fileSystem ??= new FileSystem();
     }
 
     /**
@@ -293,12 +182,12 @@ class vfsStreamWrapper
      */
     public function stream_open(string $path, string $mode, int $options, string|null $opened_path = null): bool
     {
-        $extended = (strstr($mode, '+') !== false ? (true) : (false));
-        $mode = str_replace(['t', 'b', '+'], '', $mode);
-        if (in_array($mode, ['r', 'w', 'a', 'x', 'c']) === false) {
+        $openMode = OpenMode::tryFrom(str_replace(['t', 'b', '+'], '', $mode));
+        if ($openMode === null) {
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
-                    'Illegal mode ' . $mode . ', use r, w, a, x  or c, flavoured with t, b and/or +',
+                    'Illegal mode ' . str_replace(['t', 'b', '+'], '', $mode)
+                    . ', use r, w, a, x  or c, flavoured with t, b and/or +',
                     E_USER_WARNING,
                 );
             }
@@ -306,146 +195,19 @@ class vfsStreamWrapper
             return false;
         }
 
-        $this->mode = $this->calculateMode($mode, $extended);
-        $path = $this->resolvePath(vfsStream::path($path));
-        $this->content = null;
-
-        /** @var vfsStreamFile|null $content */
-        $content = $this->getContentOfType($path, ContentType::File);
-        if ($content !== null) {
-            $this->content = new OpenedFile($content);
-            if ($mode === OpenMode::Write->value) {
-                if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                    trigger_error(
-                        'File ' . $path . ' already exists, can not open with mode x',
-                        E_USER_WARNING,
-                    );
-                }
-
-                return false;
-            }
-
-            if (
-                ($mode === OpenMode::Truncate->value || $mode === OpenMode::Append->value) &&
-                $this->content->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false
-            ) {
-                return false;
-            }
-
-            if ($mode === OpenMode::Truncate->value) {
-                $this->content->openWithTruncate();
-            } elseif ($mode === OpenMode::Append->value) {
-                $this->content->openForAppend();
-            } else {
-                if (! $this->content->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
-                    if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                        trigger_error('Permission denied', E_USER_WARNING);
-                    }
-
-                    return false;
-                }
-
-                $this->content->open();
-            }
-
-            return true;
-        }
-
-        $content = $this->createFile($path, $mode, $options);
-        if ($content === false) {
+        $this->file = null;
+        $openedFile = self::fileSystem()->openFile(Path::ofUrl($path), $openMode, $options);
+        if ($openedFile === null) {
             return false;
         }
 
-        $this->content = new OpenedFile($content);
+        $this->file = new FileStream(
+            $openedFile,
+            AccessMode::of($openMode, str_contains($mode, '+')),
+            self::fileSystem(),
+        );
 
         return true;
-    }
-
-    /**
-     * creates a file at given path
-     *
-     * @param string      $path    the path to open
-     * @param string|null $mode    mode for opening
-     * @param int|null    $options options for opening
-     */
-    private function createFile(string $path, string|null $mode = null, int|null $options = null): vfsStreamFile|false
-    {
-        $names = $this->splitPath($path);
-        if (empty($names['dirname']) === true) {
-            if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                trigger_error('File ' . $names['basename'] . ' does not exist', E_USER_WARNING);
-            }
-
-            return false;
-        }
-
-        /** @var vfsStreamDirectory|null $dir */
-        $dir = $this->getContentOfType($names['dirname'], ContentType::Directory);
-        if ($dir === null) {
-            if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                trigger_error('Directory ' . $names['dirname'] . ' does not exist', E_USER_WARNING);
-            }
-
-            return false;
-        }
-
-        if ($dir->hasChild($names['basename']) === true) {
-            if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                trigger_error(
-                    'Directory ' . $names['dirname'] . ' already contains a director named ' .
-                    $names['basename'],
-                    E_USER_WARNING,
-                );
-            }
-
-            return false;
-        }
-
-        if ($mode === OpenMode::Read->value) {
-            if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                trigger_error(
-                    'Can not open non-existing file ' . $path . ' for reading',
-                    E_USER_WARNING,
-                );
-            }
-
-            return false;
-        }
-
-        if ($dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
-            if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
-                trigger_error(
-                    'Can not create new file in non-writable path ' . $names['dirname'],
-                    E_USER_WARNING,
-                );
-            }
-
-            return false;
-        }
-
-        /** @var vfsStreamFile $file */
-        $file = vfsStream::newFile($names['basename'])->at($dir);
-
-        return $file;
-    }
-
-    /**
-     * calculates the file mode
-     *
-     * @param string $mode     opening mode: r, w, a or x
-     * @param bool   $extended true if + was set with opening mode
-     */
-    protected function calculateMode(string $mode, bool $extended): int
-    {
-        if ($extended === true) {
-            return AccessMode::ReadWrite->value;
-        }
-
-        if ($mode === OpenMode::Read->value) {
-            return AccessMode::ReadOnly->value;
-        }
-
-        return AccessMode::WriteOnly->value;
     }
 
     /**
@@ -455,7 +217,7 @@ class vfsStreamWrapper
      */
     public function stream_close(): void
     {
-        $this->content->lock($this, LOCK_UN);
+        $this->openedFile()->lock($this, LOCK_UN);
     }
 
     /**
@@ -465,15 +227,7 @@ class vfsStreamWrapper
      */
     public function stream_read(int $count): string
     {
-        if ($this->mode === AccessMode::WriteOnly->value) {
-            return '';
-        }
-
-        if ($this->content->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
-            return '';
-        }
-
-        return $this->content->read($count);
+        return $this->openedFile()->read($count);
     }
 
     /**
@@ -483,19 +237,7 @@ class vfsStreamWrapper
      */
     public function stream_write(string $data): int
     {
-        if ($this->mode === AccessMode::ReadOnly->value) {
-            return 0;
-        }
-
-        if ($this->content->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
-            return 0;
-        }
-
-        if (self::$quota->isLimited()) {
-            $data = substr($data, 0, self::$quota->spaceLeft(self::$root->sizeSummarized()));
-        }
-
-        return $this->content->write($data);
+        return $this->openedFile()->write($data);
     }
 
     /**
@@ -507,30 +249,7 @@ class vfsStreamWrapper
      */
     public function stream_truncate(int $size): bool
     {
-        if ($this->mode === AccessMode::ReadOnly->value) {
-            return false;
-        }
-
-        if ($this->content->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
-            return false;
-        }
-
-        if ($this->content->getType() !== ContentType::File) {
-            return false;
-        }
-
-        if (self::$quota->isLimited() && $this->content->size() < $size) {
-            $maxSize = self::$quota->spaceLeft(self::$root->sizeSummarized());
-            if ($maxSize === 0) {
-                return false;
-            }
-
-            if ($size > $maxSize) {
-                $size = $maxSize;
-            }
-        }
-
-        return $this->content->truncate($size);
+        return $this->openedFile()->truncate($size);
     }
 
     /**
@@ -540,96 +259,7 @@ class vfsStreamWrapper
      */
     public function stream_metadata(string $path, int $option, mixed $var): bool
     {
-        $path = $this->resolvePath(vfsStream::path($path));
-
-        /** @var vfsStreamAbstractContent|null $content */
-        $content = $this->getContent($path);
-        switch ($option) {
-            case STREAM_META_TOUCH:
-                if ($content === null) {
-                    $content = $this->createFile($path, null, STREAM_REPORT_ERRORS);
-                    // file creation may not be allowed at provided path
-                    if ($content === false) {
-                        return false;
-                    }
-                }
-
-                $currentTime = time();
-                $content->lastModified($var[0] ?? $currentTime);
-                $content->lastAccessed($var[1] ?? $currentTime);
-
-                return true;
-
-            case STREAM_META_OWNER_NAME:
-                return false;
-
-            case STREAM_META_OWNER:
-                if ($content === null) {
-                    return false;
-                }
-
-                return $this->doPermChange(
-                    $path,
-                    $content,
-                    static function () use ($content, $var): void {
-                        $content->chown($var);
-                    },
-                );
-
-            case STREAM_META_GROUP_NAME:
-                return false;
-
-            case STREAM_META_GROUP:
-                if ($content === null) {
-                    return false;
-                }
-
-                return $this->doPermChange(
-                    $path,
-                    $content,
-                    static function () use ($content, $var): void {
-                        $content->chgrp($var);
-                    },
-                );
-
-            case STREAM_META_ACCESS:
-                if ($content === null) {
-                    return false;
-                }
-
-                return $this->doPermChange(
-                    $path,
-                    $content,
-                    static function () use ($content, $var): void {
-                        $content->chmod($var);
-                    },
-                );
-
-            default:
-                return false;
-        }
-    }
-
-    /**
-     * executes given permission change when necessary rights allow such a change
-     */
-    private function doPermChange(string $path, vfsStreamAbstractContent $content, callable $change): bool
-    {
-        if (! $content->isOwnedByUser(vfsStream::getCurrentUser())) {
-            return false;
-        }
-
-        if (self::$root->getName() !== $path) {
-            $names = $this->splitPath($path);
-            $parent = $this->getContent($names['dirname']);
-            if (! $parent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
-                return false;
-            }
-        }
-
-        $change();
-
-        return true;
+        return self::fileSystem()->changeMetadata(Path::ofUrl($path), $option, $var);
     }
 
     /**
@@ -637,7 +267,7 @@ class vfsStreamWrapper
      */
     public function stream_eof(): bool
     {
-        return $this->content->eof();
+        return $this->openedFile()->eof();
     }
 
     /**
@@ -645,7 +275,7 @@ class vfsStreamWrapper
      */
     public function stream_tell(): int
     {
-        return $this->content->getBytesRead();
+        return $this->openedFile()->tell();
     }
 
     /**
@@ -653,7 +283,7 @@ class vfsStreamWrapper
      */
     public function stream_seek(int $offset, int $whence): bool
     {
-        return $this->content->seek($offset, $whence);
+        return $this->openedFile()->seek($offset, $whence);
     }
 
     /**
@@ -667,35 +297,11 @@ class vfsStreamWrapper
     /**
      * returns status of stream
      *
-     * @return int[]|false
+     * @return array<int|string, int>|false
      */
     public function stream_stat(): array|false
     {
-        $atime = $this->content->fileatime();
-        $ctime = $this->content->filectime();
-        $mtime = $this->content->filemtime();
-        $size = $this->content->size();
-        if ($atime === -1 || $ctime === -1 || $mtime === -1 || $size === -1) {
-            return false;
-        }
-
-        $fileStat = [
-            'dev' => 0,
-            'ino' => spl_object_id($this->content->getBaseFile()),
-            'mode' => $this->content->getType()->value | $this->content->getPermissions(),
-            'nlink' => 0,
-            'uid' => $this->content->getUser(),
-            'gid' => $this->content->getGroup(),
-            'rdev' => 0,
-            'size' => $size,
-            'atime' => $atime,
-            'mtime' => $mtime,
-            'ctime' => $ctime,
-            'blksize' => -1,
-            'blocks' => -1,
-        ];
-
-        return array_merge(array_values($fileStat), $fileStat);
+        return $this->openedFile()->stat();
     }
 
     /**
@@ -728,31 +334,17 @@ class vfsStreamWrapper
             $operation -= LOCK_NB;
         }
 
-        return $this->content->lock($this, $operation);
+        return $this->openedFile()->lock($this, $operation);
     }
 
     /**
-     * sets options on the stream
+     * sets options on the stream; none of them is supported
      *
      * @see     https://github.com/mikey179/vfsStream/issues/15
      * @see     http://www.php.net/manual/streamwrapper.stream-set-option.php
      */
     public function stream_set_option(int $option, mixed $arg1, mixed $arg2): bool
     {
-        switch ($option) {
-            case STREAM_OPTION_BLOCKING:
-                // break omitted
-
-            case STREAM_OPTION_READ_TIMEOUT:
-                // break omitted
-
-            case STREAM_OPTION_WRITE_BUFFER:
-                // break omitted
-
-            default:
-                // nothing to do here
-        }
-
         return false;
     }
 
@@ -761,100 +353,15 @@ class vfsStreamWrapper
      */
     public function unlink(string $path): bool
     {
-        $realPath = $this->resolvePath(vfsStream::path($path));
-        $content = $this->getContent($realPath);
-        if ($content === null) {
-            trigger_error('unlink(' . $path . '): No such file or directory', E_USER_WARNING);
-
-            return false;
-        }
-
-        if ($content->getType() !== ContentType::File) {
-            trigger_error('unlink(' . $path . '): Operation not permitted', E_USER_WARNING);
-
-            return false;
-        }
-
-        return $this->doUnlink($realPath);
-    }
-
-    /**
-     * removes a path
-     */
-    protected function doUnlink(string $path): bool
-    {
-        if (self::$root->getName() === $path) {
-            // delete root? very brave. :)
-            self::$root = null;
-            clearstatcache();
-
-            return true;
-        }
-
-        $names = $this->splitPath($path);
-
-        /** @var vfsStreamDirectory $content */
-        $content = $this->getContent($names['dirname']);
-        if (! $content->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
-            return false;
-        }
-
-        clearstatcache();
-
-        return $content->removeChild($names['basename']);
+        return self::fileSystem()->unlink(Path::ofUrl($path), $path);
     }
 
     /**
      * rename from one path to another
-     *
-     * @author  Benoit Aubuchon
      */
     public function rename(string $path_from, string $path_to): bool
     {
-        $srcRealPath = $this->resolvePath(vfsStream::path($path_from));
-        $dstRealPath = $this->resolvePath(vfsStream::path($path_to));
-        $srcContent = $this->getContent($srcRealPath);
-        if ($srcContent === null) {
-            trigger_error('No such file or directory', E_USER_WARNING);
-
-            return false;
-        }
-
-        $dstNames = $this->splitPath($dstRealPath);
-
-        /** @var vfsStreamDirectory|null $dstParentContent */
-        $dstParentContent = $this->getContent($dstNames['dirname']);
-        if ($dstParentContent === null) {
-            trigger_error('No such file or directory', E_USER_WARNING);
-
-            return false;
-        }
-
-        if (! $dstParentContent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
-            trigger_error('Permission denied', E_USER_WARNING);
-
-            return false;
-        }
-
-        if ($dstParentContent->getType() !== ContentType::Directory) {
-            trigger_error('Target is not a directory', E_USER_WARNING);
-
-            return false;
-        }
-
-        // remove old source first, so we can rename later
-        // (renaming first would lead to not being able to remove the old path)
-        if (! $this->doUnlink($srcRealPath)) {
-            return false;
-        }
-
-        $dstContent = $srcContent;
-        // Renaming the filename
-        $dstContent->rename($dstNames['basename']);
-        // Copying to the destination
-        $dstParentContent->addChild($dstContent);
-
-        return true;
+        return self::fileSystem()->rename(Path::ofUrl($path_from), Path::ofUrl($path_to));
     }
 
     /**
@@ -862,56 +369,7 @@ class vfsStreamWrapper
      */
     public function mkdir(string $path, int $mode, int $options): bool
     {
-        $umask = vfsStream::umask();
-        if (0 < $umask) {
-            $permissions = $mode & ~$umask;
-        } else {
-            $permissions = $mode;
-        }
-
-        $path = $this->resolvePath(vfsStream::path($path));
-        if ($this->getContent($path) !== null) {
-            trigger_error('mkdir(): Path vfs://' . $path . ' exists', E_USER_WARNING);
-
-            return false;
-        }
-
-        if (self::$root === null) {
-            self::$root = vfsStream::newDirectory($path, $permissions);
-
-            return true;
-        }
-
-        $maxDepth = count(explode('/', $path));
-        $names = $this->splitPath($path);
-        $newDirs = $names['basename'];
-        $dir = null;
-        $i = 0;
-        while ($dir === null && $i < $maxDepth) {
-            $dir = $this->getContent($names['dirname']);
-            $names = $this->splitPath($names['dirname']);
-            if ($dir === null) {
-                $newDirs = $names['basename'] . '/' . $newDirs;
-            }
-
-            $i++;
-        }
-
-        if (
-            ! $dir instanceof vfsStreamDirectory
-            || $dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false
-        ) {
-            return false;
-        }
-
-        $recursive = (STREAM_MKDIR_RECURSIVE & $options) !== 0 ? (true) : (false);
-        if (strpos($newDirs, '/') !== false && $recursive === false) {
-            return false;
-        }
-
-        vfsStream::newDirectory($newDirs, $permissions)->at($dir);
-
-        return true;
+        return self::fileSystem()->mkdir(Path::ofUrl($path), $mode, $options);
     }
 
     /**
@@ -921,38 +379,7 @@ class vfsStreamWrapper
      */
     public function rmdir(string $path, int $options): bool
     {
-        $path = $this->resolvePath(vfsStream::path($path));
-
-        /** @var vfsStreamDirectory|null $child */
-        $child = $this->getContentOfType($path, ContentType::Directory);
-        if ($child === null) {
-            return false;
-        }
-
-        // can only remove empty directories
-        if (count($child->getChildren()) > 0) {
-            return false;
-        }
-
-        if (self::$root->getName() === $path) {
-            // delete root? very brave. :)
-            self::$root = null;
-            clearstatcache();
-
-            return true;
-        }
-
-        $names = $this->splitPath($path);
-
-        /** @var vfsStreamDirectory $dir */
-        $dir = $this->getContentOfType($names['dirname'], ContentType::Directory);
-        if ($dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
-            return false;
-        }
-
-        clearstatcache();
-
-        return $dir->removeChild($child->getName());
+        return self::fileSystem()->rmdir(Path::ofUrl($path));
     }
 
     /**
@@ -960,21 +387,12 @@ class vfsStreamWrapper
      */
     public function dir_opendir(string $path, int $options): bool
     {
-        $path = $this->resolvePath(vfsStream::path($path));
-        $this->dir = null;
-
-        /** @var vfsStreamDirectory|null $dir */
-        $dir = $this->getContentOfType($path, ContentType::Directory);
-        if ($dir === null) {
+        $dir = self::fileSystem()->findDirectory(Path::ofUrl($path));
+        if ($dir === null || ! $dir->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
             return false;
         }
 
-        $this->dir = $dir;
-        if (! $this->dir->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
-            return false;
-        }
-
-        $this->dirIterator = $this->dir->getIterator();
+        $this->dirIterator = $dir->getIterator();
 
         return true;
     }
@@ -984,14 +402,15 @@ class vfsStreamWrapper
      */
     public function dir_readdir(): string|false
     {
-        $dir = $this->dirIterator->current();
-        if ($dir === null) {
+        $iterator = $this->openedDirectory();
+        if (! $iterator->valid()) {
             return false;
         }
 
-        $this->dirIterator->next();
+        $name = $iterator->current()->getName();
+        $iterator->next();
 
-        return $dir->getName();
+        return $name;
     }
 
     /**
@@ -999,7 +418,7 @@ class vfsStreamWrapper
      */
     public function dir_rewinddir(): bool
     {
-        $this->dirIterator->rewind();
+        $this->openedDirectory()->rewind();
 
         return true;
     }
@@ -1020,45 +439,29 @@ class vfsStreamWrapper
      * @param string $path  path of url to return status for
      * @param int    $flags flags set by the stream API
      *
-     * @return  mixed[]|false
+     * @return array<int|string, int>|false
      */
     public function url_stat(string $path, int $flags): array|false
     {
-        /** @var vfsStreamAbstractContent|null $content */
-        $content = $this->getContent($this->resolvePath(vfsStream::path($path)));
-        if ($content === null) {
-            if (($flags & STREAM_URL_STAT_QUIET) !== STREAM_URL_STAT_QUIET) {
-                trigger_error(' No such file or directory: ' . $path, E_USER_WARNING);
-            }
+        return self::fileSystem()->stat(Path::ofUrl($path), $path, $flags);
+    }
 
-            return false;
-        }
+    /**
+     * PHP calls the stream_* methods only on a successfully opened stream
+     */
+    private function openedFile(): FileStream
+    {
+        return $this->file ?? throw new vfsStreamException('No file has been opened.');
+    }
 
-        $atime = $content->fileatime();
-        $ctime = $content->filectime();
-        $mtime = $content->filemtime();
-        $size = $content->size();
-        if ($atime === -1 || $ctime === -1 || $mtime === -1 || $size === -1) {
-            return false;
-        }
-
-        $fileStat = [
-            'dev' => 0,
-            'ino' => spl_object_id($content),
-            'mode' => $content->getType()->value | $content->getPermissions(),
-            'nlink' => 0,
-            'uid' => $content->getUser(),
-            'gid' => $content->getGroup(),
-            'rdev' => 0,
-            'size' => $size,
-            'atime' => $atime,
-            'mtime' => $mtime,
-            'ctime' => $ctime,
-            'blksize' => -1,
-            'blocks' => -1,
-        ];
-
-        return array_merge(array_values($fileStat), $fileStat);
+    /**
+     * PHP calls the dir_* methods only on a successfully opened directory
+     *
+     * @return Iterator<string, vfsStreamContent>
+     */
+    private function openedDirectory(): Iterator
+    {
+        return $this->dirIterator ?? throw new vfsStreamException('No directory has been opened.');
     }
 }
 

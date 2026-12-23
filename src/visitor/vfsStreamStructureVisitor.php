@@ -27,17 +27,11 @@ use function class_alias;
 class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
 {
     /**
-     * collected structure
+     * collected structure of the directory currently visited
      *
-     * @var  string[]
+     * @var array<string, string|mixed[]>
      */
     protected array $structure = [];
-    /**
-     * poiting to currently iterated directory
-     *
-     * @var  mixed[]
-     */
-    protected array $current;
 
     /**
      * constructor
@@ -56,7 +50,7 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
      */
     public function visitFile(vfsStreamFile $file): vfsStreamVisitor
     {
-        $this->current[$file->getName()] = $file->getContent();
+        $this->structure[$file->getName()] = $file->getContent();
 
         return $this;
     }
@@ -68,7 +62,7 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
      */
     public function visitBlockDevice(vfsStreamBlock $block): vfsStreamVisitor
     {
-        $this->current['[' . $block->getName() . ']'] = $block->getContent();
+        $this->structure['[' . $block->getName() . ']'] = $block->getContent();
 
         return $this;
     }
@@ -80,14 +74,14 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
      */
     public function visitDirectory(vfsStreamDirectory $dir): vfsStreamVisitor
     {
-        $this->current[$dir->getName()] = [];
-        $tmp                            =& $this->current;
-        $this->current                  =& $tmp[$dir->getName()];
+        $parent = $this->structure;
+        $this->structure = [];
         foreach ($dir as $child) {
             $this->visit($child);
         }
 
-        $this->current =& $tmp;
+        $parent[$dir->getName()] = $this->structure;
+        $this->structure = $parent;
 
         return $this;
     }
@@ -95,7 +89,7 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
     /**
      * returns structure of visited contents
      *
-     * @return string[]
+     * @return array<string, string|mixed[]>
      *
      * @api
      */
@@ -110,7 +104,6 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
     public function reset(): self
     {
         $this->structure = [];
-        $this->current   =& $this->structure;
 
         return $this;
     }

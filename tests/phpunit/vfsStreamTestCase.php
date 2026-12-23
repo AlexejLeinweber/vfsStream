@@ -9,15 +9,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests;
+namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\content\LargeFileContent;
+use Alein\VfsStream\Content\LargeFileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\vfsStream;
 use Alein\VfsStream\vfsStreamContent;
 use Alein\VfsStream\vfsStreamDirectory;
 use Alein\VfsStream\vfsStreamWrapper;
-use Alein\VfsStream\visitor\vfsStreamVisitor;
+use Alein\VfsStream\Visitor\vfsStreamVisitor;
 use bovigo\callmap\NewInstance;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-use Alein\VfsStream\content\FileContent;
-use Alein\VfsStream\content\LargeFileContent;
-use Alein\VfsStream\visitor\vfsStreamVisitor;
+use Alein\VfsStream\Content\FileContent;
+use Alein\VfsStream\Content\LargeFileContent;
+use Alein\VfsStream\Visitor\vfsStreamVisitor;
 use DirectoryIterator;
 use InvalidArgumentException;
 

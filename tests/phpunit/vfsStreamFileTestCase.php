@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests;
+namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\content\FileContent;
-use Alein\VfsStream\content\StringBasedFileContent;
+use Alein\VfsStream\Content\FileContent;
+use Alein\VfsStream\Content\StringBasedFileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\vfsStream;
 use Alein\VfsStream\vfsStreamException;

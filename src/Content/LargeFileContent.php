@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\content;
+namespace Alein\VfsStream\Content;
 
 use function array_filter;
 use function array_keys;

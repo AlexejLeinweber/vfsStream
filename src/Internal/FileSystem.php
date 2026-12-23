@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\internal;
+namespace Alein\VfsStream\Internal;
 
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\OpenedFile;

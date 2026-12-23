@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests\visitor;
+namespace Alein\VfsStream\Tests\Visitor;
 
 use Alein\VfsStream\vfsStream;
-use Alein\VfsStream\visitor\vfsStreamPrintVisitor;
+use Alein\VfsStream\Visitor\vfsStreamPrintVisitor;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +26,7 @@ use function fopen;
 use function xml_parser_create;
 
 /**
- * Test for Alein\VfsStream\visitor\vfsStreamPrintVisitor.
+ * Test for Alein\VfsStream\Visitor\vfsStreamPrintVisitor.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
  *

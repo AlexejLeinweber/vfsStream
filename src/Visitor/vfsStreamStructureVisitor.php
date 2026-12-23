@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\visitor;
+namespace Alein\VfsStream\Visitor;
 
 use Alein\VfsStream\vfsStreamBlock;
 use Alein\VfsStream\vfsStreamDirectory;

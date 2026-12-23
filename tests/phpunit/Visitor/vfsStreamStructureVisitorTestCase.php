@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests\visitor;
+namespace Alein\VfsStream\Tests\Visitor;
 
 use Alein\VfsStream\vfsStream;
-use Alein\VfsStream\visitor\vfsStreamStructureVisitor;
+use Alein\VfsStream\Visitor\vfsStreamStructureVisitor;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +21,7 @@ use function bovigo\assert\assertThat;
 use function bovigo\assert\predicate\equals;
 
 /**
- * Test for Alein\VfsStream\visitor\vfsStreamStructureVisitor.
+ * Test for Alein\VfsStream\Visitor\vfsStreamStructureVisitor.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
  *

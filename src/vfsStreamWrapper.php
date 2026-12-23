@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-use Alein\VfsStream\internal\FileStream;
-use Alein\VfsStream\internal\FileSystem;
-use Alein\VfsStream\internal\Path;
+use Alein\VfsStream\Internal\FileStream;
+use Alein\VfsStream\Internal\FileSystem;
+use Alein\VfsStream\Internal\Path;
 use Iterator;
 
 use function in_array;

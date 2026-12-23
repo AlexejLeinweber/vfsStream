@@ -9,14 +9,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests\visitor;
+namespace Alein\VfsStream\Tests\Visitor;
 
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\vfsStreamBlock;
 use Alein\VfsStream\vfsStreamContent;
 use Alein\VfsStream\vfsStreamDirectory;
 use Alein\VfsStream\vfsStreamFile;
-use Alein\VfsStream\visitor\vfsStreamAbstractVisitor;
+use Alein\VfsStream\Visitor\vfsStreamAbstractVisitor;
 use bovigo\callmap\NewInstance;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,7 +27,7 @@ use function bovigo\assert\expect;
 use function bovigo\callmap\verify;
 
 /**
- * Test for Alein\VfsStream\visitor\vfsStreamAbstractVisitor.
+ * Test for Alein\VfsStream\Visitor\vfsStreamAbstractVisitor.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
  *

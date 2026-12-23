@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests\content;
+namespace Alein\VfsStream\Tests\Content;
 
-use Alein\VfsStream\content\LargeFileContent;
+use Alein\VfsStream\Content\LargeFileContent;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +25,7 @@ use const SEEK_END;
 use const SEEK_SET;
 
 /**
- * Test for Alein\VfsStream\content\LargeFileContent.
+ * Test for Alein\VfsStream\Content\LargeFileContent.
  *
  * @since  1.3.0
  * @group  issue_79

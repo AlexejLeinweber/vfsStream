@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\tests;
+namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Quota;
 use PHPUnit\Framework\Attributes\Group;

@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-use Alein\VfsStream\content\FileContent;
-use Alein\VfsStream\content\StringBasedFileContent;
+use Alein\VfsStream\Content\FileContent;
+use Alein\VfsStream\Content\StringBasedFileContent;
 
 use function is_object;
 use function is_resource;

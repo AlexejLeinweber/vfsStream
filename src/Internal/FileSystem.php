@@ -11,15 +11,15 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
+use Alein\VfsStream\BaseNode;
 use Alein\VfsStream\ContentType;
+use Alein\VfsStream\Directory;
+use Alein\VfsStream\File;
+use Alein\VfsStream\Node;
 use Alein\VfsStream\OpenedFile;
 use Alein\VfsStream\OpenMode;
 use Alein\VfsStream\Quota;
-use Alein\VfsStream\vfsStream;
-use Alein\VfsStream\vfsStreamAbstractContent;
-use Alein\VfsStream\vfsStreamContent;
-use Alein\VfsStream\vfsStreamDirectory;
-use Alein\VfsStream\vfsStreamFile;
+use Alein\VfsStream\VfsStream;
 use Closure;
 
 use function clearstatcache;
@@ -50,7 +50,7 @@ use const STREAM_URL_STAT_QUIET;
  */
 final class FileSystem
 {
-    private vfsStreamDirectory|null $root = null;
+    private Directory|null $root = null;
     private Quota $quota;
 
     public function __construct()
@@ -64,12 +64,12 @@ final class FileSystem
         $this->quota = Quota::unlimited();
     }
 
-    public function root(): vfsStreamDirectory|null
+    public function root(): Directory|null
     {
         return $this->root;
     }
 
-    public function setRoot(vfsStreamDirectory $root): void
+    public function setRoot(Directory $root): void
     {
         $this->root = $root;
         clearstatcache();
@@ -90,7 +90,7 @@ final class FileSystem
         return $this->quota->spaceLeft($this->root?->sizeSummarized() ?? 0);
     }
 
-    public function find(string $path): vfsStreamContent|null
+    public function find(string $path): Node|null
     {
         if ($this->root === null) {
             return null;
@@ -107,20 +107,20 @@ final class FileSystem
         return null;
     }
 
-    public function findFile(string $path): vfsStreamFile|null
+    public function findFile(string $path): File|null
     {
         $content = $this->find($path);
-        if ($content instanceof vfsStreamFile && $content->getType() === ContentType::File) {
+        if ($content instanceof File && $content->getType() === ContentType::File) {
             return $content;
         }
 
         return null;
     }
 
-    public function findDirectory(string $path): vfsStreamDirectory|null
+    public function findDirectory(string $path): Directory|null
     {
         $content = $this->find($path);
-        if ($content instanceof vfsStreamDirectory && $content->getType() === ContentType::Directory) {
+        if ($content instanceof Directory && $content->getType() === ContentType::Directory) {
             return $content;
         }
 
@@ -147,7 +147,7 @@ final class FileSystem
 
         $openedFile = new OpenedFile($file);
         if ($mode === OpenMode::Truncate || $mode === OpenMode::Append) {
-            if (! $openedFile->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+            if (! $openedFile->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
                 return null;
             }
 
@@ -160,7 +160,7 @@ final class FileSystem
             return $openedFile;
         }
 
-        if (! $openedFile->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+        if (! $openedFile->isReadable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
             $this->reportError($options, 'Permission denied');
 
             return null;
@@ -174,7 +174,7 @@ final class FileSystem
     /**
      * creates a file at given path
      */
-    public function createFile(string $path, OpenMode|null $mode, int $options): vfsStreamFile|null
+    public function createFile(string $path, OpenMode|null $mode, int $options): File|null
     {
         $names = Path::split($path);
         if (empty($names['dirname'])) {
@@ -205,13 +205,13 @@ final class FileSystem
             return null;
         }
 
-        if (! $dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+        if (! $dir->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
             $this->reportError($options, 'Can not create new file in non-writable path ' . $names['dirname']);
 
             return null;
         }
 
-        return vfsStream::newFile($names['basename'])->at($dir);
+        return VfsStream::newFile($names['basename'])->at($dir);
     }
 
     /**
@@ -237,10 +237,10 @@ final class FileSystem
     }
 
     /** @param mixed $times modification and access time, the current time for those not given */
-    private function touch(string $path, vfsStreamContent|null $content, mixed $times): bool
+    private function touch(string $path, Node|null $content, mixed $times): bool
     {
         $content ??= $this->createFile($path, null, STREAM_REPORT_ERRORS);
-        if (! $content instanceof vfsStreamAbstractContent) {
+        if (! $content instanceof BaseNode) {
             return false;
         }
 
@@ -256,15 +256,15 @@ final class FileSystem
     /**
      * executes given permission change when the current user is allowed to
      */
-    private function changePermissions(string $path, vfsStreamContent $content, Closure $change): bool
+    private function changePermissions(string $path, Node $content, Closure $change): bool
     {
-        if (! $content->isOwnedByUser(vfsStream::getCurrentUser())) {
+        if (! $content->isOwnedByUser(VfsStream::getCurrentUser())) {
             return false;
         }
 
         if (! $this->isRoot($path)) {
             $parent = $this->find(Path::split($path)['dirname']);
-            if ($parent === null || ! $parent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+            if ($parent === null || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
                 return false;
             }
         }
@@ -315,13 +315,13 @@ final class FileSystem
             return false;
         }
 
-        if (! $targetParent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+        if (! $targetParent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
             trigger_error('Permission denied', E_USER_WARNING);
 
             return false;
         }
 
-        if (! $targetParent instanceof vfsStreamDirectory) {
+        if (! $targetParent instanceof Directory) {
             trigger_error('Target is not a directory', E_USER_WARNING);
 
             return false;
@@ -340,7 +340,7 @@ final class FileSystem
 
     public function mkdir(string $path, int $mode, int $options): bool
     {
-        $umask = vfsStream::umask();
+        $umask = VfsStream::umask();
         $permissions = 0 < $umask ? $mode & ~$umask : $mode;
         if ($this->find($path) !== null) {
             trigger_error('mkdir(): Path vfs://' . $path . ' exists', E_USER_WARNING);
@@ -349,7 +349,7 @@ final class FileSystem
         }
 
         if ($this->root === null) {
-            $this->root = vfsStream::newDirectory($path, $permissions);
+            $this->root = VfsStream::newDirectory($path, $permissions);
 
             return true;
         }
@@ -370,8 +370,8 @@ final class FileSystem
         }
 
         if (
-            ! $dir instanceof vfsStreamDirectory
-            || ! $dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())
+            ! $dir instanceof Directory
+            || ! $dir->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
         ) {
             return false;
         }
@@ -380,7 +380,7 @@ final class FileSystem
             return false;
         }
 
-        vfsStream::newDirectory($newDirs, $permissions)->at($dir);
+        VfsStream::newDirectory($newDirs, $permissions)->at($dir);
 
         return true;
     }
@@ -403,7 +403,7 @@ final class FileSystem
         }
 
         $parent = $this->findDirectory(Path::split($path)['dirname']);
-        if ($parent === null || ! $parent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
+        if ($parent === null || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
             return false;
         }
 
@@ -428,7 +428,7 @@ final class FileSystem
             return false;
         }
 
-        return $content instanceof vfsStreamAbstractContent ? Stat::of($content) : false;
+        return $content instanceof BaseNode ? Stat::of($content) : false;
     }
 
     private function isRoot(string $path): bool
@@ -448,8 +448,8 @@ final class FileSystem
         $names = Path::split($path);
         $parent = $this->find($names['dirname']);
         if (
-            ! $parent instanceof vfsStreamDirectory
-            || ! $parent->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())
+            ! $parent instanceof Directory
+            || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
         ) {
             return false;
         }

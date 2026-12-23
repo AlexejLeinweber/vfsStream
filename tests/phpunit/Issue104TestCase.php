@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 use DOMDocument;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,7 +40,7 @@ class Issue104TestCase extends TestCase
                           <xs:complexType name="myType"></xs:complexType>
                         </xs:schema>';
         $structure = ['foo bar' => ['schema.xsd' => $this->content]];
-        vfsStream::setup('root', null, $structure);
+        VfsStream::setup('root', null, $structure);
     }
 
     /** @test */
@@ -48,7 +48,7 @@ class Issue104TestCase extends TestCase
     public function vfsStreamCanHandleUrlEncodedPathPassedByInternalPhpCode(): void
     {
         $doc = new DOMDocument();
-        assertTrue($doc->load(vfsStream::url('root/foo bar/schema.xsd')));
+        assertTrue($doc->load(VfsStream::url('root/foo bar/schema.xsd')));
     }
 
     /** @test */
@@ -56,7 +56,7 @@ class Issue104TestCase extends TestCase
     public function vfsStreamCanHandleUrlEncodedPath(): void
     {
         assertThat(
-            file_get_contents(vfsStream::url('root/foo bar/schema.xsd')),
+            file_get_contents(VfsStream::url('root/foo bar/schema.xsd')),
             equals($this->content),
         );
     }

@@ -8,7 +8,7 @@
  * @package  Alein\VfsStream
  */
 namespace Alein\VfsStream\example;
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 require_once 'Example.php';
 /**
  * Test case for class Example.
@@ -21,7 +21,7 @@ class ExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
     /**
      * root directory
      *
-     * @type  vfsStreamDirectory
+     * @type  Directory
      */
     protected $root;
 
@@ -30,7 +30,7 @@ class ExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
      */
     public function setUp()
     {
-        $this->root = vfsStream::setup('exampleDir');
+        $this->root = VfsStream::setup('exampleDir');
     }
 
     /**
@@ -40,7 +40,7 @@ class ExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
     {
         $example = new Example('id');
         $this->assertFalse($this->root->hasChild('id'));
-        $example->setDirectory(vfsStream::url('exampleDir'));
+        $example->setDirectory(VfsStream::url('exampleDir'));
         $this->assertTrue($this->root->hasChild('id'));
     }
 }

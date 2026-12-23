@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -46,8 +46,8 @@ class FilenameTestCase extends TestCase
      */
     protected function setUp(): void
     {
-        vfsStream::setup('root');
-        $this->rootDir = vfsStream::url('root');
+        VfsStream::setup('root');
+        $this->rootDir = VfsStream::url('root');
         $this->lostAndFound = $this->rootDir . '/lost+found/';
         mkdir($this->lostAndFound);
     }

@@ -8,7 +8,7 @@
  * @package  Alein\VfsStream
  */
 namespace Alein\VfsStream\example;
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 require_once 'FilemodeExample.php';
 /**
  * Test case for class FilemodeExample.
@@ -18,7 +18,7 @@ class FilemodeExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
     /**
      * root directory
      *
-     * @type  vfsStreamDirectory
+     * @type  Directory
      */
     protected $root;
 
@@ -27,7 +27,7 @@ class FilemodeExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
      */
     public function setUp()
     {
-        $this->root = vfsStream::setup('exampleDir');
+        $this->root = VfsStream::setup('exampleDir');
     }
 
     /**
@@ -36,7 +36,7 @@ class FilemodeExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
     public function testDirectoryIsCreatedWithDefaultPermissions()
     {
         $example = new FilemodeExample('id');
-        $example->setDirectory(vfsStream::url('exampleDir'));
+        $example->setDirectory(VfsStream::url('exampleDir'));
         $this->assertEquals(0700, $this->root->getChild('id')->getPermissions());
     }
 
@@ -46,7 +46,7 @@ class FilemodeExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase
     public function testDirectoryIsCreatedWithGivenPermissions()
     {
         $example = new FilemodeExample('id', 0755);
-        $example->setDirectory(vfsStream::url('exampleDir'));
+        $example->setDirectory(VfsStream::url('exampleDir'));
         $this->assertEquals(0755, $this->root->getChild('id')->getPermissions());
     }
 }

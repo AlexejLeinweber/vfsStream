@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 
 use function array_pop;
 use function count;
@@ -32,7 +32,7 @@ final class Path
      */
     public static function ofUrl(string $url): string
     {
-        return self::resolve(vfsStream::path($url));
+        return self::resolve(VfsStream::path($url));
     }
 
     /**

@@ -14,7 +14,7 @@ namespace Alein\VfsStream;
 use const SEEK_SET;
 
 /**
- * Decorator for vfsStreamFile to allow multiple instances of a file to be open.
+ * Decorator for File to allow multiple instances of a file to be open.
  *
  * It works by tracking and restoring the position in the file for each specific
  * instance created, even though the underlying file is shared.
@@ -25,11 +25,11 @@ final class OpenedFile
 {
     private int $position = 0;
 
-    public function __construct(private readonly vfsStreamFile $base)
+    public function __construct(private readonly File $base)
     {
     }
 
-    public function getBaseFile(): vfsStreamFile
+    public function getBaseFile(): File
     {
         return $this->base;
     }
@@ -158,7 +158,7 @@ final class OpenedFile
     /**
      * locks file
      *
-     * @param resource|vfsStreamWrapper $resource
+     * @param resource|StreamWrapper $resource
      */
     public function lock($resource, int $operation): bool
     {

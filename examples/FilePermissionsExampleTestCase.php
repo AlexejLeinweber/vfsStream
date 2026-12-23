@@ -8,7 +8,7 @@
  * @package  Alein\VfsStream
  */
 namespace Alein\VfsStream\example;
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 require_once 'FilePermissionsExample.php';
 /**
  * Test for FilePermissionsExample.
@@ -20,10 +20,10 @@ class FilePermissionsExampleTestCase extends \PHPUnit_Framework_TestCase
      */
     public function directoryWritable()
     {
-        vfsStream::setup('exampleDir');
+        VfsStream::setup('exampleDir');
         $example = new FilePermissionsExample();
         $example->writeConfig(array('foo' => 'bar'),
-                              vfsStream::url('exampleDir/writable.ini')
+                              VfsStream::url('exampleDir/writable.ini')
         );
 
         // assertions here
@@ -34,10 +34,10 @@ class FilePermissionsExampleTestCase extends \PHPUnit_Framework_TestCase
      */
     public function directoryNotWritable()
     {
-        vfsStream::setup('exampleDir', 0444);
+        VfsStream::setup('exampleDir', 0444);
         $example = new FilePermissionsExample();
         $example->writeConfig(array('foo' => 'bar'),
-                              vfsStream::url('exampleDir/notWritable.ini')
+                              VfsStream::url('exampleDir/notWritable.ini')
         );
     }
 }

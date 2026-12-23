@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\vfsStream;
-use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\Directory;
+use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -32,14 +32,14 @@ use function touch;
 #[Group('permissions')]
 class PermissionsTestCase extends TestCase
 {
-    private vfsStreamDirectory $root;
+    private Directory $root;
 
     /**
      * set up test environment
      */
     protected function setUp(): void
     {
-        $this->root = vfsStream::setup(
+        $this->root = VfsStream::setup(
             'root',
             null,
             ['test_directory' => ['test.file' => '']],
@@ -55,7 +55,7 @@ class PermissionsTestCase extends TestCase
     public function canNotChangePermissionWhenDirectoryNotWriteable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
-        assertFalse(@chmod(vfsStream::url('root/test_directory/test.file'), 0777));
+        assertFalse(@chmod(VfsStream::url('root/test_directory/test.file'), 0777));
     }
 
     /**
@@ -66,8 +66,8 @@ class PermissionsTestCase extends TestCase
     #[Group('issue_53')]
     public function canNotChangePermissionWhenFileNotOwned(): void
     {
-        $this->root->getChild('test_directory')->getChild('test.file')->chown(vfsStream::OWNER_USER_1);
-        assertFalse(@chmod(vfsStream::url('root/test_directory/test.file'), 0777));
+        $this->root->getChild('test_directory')->getChild('test.file')->chown(VfsStream::OWNER_USER_1);
+        assertFalse(@chmod(VfsStream::url('root/test_directory/test.file'), 0777));
     }
 
     /**
@@ -79,7 +79,7 @@ class PermissionsTestCase extends TestCase
     public function canNotChangeOwnerWhenDirectoryNotWriteable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
-        assertFalse(@chown(vfsStream::url('root/test_directory/test.file'), vfsStream::OWNER_USER_2));
+        assertFalse(@chown(VfsStream::url('root/test_directory/test.file'), VfsStream::OWNER_USER_2));
     }
 
     /**
@@ -90,8 +90,8 @@ class PermissionsTestCase extends TestCase
     #[Group('issue_53')]
     public function canNotChangeOwnerWhenFileNotOwned(): void
     {
-        $this->root->getChild('test_directory')->getChild('test.file')->chown(vfsStream::OWNER_USER_1);
-        assertFalse(@chown(vfsStream::url('root/test_directory/test.file'), vfsStream::OWNER_USER_2));
+        $this->root->getChild('test_directory')->getChild('test.file')->chown(VfsStream::OWNER_USER_1);
+        assertFalse(@chown(VfsStream::url('root/test_directory/test.file'), VfsStream::OWNER_USER_2));
     }
 
     /**
@@ -103,7 +103,7 @@ class PermissionsTestCase extends TestCase
     public function canNotChangeGroupWhenDirectoryNotWriteable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
-        assertFalse(@chgrp(vfsStream::url('root/test_directory/test.file'), vfsStream::GROUP_USER_2));
+        assertFalse(@chgrp(VfsStream::url('root/test_directory/test.file'), VfsStream::GROUP_USER_2));
     }
 
     /**
@@ -114,8 +114,8 @@ class PermissionsTestCase extends TestCase
     #[Group('issue_53')]
     public function canNotChangeGroupWhenFileNotOwned(): void
     {
-        $this->root->getChild('test_directory')->getChild('test.file')->chown(vfsStream::OWNER_USER_1);
-        assertFalse(@chgrp(vfsStream::url('root/test_directory/test.file'), vfsStream::GROUP_USER_2));
+        $this->root->getChild('test_directory')->getChild('test.file')->chown(VfsStream::OWNER_USER_1);
+        assertFalse(@chgrp(VfsStream::url('root/test_directory/test.file'), VfsStream::GROUP_USER_2));
     }
 
     /**

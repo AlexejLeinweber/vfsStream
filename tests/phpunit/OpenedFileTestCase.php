@@ -14,9 +14,9 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
 use Alein\VfsStream\ContentType;
+use Alein\VfsStream\File;
 use Alein\VfsStream\OpenedFile;
-use Alein\VfsStream\vfsStreamFile;
-use Alein\VfsStream\vfsStreamWrapper;
+use Alein\VfsStream\StreamWrapper;
 use bovigo\callmap\ClassProxy;
 use bovigo\callmap\NewInstance;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,7 +41,7 @@ class OpenedFileTestCase extends TestCase
 {
     private OpenedFile $fixture;
 
-    private vfsStreamFile&ClassProxy $base;
+    private File&ClassProxy $base;
 
     private FileContent&ClassProxy $content;
 
@@ -50,7 +50,7 @@ class OpenedFileTestCase extends TestCase
         parent::setUp();
 
         $this->content = NewInstance::of(StringBasedFileContent::class, ['foobarbaz']);
-        $this->base = NewInstance::of(vfsStreamFile::class, [uniqid()]);
+        $this->base = NewInstance::of(File::class, [uniqid()]);
         $this->base->withContent($this->content);
 
         $this->fixture = new OpenedFile($this->base);
@@ -410,7 +410,7 @@ class OpenedFileTestCase extends TestCase
 
     public function testLockCallsBase(): void
     {
-        $resource = new vfsStreamWrapper();
+        $resource = new StreamWrapper();
         $operation = rand();
 
         $this->fixture->lock($resource, $operation);
@@ -421,7 +421,7 @@ class OpenedFileTestCase extends TestCase
 
     public function testLockResponse(): void
     {
-        $resource = new vfsStreamWrapper();
+        $resource = new StreamWrapper();
         $response = (bool) rand(0, 1);
         $this->base->returns(['lock' => $response]);
 

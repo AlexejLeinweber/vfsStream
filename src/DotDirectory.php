@@ -17,12 +17,12 @@ use Iterator;
 /**
  * Directory container.
  */
-final class DotDirectory extends vfsStreamDirectory
+final class DotDirectory extends Directory
 {
     /**
      * returns iterator for the children
      *
-     * @return Iterator<string, vfsStreamContent>
+     * @return Iterator<string, Node>
      */
     public function getIterator(): Iterator
     {

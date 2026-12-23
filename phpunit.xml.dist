@@ -21,7 +21,7 @@
       <directory suffix=".phpt">tests/phpt</directory>
       <directory suffix="TestCase.php">tests/phpunit</directory>
       <!-- abstract helper shared by the wrapper tests, not a runnable test case -->
-      <exclude>tests/phpunit/vfsStreamWrapperBaseTestCase.php</exclude>
+      <exclude>tests/phpunit/StreamWrapperBaseTestCase.php</exclude>
     </testsuite>
   </testsuites>
   <coverage>

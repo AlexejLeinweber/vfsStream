@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -45,10 +45,10 @@ class UnlinkTestCase extends TestCase
     public function canUnlinkNonWritableFileFromWritableDirectory(): void
     {
         $structure = ['test_directory' => ['test.file' => '']];
-        $root = vfsStream::setup('root', null, $structure);
+        $root = VfsStream::setup('root', null, $structure);
         $root->getChild('test_directory')->chmod(0777);
         $root->getChild('test_directory')->getChild('test.file')->chmod(0444);
-        assertTrue(@unlink(vfsStream::url('root/test_directory/test.file')));
+        assertTrue(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
     /**
@@ -60,10 +60,10 @@ class UnlinkTestCase extends TestCase
     public function canNotUnlinkWritableFileFromNonWritableDirectory(): void
     {
         $structure = ['test_directory' => ['test.file' => '']];
-        $root = vfsStream::setup('root', null, $structure);
+        $root = VfsStream::setup('root', null, $structure);
         $root->getChild('test_directory')->chmod(0444);
         $root->getChild('test_directory')->getChild('test.file')->chmod(0777);
-        assertFalse(@unlink(vfsStream::url('root/test_directory/test.file')));
+        assertFalse(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
     /**
@@ -75,7 +75,7 @@ class UnlinkTestCase extends TestCase
     #[Group('issue_68')]
     public function unlinkNonExistingFileTriggersError(): void
     {
-        vfsStream::setup();
+        VfsStream::setup();
         expect(static function (): void {
             assertFalse(unlink('vfs://root/foo.txt'));
         })
@@ -91,7 +91,7 @@ class UnlinkTestCase extends TestCase
     #[Group('issue_119')]
     public function unlinkMaintainsInode(): void
     {
-        $root = vfsStream::setup('root');
+        $root = VfsStream::setup('root');
         $path = $root->url() . '/test';
         file_put_contents($path, uniqid());
 

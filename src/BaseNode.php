@@ -1,0 +1,388 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of vfsStream.
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace Alein\VfsStream;
+
+use function clearstatcache;
+use function strlen;
+use function strncmp;
+use function strstr;
+use function time;
+
+/**
+ * Base stream contents container.
+ */
+abstract class BaseNode implements Node
+{
+    /**
+     * name of the container
+     */
+    protected string $name;
+    /**
+     * type of the container
+     */
+    protected ContentType $type;
+    /**
+     * timestamp of last access
+     */
+    protected int $lastAccessed;
+    /**
+     * timestamp of last attribute modification
+     */
+    protected int $lastAttributeModified;
+    /**
+     * timestamp of last modification
+     */
+    protected int $lastModified;
+    /**
+     * permissions for content
+     */
+    protected int $permissions;
+    /**
+     * owner of the file
+     */
+    protected int $user;
+    /**
+     * owner group of the file
+     */
+    protected int $group;
+    /**
+     * path to to this content
+     */
+    private string|null $parentPath = null;
+
+    /**
+     * constructor
+     *
+     * @param  int|null $permissions optional
+     */
+    public function __construct(string $name, int|null $permissions = null)
+    {
+        if (strstr($name, '/') !== false) {
+            throw new VfsStreamException('Name can not contain /.');
+        }
+
+        $this->name = $name;
+        $time = time();
+        if ($permissions === null) {
+            $permissions = $this->getDefaultPermissions() & ~VfsStream::umask();
+        }
+
+        $this->lastAccessed = $time;
+        $this->lastAttributeModified = $time;
+        $this->lastModified = $time;
+        $this->permissions = $permissions;
+        $this->user = VfsStream::getCurrentUser();
+        $this->group = VfsStream::getCurrentGroup();
+    }
+
+    /**
+     * returns default permissions for concrete implementation
+     *
+     * @since   0.8.0
+     */
+    abstract protected function getDefaultPermissions(): int;
+
+    /**
+     * returns the file name of the content
+     */
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * renames the content
+     */
+    public function rename(string $newName): void
+    {
+        if (strstr($newName, '/') !== false) {
+            throw new VfsStreamException('Name can not contain /.');
+        }
+
+        $this->name = $newName;
+    }
+
+    /**
+     * checks whether the container can be applied to given name
+     */
+    public function appliesTo(string $name): bool
+    {
+        if ($name === $this->name) {
+            return true;
+        }
+
+        $segment_name = $this->name . '/';
+
+        return strncmp($segment_name, $name, strlen($segment_name)) === 0;
+    }
+
+    /**
+     * returns the type of the container
+     */
+    public function getType(): ContentType
+    {
+        return $this->type;
+    }
+
+    /**
+     * sets the last modification time of the stream content
+     */
+    public function lastModified(int $filemtime): Node
+    {
+        $this->lastModified = $filemtime;
+
+        return $this;
+    }
+
+    /**
+     * returns the last modification time of the stream content
+     */
+    public function filemtime(): int
+    {
+        return $this->lastModified;
+    }
+
+    /**
+     * sets last access time of the stream content
+     *
+     * @since   0.9
+     */
+    public function lastAccessed(int $fileatime): Node
+    {
+        $this->lastAccessed = $fileatime;
+
+        return $this;
+    }
+
+    /**
+     * returns the last access time of the stream content
+     *
+     * @since   0.9
+     */
+    public function fileatime(): int
+    {
+        return $this->lastAccessed;
+    }
+
+    /**
+     * sets the last attribute modification time of the stream content
+     *
+     * @since   0.9
+     */
+    public function lastAttributeModified(int $filectime): Node
+    {
+        $this->lastAttributeModified = $filectime;
+
+        return $this;
+    }
+
+    /**
+     * returns the last attribute modification time of the stream content
+     *
+     * @since   0.9
+     */
+    public function filectime(): int
+    {
+        return $this->lastAttributeModified;
+    }
+
+    /**
+     * adds content to given container
+     *
+     * @return static
+     */
+    public function at(Container $container): Node
+    {
+        $container->addChild($this);
+
+        return $this;
+    }
+
+    /**
+     * change file mode to given permissions
+     */
+    public function chmod(int $permissions): Node
+    {
+        $this->permissions = $permissions;
+        $this->lastAttributeModified = time();
+        clearstatcache();
+
+        return $this;
+    }
+
+    /**
+     * returns permissions
+     */
+    public function getPermissions(): int
+    {
+        return $this->permissions;
+    }
+
+    /**
+     * checks whether content is readable
+     *
+     * @param   int $user  id of user to check for
+     * @param   int $group id of group to check for
+     */
+    public function isReadable(int $user, int $group): bool
+    {
+        if ($this->user === $user) {
+            $check = 0400;
+        } elseif ($this->group === $group) {
+            $check = 0040;
+        } else {
+            $check = 0004;
+        }
+
+        return (bool) ($this->permissions & $check);
+    }
+
+    /**
+     * checks whether content is writable
+     *
+     * @param   int $user  id of user to check for
+     * @param   int $group id of group to check for
+     */
+    public function isWritable(int $user, int $group): bool
+    {
+        if ($this->user === $user) {
+            $check = 0200;
+        } elseif ($this->group === $group) {
+            $check = 0020;
+        } else {
+            $check = 0002;
+        }
+
+        return (bool) ($this->permissions & $check);
+    }
+
+    /**
+     * checks whether content is executable
+     *
+     * @param   int $user  id of user to check for
+     * @param   int $group id of group to check for
+     */
+    public function isExecutable(int $user, int $group): bool
+    {
+        if ($this->user === $user) {
+            $check = 0100;
+        } elseif ($this->group === $group) {
+            $check = 0010;
+        } else {
+            $check = 0001;
+        }
+
+        return (bool) ($this->permissions & $check);
+    }
+
+    /**
+     * change owner of file to given user
+     */
+    public function chown(int $user): Node
+    {
+        $this->user = $user;
+        $this->lastAttributeModified = time();
+
+        return $this;
+    }
+
+    /**
+     * checks whether file is owned by given user
+     */
+    public function isOwnedByUser(int $user): bool
+    {
+        return $this->user === $user;
+    }
+
+    /**
+     * returns owner of file
+     */
+    public function getUser(): int
+    {
+        return $this->user;
+    }
+
+    /**
+     * change owner group of file to given group
+     */
+    public function chgrp(int $group): Node
+    {
+        $this->group = $group;
+        $this->lastAttributeModified = time();
+
+        return $this;
+    }
+
+    /**
+     * checks whether file is owned by group
+     */
+    public function isOwnedByGroup(int $group): bool
+    {
+        return $this->group === $group;
+    }
+
+    /**
+     * returns owner group of file
+     */
+    public function getGroup(): int
+    {
+        return $this->group;
+    }
+
+    /**
+     * sets parent path
+     *
+     * @internal  only to be set by parent
+     *
+     * @since   1.2.0
+     */
+    public function setParentPath(string $parentPath): void
+    {
+        $this->parentPath = $parentPath;
+    }
+
+    /**
+     * removes parent path
+     *
+     * @internal  only to be set by parent
+     *
+     * @since   2.0.0
+     */
+    public function removeParentPath(): void
+    {
+        $this->parentPath = null;
+    }
+
+    /**
+     * returns path to this content
+     *
+     * @since   1.2.0
+     */
+    public function path(): string
+    {
+        if ($this->parentPath === null) {
+            return $this->name;
+        }
+
+        return $this->parentPath . '/' . $this->name;
+    }
+
+    /**
+     * returns complete vfsStream url for this content
+     *
+     * @since   1.2.0
+     */
+    public function url(): string
+    {
+        return VfsStream::url($this->path());
+    }
+}

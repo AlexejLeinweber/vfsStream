@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
-use Alein\VfsStream\vfsStreamAbstractContent;
+use Alein\VfsStream\BaseNode;
 
 use function array_merge;
 use function array_values;
@@ -29,7 +29,7 @@ final class Stat
      *
      * @return array<int|string, int>|false
      */
-    public static function of(vfsStreamAbstractContent $content): array|false
+    public static function of(BaseNode $content): array|false
     {
         $atime = $content->fileatime();
         $ctime = $content->filectime();

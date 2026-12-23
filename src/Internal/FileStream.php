@@ -14,8 +14,8 @@ namespace Alein\VfsStream\Internal;
 use Alein\VfsStream\AccessMode;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\OpenedFile;
-use Alein\VfsStream\vfsStream;
-use Alein\VfsStream\vfsStreamWrapper;
+use Alein\VfsStream\StreamWrapper;
+use Alein\VfsStream\VfsStream;
 
 use function min;
 use function substr;
@@ -39,7 +39,7 @@ final class FileStream
     {
         if (
             ! $this->mode->allowsReading()
-            || ! $this->file->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())
+            || ! $this->file->isReadable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
         ) {
             return '';
         }
@@ -52,7 +52,7 @@ final class FileStream
     {
         if (
             ! $this->mode->allowsWriting()
-            || ! $this->file->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())
+            || ! $this->file->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
         ) {
             return 0;
         }
@@ -68,7 +68,7 @@ final class FileStream
     {
         if (
             ! $this->mode->allowsWriting()
-            || ! $this->file->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())
+            || ! $this->file->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
             || $this->file->getType() !== ContentType::File
         ) {
             return false;
@@ -107,7 +107,7 @@ final class FileStream
         return Stat::of($this->file->getBaseFile());
     }
 
-    public function lock(vfsStreamWrapper $owner, int $operation): bool
+    public function lock(StreamWrapper $owner, int $operation): bool
     {
         return $this->file->lock($owner, $operation);
     }

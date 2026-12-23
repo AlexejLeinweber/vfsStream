@@ -106,7 +106,7 @@ abstract class SeekableFileContent implements FileContent
     abstract protected function doWrite(string $data, int $offset, int $length): void;
 
     /**
-     * for backwards compatibility with vfsStreamFile::bytesRead()
+     * for backwards compatibility with File::bytesRead()
      *
      * @internal
      */
@@ -116,7 +116,7 @@ abstract class SeekableFileContent implements FileContent
     }
 
     /**
-     * for backwards compatibility with vfsStreamFile::readUntilEnd()
+     * for backwards compatibility with File::readUntilEnd()
      *
      * @internal
      */

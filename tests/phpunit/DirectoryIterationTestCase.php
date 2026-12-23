@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -42,22 +42,22 @@ use const DIRECTORY_SEPARATOR;
  */
 #[Group('dir')]
 #[Group('iteration')]
-class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
+class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
 {
     /**
      * clean up test environment
      */
     protected function tearDown(): void
     {
-        vfsStream::enableDotfiles();
+        VfsStream::enableDotfiles();
     }
 
     /** @return string[][] */
     public static function provideSwitchWithExpectations(): array
     {
         return [
-            [[vfsStream::class, 'disableDotfiles'], ['subdir', 'file2']],
-            [[vfsStream::class, 'enableDotfiles'], ['.', '..', 'subdir', 'file2']],
+            [[VfsStream::class, 'disableDotfiles'], ['subdir', 'file2']],
+            [[VfsStream::class, 'enableDotfiles'], ['.', '..', 'subdir', 'file2']],
         ];
     }
 
@@ -271,8 +271,8 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
     #[Group('issue_50')]
     public function recursiveDirectoryIterationWithDotsEnabled(): void
     {
-        vfsStream::enableDotfiles();
-        vfsStream::setup();
+        VfsStream::enableDotfiles();
+        VfsStream::setup();
         $structure = [
             'Core' => [
                 'AbstractFactory' => [
@@ -284,8 +284,8 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
                 'badlocation.php' => 'some bad content',
             ],
         ];
-        $root = vfsStream::create($structure);
-        $rootPath = vfsStream::url($root->getName());
+        $root = VfsStream::create($structure);
+        $rootPath = VfsStream::url($root->getName());
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($rootPath),
@@ -324,8 +324,8 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
     #[Group('issue_50')]
     public function recursiveDirectoryIterationWithDotsDisabled(): void
     {
-        vfsStream::disableDotfiles();
-        vfsStream::setup();
+        VfsStream::disableDotfiles();
+        VfsStream::setup();
         $structure = [
             'Core' => [
                 'AbstractFactory' => [
@@ -337,8 +337,8 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
                 'badlocation.php' => 'some bad content',
             ],
         ];
-        $root = vfsStream::create($structure);
-        $rootPath = vfsStream::url($root->getName());
+        $root = VfsStream::create($structure);
+        $rootPath = VfsStream::url($root->getName());
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($rootPath),

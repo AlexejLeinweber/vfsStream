@@ -43,7 +43,7 @@ class PermissionsTestCase extends TestCase
         $this->root = vfsStream::setup(
             'root',
             null,
-            ['test_directory' => ['test.file' => '']]
+            ['test_directory' => ['test.file' => '']],
         );
     }
 

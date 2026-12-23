@@ -41,9 +41,10 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
      *
      * @throws  vfsStreamException
      */
-    public function __construct(string $name, ?int $permissions = null)
+    public function __construct(string $name, int|null $permissions = null)
     {
         $this->type = vfsStreamContent::TYPE_DIR;
+
         parent::__construct($name, $permissions);
     }
 
@@ -95,6 +96,7 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
     public function setParentPath(string $parentPath): void
     {
         parent::setParentPath($parentPath);
+
         foreach ($this->children as $child) {
             $child->setParentPath($this->path());
         }
@@ -149,7 +151,7 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
     /**
      * returns the child with the given name
      */
-    public function getChild(string $name): ?vfsStreamContent
+    public function getChild(string $name): vfsStreamContent|null
     {
         $childName = $this->getRealChildName($name);
         foreach ($this->children as $child) {

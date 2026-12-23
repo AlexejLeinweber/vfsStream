@@ -46,7 +46,7 @@ class vfsStreamZipTestCase extends TestCase
         if (DIRECTORY_SEPARATOR === '\\') {
             assertThat(
                 $zip->open(vfsStream::url('root/test.zip'), ZipArchive::CREATE),
-                equals(ZipArchive::ER_READ)
+                equals(ZipArchive::ER_READ),
             );
         } else {
             assertTrue($zip->open(vfsStream::url('root/test.zip'), ZipArchive::CREATE));

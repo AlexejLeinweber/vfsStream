@@ -58,9 +58,7 @@ class vfsStreamWrapperLargeFileTestCase extends TestCase
             ->at($root);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasLargeFileSize(): void
     {
@@ -71,9 +69,7 @@ class vfsStreamWrapperLargeFileTestCase extends TestCase
         assertThat(filesize($this->largeFile->url()), equals(100 * 1024 * 1024 * 1024));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canReadFromLargeFile(): void
     {
@@ -83,9 +79,7 @@ class vfsStreamWrapperLargeFileTestCase extends TestCase
         assertThat($data, equals(str_repeat(' ', 15)));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canWriteIntoLargeFile(): void
     {

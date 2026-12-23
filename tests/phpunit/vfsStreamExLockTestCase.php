@@ -62,9 +62,7 @@ class vfsStreamExLockTestCase extends TestCase
           ->withMessage('file_put_contents(): Exclusive locks may only be set for regular files');
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function flockShouldPass(): void
     {
@@ -75,7 +73,7 @@ class vfsStreamExLockTestCase extends TestCase
         fclose($fp);
         assertThat(
             file_get_contents(vfsStream::url('root/testfile')),
-            equals("another string\n")
+            equals("another string\n"),
         );
     }
 }

@@ -52,22 +52,18 @@ class vfsStreamResolveIncludePathTestCase extends TestCase
         set_include_path($this->backupIncludePath);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function knownFileCanBeResolved(): void
     {
         file_put_contents('vfs://root/a/path/knownFile.php', '<?php ?>');
         assertThat(
             stream_resolve_include_path('path/knownFile.php'),
-            equals('vfs://root/a/path/knownFile.php')
+            equals('vfs://root/a/path/knownFile.php'),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function unknownFileCanNotBeResolvedYieldsFalse(): void
     {

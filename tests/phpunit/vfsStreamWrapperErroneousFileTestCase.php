@@ -12,9 +12,8 @@ declare(strict_types=1);
 namespace bovigo\vfs\tests;
 
 use bovigo\vfs\vfsStream;
-
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Test;
+
 use function bovigo\assert\assertEmptyString;
 use function bovigo\assert\assertFalse;
 use function bovigo\assert\assertThat;
@@ -48,9 +47,7 @@ use const SEEK_SET;
  */
 class vfsStreamWrapperErroneousFileTestCase extends vfsStreamWrapperBaseTestCase
 {
-    /**
-     * @dataProvider sampleModes
-     */
+    /** @dataProvider sampleModes */
     #[DataProvider('sampleModes')]
     public function testOpenWithErrorMessageTriggersError(string $mode): void
     {
@@ -62,9 +59,7 @@ class vfsStreamWrapperErroneousFileTestCase extends vfsStreamWrapperBaseTestCase
         })->triggers(E_USER_WARNING)->withMessage($message);
     }
 
-    /**
-     * @return array<string, string[]>
-     */
+    /** @return array<string, string[]> */
     public static function sampleModes(): array
     {
         return [

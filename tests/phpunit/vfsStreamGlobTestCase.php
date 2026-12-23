@@ -31,9 +31,7 @@ use const GLOB_MARK;
 #[Group('issue_2')]
 class vfsStreamGlobTestCase extends TestCase
 {
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function globDoesNotWorkWithVfsStreamUrls(): void
     {

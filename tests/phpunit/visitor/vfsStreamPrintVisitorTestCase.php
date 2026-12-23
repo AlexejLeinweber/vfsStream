@@ -36,9 +36,7 @@ use function xml_parser_create;
 #[Group('issue_10')]
 class vfsStreamPrintVisitorTestCase extends TestCase
 {
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function constructWithNonResourceThrowsInvalidArgumentException(): void
     {
@@ -48,9 +46,7 @@ class vfsStreamPrintVisitorTestCase extends TestCase
             ->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function constructWithNonStreamResourceThrowsInvalidArgumentException(): void
     {
@@ -60,9 +56,7 @@ class vfsStreamPrintVisitorTestCase extends TestCase
             ->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitFileWritesFileNameToStream(): void
     {
@@ -72,9 +66,7 @@ class vfsStreamPrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- bar.txt\n"));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitFileWritesBlockDeviceToStream(): void
     {
@@ -84,9 +76,7 @@ class vfsStreamPrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- [bar]\n"));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitDirectoryWritesDirectoryNameToStream(): void
     {
@@ -96,9 +86,7 @@ class vfsStreamPrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- baz\n"));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitRecursiveDirectoryStructure(): void
     {
@@ -111,13 +99,13 @@ class vfsStreamPrintVisitorTestCase extends TestCase
                     'baz.txt' => 'world',
                 ],
                 'foo.txt' => '',
-            ]
+            ],
         );
         $printVisitor = new vfsStreamPrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitDirectory($root);
         assertThat(
             file_get_contents('vfs://root/foo.txt'),
-            equals("- root\n  - test\n    - foo\n      - test.txt\n    - baz.txt\n  - foo.txt\n")
+            equals("- root\n  - test\n    - foo\n      - test.txt\n    - baz.txt\n  - foo.txt\n"),
         );
     }
 }

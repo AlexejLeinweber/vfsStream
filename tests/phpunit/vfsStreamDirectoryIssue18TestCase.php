@@ -50,54 +50,46 @@ class vfsStreamDirectoryIssue18TestCase extends TestCase
         $dir->addChild(vfsStream::newDirectory('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function shouldContainThreeSubdirectories(): void
     {
         assertThat(
             $this->rootDirectory->getChild('var/log/app')->getChildren(),
-            isOfSize(3)
+            isOfSize(3),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function shouldContainSubdirectoryFoo(): void
     {
         assertTrue($this->rootDirectory->getChild('var/log/app')->hasChild('foo'));
         assertThat(
             $this->rootDirectory->getChild('var/log/app')->getChild('foo'),
-            isInstanceOf(vfsStreamDirectory::class)
+            isInstanceOf(vfsStreamDirectory::class),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function shouldContainSubdirectoryApp1(): void
     {
         assertTrue($this->rootDirectory->getChild('var/log/app')->hasChild('app1'));
         assertThat(
             $this->rootDirectory->getChild('var/log/app')->getChild('app1'),
-            isInstanceOf(vfsStreamDirectory::class)
+            isInstanceOf(vfsStreamDirectory::class),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function shouldContainSubdirectoryApp2(): void
     {
         assertTrue($this->rootDirectory->getChild('var/log/app')->hasChild('app2'));
         assertThat(
             $this->rootDirectory->getChild('var/log/app')->getChild('app2'),
-            isInstanceOf(vfsStreamDirectory::class)
+            isInstanceOf(vfsStreamDirectory::class),
         );
     }
 }

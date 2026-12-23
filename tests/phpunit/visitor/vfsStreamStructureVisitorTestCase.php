@@ -39,51 +39,43 @@ class vfsStreamStructureVisitorTestCase extends TestCase
         $this->structureVisitor = new vfsStreamStructureVisitor();
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitFileCreatesStructureForFile(): void
     {
         assertThat(
             $this->structureVisitor->visitFile(
-                vfsStream::newFile('foo.txt')->withContent('test')
+                vfsStream::newFile('foo.txt')->withContent('test'),
             )->getStructure(),
-            equals(['foo.txt' => 'test'])
+            equals(['foo.txt' => 'test']),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitFileCreatesStructureForBlock(): void
     {
         assertThat(
             $this->structureVisitor->visitBlockDevice(
-                vfsStream::newBlock('foo')->withContent('test')
+                vfsStream::newBlock('foo')->withContent('test'),
             )->getStructure(),
-            equals(['[foo]' => 'test'])
+            equals(['[foo]' => 'test']),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitDirectoryCreatesStructureForDirectory(): void
     {
         assertThat(
             $this->structureVisitor->visitDirectory(
-                vfsStream::newDirectory('baz')
+                vfsStream::newDirectory('baz'),
             )->getStructure(),
-            equals(['baz' => []])
+            equals(['baz' => []]),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitRecursiveDirectoryStructure(): void
     {
@@ -99,7 +91,7 @@ class vfsStreamStructureVisitorTestCase extends TestCase
         $root = vfsStream::setup('root', null, $structure['root']);
         assertThat(
             $this->structureVisitor->visitDirectory($root)->getStructure(),
-            equals($structure)
+            equals($structure),
         );
     }
 }

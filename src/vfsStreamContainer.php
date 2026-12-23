@@ -38,7 +38,7 @@ interface vfsStreamContainer extends IteratorAggregate
     /**
      * returns the child with the given name
      */
-    public function getChild(string $name): ?vfsStreamContent;
+    public function getChild(string $name): vfsStreamContent|null;
 
     /**
      * checks whether directory contains any children

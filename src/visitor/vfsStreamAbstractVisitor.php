@@ -45,7 +45,7 @@ abstract class vfsStreamAbstractVisitor implements vfsStreamVisitor
             }
         } else {
             throw new InvalidArgumentException(
-                'Unknown content type ' . $content->getType() . ' for ' . $content->getName()
+                'Unknown content type ' . $content->getType() . ' for ' . $content->getName(),
             );
         }
 

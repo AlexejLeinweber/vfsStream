@@ -54,9 +54,7 @@ class vfsStreamWrapperFileTimesTestCase extends TestCase
              ->lastAttributeModified(50);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filemtimeEqualStreamTime(): void
     {
@@ -66,9 +64,7 @@ class vfsStreamWrapperFileTimesTestCase extends TestCase
         assertThat(filemtime($file->url()), equals($file->filemtime()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileatimeEqualStreamTime(): void
     {
@@ -78,9 +74,7 @@ class vfsStreamWrapperFileTimesTestCase extends TestCase
         assertThat(fileatime($file->url()), equals($file->fileatime()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filectimeEqualStreamTime(): void
     {

@@ -62,10 +62,11 @@ class vfsStreamFile extends vfsStreamAbstractContent
      *
      * @param int|null $permissions optional
      */
-    public function __construct(string $name, ?int $permissions = null)
+    public function __construct(string $name, int|null $permissions = null)
     {
         $this->content = new StringBasedFileContent('');
         $this->type = vfsStreamContent::TYPE_FILE;
+
         parent::__construct($name, $permissions);
     }
 
@@ -119,8 +120,8 @@ class vfsStreamFile extends vfsStreamAbstractContent
             throw new InvalidArgumentException(
                 sprintf(
                     'Given content must either be a string or an instance of %s',
-                    FileContent::class
-                )
+                    FileContent::class,
+                ),
             );
         }
 

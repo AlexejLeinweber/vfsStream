@@ -44,9 +44,7 @@ class Issue104TestCase extends TestCase
         vfsStream::setup('root', null, $structure);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function vfsStreamCanHandleUrlEncodedPathPassedByInternalPhpCode(): void
     {
@@ -54,15 +52,13 @@ class Issue104TestCase extends TestCase
         assertTrue($doc->load(vfsStream::url('root/foo bar/schema.xsd')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function vfsStreamCanHandleUrlEncodedPath(): void
     {
         assertThat(
             file_get_contents(vfsStream::url('root/foo bar/schema.xsd')),
-            equals($this->content)
+            equals($this->content),
         );
     }
 }

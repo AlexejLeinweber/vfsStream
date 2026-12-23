@@ -17,7 +17,6 @@ use bovigo\vfs\OpenedFile;
 use bovigo\vfs\vfsStreamFile;
 use bovigo\vfs\vfsStreamWrapper;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use function bovigo\assert\assertThat;
@@ -345,9 +344,7 @@ class OpenedFileTestCase extends TestCase
         verify($this->content, 'seek')->received(...$expected);
     }
 
-    /**
-     * @return mixed[]
-     */
+    /** @return mixed[] */
     public static function sampleSeeks(): array
     {
         $offset = rand();

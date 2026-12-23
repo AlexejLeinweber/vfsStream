@@ -83,7 +83,7 @@ abstract class vfsStreamAbstractContent implements vfsStreamContent
      *
      * @param  int|null $permissions optional
      */
-    public function __construct(string $name, ?int $permissions = null)
+    public function __construct(string $name, int|null $permissions = null)
     {
         if (strstr($name, '/') !== false) {
             throw new vfsStreamException('Name can not contain /.');

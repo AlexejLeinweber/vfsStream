@@ -55,18 +55,14 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         $this->root = vfsStream::setup();
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileIsNotLockedByDefault(): void
     {
         assertFalse(vfsStream::newFile('foo.txt')->isLocked());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function streamIsNotLockedByDefault(): void
     {
@@ -74,9 +70,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         assertFalse($this->root->getChild('foo.txt')->isLocked());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canAquireSharedLock(): void
     {
@@ -89,9 +83,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canAquireSharedLockWithNonBlockingFlockCall(): void
     {
@@ -104,9 +96,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canAquireEclusiveLock(): void
     {
@@ -119,9 +109,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canAquireEclusiveLockWithNonBlockingFlockCall(): void
     {
@@ -134,9 +122,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canRemoveLock(): void
     {
@@ -238,9 +224,7 @@ class vfsStreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canRemoveLockWithNonBlockingFlockCall(): void
     {

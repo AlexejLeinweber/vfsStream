@@ -57,16 +57,14 @@ class vfsStreamWrapperAlreadyRegisteredTestCase extends TestCase
         TestvfsStreamWrapper::unregister();
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function registerOverAnotherStreamWrapperThrowsException(): void
     {
         TestvfsStreamWrapper::unregister();
         stream_wrapper_register(
             vfsStream::SCHEME,
-            NewInstance::classname(vfsStreamWrapper::class)
+            NewInstance::classname(vfsStreamWrapper::class),
         );
         expect(static function (): void {
             vfsStreamWrapper::register();

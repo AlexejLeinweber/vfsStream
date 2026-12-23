@@ -14,6 +14,7 @@ namespace bovigo\vfs;
 use function trigger_error;
 
 use const E_USER_WARNING;
+use const SEEK_SET;
 
 /**
  * File to trigger errors on specific actions.
@@ -31,7 +32,7 @@ class vfsStreamErroneousFile extends vfsStreamFile
      * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
      * @param int|null $permissions   optional
      */
-    public function __construct(string $name, array $errorMessages, ?int $permissions = null)
+    public function __construct(string $name, array $errorMessages, int|null $permissions = null)
     {
         parent::__construct($name, $permissions);
 

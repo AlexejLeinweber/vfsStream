@@ -42,27 +42,21 @@ class vfsStreamUmaskTestCase extends TestCase
         vfsStream::umask(0000);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function gettingUmaskSettingDoesNotChangeUmaskSetting(): void
     {
         assertThat(vfsStream::umask(), equals(0000));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function changingUmaskSettingReturnsOldUmaskSetting(): void
     {
         assertThat(vfsStream::umask(0022), equals(0000));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createFileWithDefaultUmaskSetting(): void
     {
@@ -70,9 +64,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($file->getPermissions(), equals(0666));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createFileWithDifferentUmaskSetting(): void
     {
@@ -81,9 +73,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($file->getPermissions(), equals(0644));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryWithDefaultUmaskSetting(): void
     {
@@ -91,9 +81,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($directory->getPermissions(), equals(0777));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryWithDifferentUmaskSetting(): void
     {
@@ -102,9 +90,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($directory->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createFileUsingStreamWithDefaultUmaskSetting(): void
     {
@@ -113,9 +99,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newfile.txt')->getPermissions(), equals(0666));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createFileUsingStreamWithDifferentUmaskSetting(): void
     {
@@ -125,9 +109,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newfile.txt')->getPermissions(), equals(0644));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryUsingStreamWithDefaultUmaskSetting(): void
     {
@@ -136,9 +118,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newdir')->getPermissions(), equals(0777));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryUsingStreamWithDifferentUmaskSetting(): void
     {
@@ -148,9 +128,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newdir')->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryUsingStreamWithExplicit0(): void
     {
@@ -160,9 +138,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newdir')->getPermissions(), equals(0000));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryUsingStreamWithDifferentUmaskSettingButExplicit0777(): void
     {
@@ -172,9 +148,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newdir')->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createDirectoryUsingStreamWithDifferentUmaskSettingButExplicitModeRequestedByCall(): void
     {
@@ -184,9 +158,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getChild('newdir')->getPermissions(), equals(0700));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function defaultUmaskSettingDoesNotInfluenceSetup(): void
     {
@@ -194,9 +166,7 @@ class vfsStreamUmaskTestCase extends TestCase
         assertThat($root->getPermissions(), equals(0777));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function umaskSettingShouldBeRespectedBySetup(): void
     {

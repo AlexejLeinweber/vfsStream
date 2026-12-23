@@ -35,36 +35,28 @@ class vfsStreamWrapperWithoutRootTestCase extends TestCase
         vfsStreamWrapper::register();
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canNotOpenDirectory(): void
     {
         assertFalse(@dir(vfsStream::url('foo')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canNotUnlink(): void
     {
         assertFalse(@unlink(vfsStream::url('foo')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canNotOpen(): void
     {
         assertFalse(@fopen(vfsStream::url('foo'), 'r'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canNotRename(): void
     {

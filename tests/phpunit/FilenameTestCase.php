@@ -54,9 +54,7 @@ class FilenameTestCase extends TestCase
         mkdir($this->lostAndFound);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function worksWithCorrectName(): void
     {
@@ -72,9 +70,7 @@ class FilenameTestCase extends TestCase
         ]));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotWorkWithInvalidName(): void
     {
@@ -85,9 +81,7 @@ class FilenameTestCase extends TestCase
           ->message(contains('ailed to open dir'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function returnsCorrectNames(): void
     {

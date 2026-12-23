@@ -24,12 +24,14 @@ interface vfsStreamContent
      * @see  getType()
      */
     public const TYPE_FILE = 0100000;
+
     /**
      * stream content type: directory
      *
      * @see  getType()
      */
     public const TYPE_DIR = 0040000;
+
     /**
      * stream content type: symbolic link
      *

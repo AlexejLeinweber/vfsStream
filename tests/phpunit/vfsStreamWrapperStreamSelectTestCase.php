@@ -31,9 +31,7 @@ use const E_WARNING;
 #[Group('issue_3')]
 class vfsStreamWrapperStreamSelectTestCase extends TestCase
 {
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function selectStreamDoesNotWork(): void
     {

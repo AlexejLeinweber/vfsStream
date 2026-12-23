@@ -56,9 +56,7 @@ class vfsStreamFileTestCase extends TestCase
         $this->file = vfsStream::newFile('foo');
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -68,54 +66,42 @@ class vfsStreamFileTestCase extends TestCase
             ->throws(vfsStreamException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isOfTypeFile(): void
     {
         assertThat($this->file->getType(), equals(vfsStreamContent::TYPE_FILE));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue($this->file->appliesTo('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
         assertFalse($this->file->appliesTo('foo/bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse($this->file->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
         assertThat($this->file->getName(), equals('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canBeRenamed(): void
     {
@@ -126,9 +112,7 @@ class vfsStreamFileTestCase extends TestCase
         assertTrue($this->file->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsException(): void
     {
@@ -138,18 +122,14 @@ class vfsStreamFileTestCase extends TestCase
             ->throws(vfsStreamException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasNoContentByDefault(): void
     {
         assertEmptyString($this->file->getContent());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function contentCanBeChanged(): void
     {
@@ -157,36 +137,28 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isAtEofWhenEmpty(): void
     {
         assertTrue($this->file->eof());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileSizeIs0WhenEmpty(): void
     {
         assertThat($this->file->size(), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readFromEmptyFileReturnsEmptyString(): void
     {
         assertEmptyString($this->file->read(5));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readFromEmptyFileMovesPointer(): void
     {
@@ -194,9 +166,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(5));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function reportsAmountOfBytesReadEvenWhenEmpty(): void
     {
@@ -204,9 +174,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(5));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isNotAtEofWhenNotAllContentRead(): void
     {
@@ -214,9 +182,7 @@ class vfsStreamFileTestCase extends TestCase
         assertFalse($this->file->eof());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileSizeEqualsSizeOfContent(): void
     {
@@ -224,9 +190,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->size(), equals(9));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readDoesNotChangeFileSize(): void
     {
@@ -235,9 +199,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->size(), equals(9));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function partialReads(): void
     {
@@ -255,9 +217,7 @@ class vfsStreamFileTestCase extends TestCase
         assertTrue($this->file->eof());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readAfterEofReturnsEmptyString(): void
     {
@@ -266,18 +226,14 @@ class vfsStreamFileTestCase extends TestCase
         assertEmptyString($this->file->read(3));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function seekWithInvalidSeekCommandReturnsFalse(): void
     {
         assertFalse($this->file->seek(0, 55));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function seekWithoutWhenceDefaultsToSeekSet(): void
     {
@@ -287,9 +243,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->readUntilEnd(), equals('barbaz'));
     }
 
-    /**
-     * @return mixed[][]
-     */
+    /** @return mixed[][] */
     public static function seeks(): array
     {
         return [
@@ -312,9 +266,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals($expected));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function seekEmptyFileWithSEEK_CUR(): void
     {
@@ -354,9 +306,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals($expected));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function seekFileWithSEEK_CUR(): void
     {
@@ -393,9 +343,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->write('foo'), equals(3));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function writeEmptyFile(): void
     {
@@ -404,9 +352,7 @@ class vfsStreamFileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('foobar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function write(): void
     {
@@ -526,7 +472,7 @@ class vfsStreamFileTestCase extends TestCase
         assertTrue($this->file->truncate(25));
         assertThat(
             $this->file->getContent(),
-            equals("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0")
+            equals("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
         );
     }
 
@@ -542,7 +488,7 @@ class vfsStreamFileTestCase extends TestCase
         $fileContent = NewInstance::of(FileContent::class)->returns(['content' => 'foobarbaz']);
         assertThat(
             $this->file->withContent($fileContent)->getContent(),
-            equals('foobarbaz')
+            equals('foobarbaz'),
         );
     }
 
@@ -561,9 +507,7 @@ class vfsStreamFileTestCase extends TestCase
           ->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function getContentObject(): void
     {

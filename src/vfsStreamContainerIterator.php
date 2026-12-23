@@ -57,7 +57,7 @@ class vfsStreamContainerIterator implements Iterator
     /**
      * returns the current child
      */
-    public function current(): ?vfsStreamContent
+    public function current(): vfsStreamContent|null
     {
         $child = current($this->children);
         if ($child === false) {
@@ -70,7 +70,7 @@ class vfsStreamContainerIterator implements Iterator
     /**
      * returns the name of the current child
      */
-    public function key(): ?string
+    public function key(): string|null
     {
         $child = current($this->children);
         if ($child === false) {

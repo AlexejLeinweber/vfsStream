@@ -51,9 +51,7 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
         $this->abstractVisitor = NewInstance::of(vfsStreamAbstractVisitor::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitThrowsInvalidArgumentExceptionOnUnknownContentType(): void
     {
@@ -67,9 +65,7 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
           ->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitWithFileCallsVisitFile(): void
     {
@@ -78,9 +74,7 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
         verify($this->abstractVisitor, 'visitFile')->received($file);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitWithBlockEventuallyCallsVisitFile(): void
     {
@@ -89,9 +83,7 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
         verify($this->abstractVisitor, 'visitFile')->received($block);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function visitWithDirectoryCallsVisitDirectory(): void
     {

@@ -53,9 +53,7 @@ class vfsStreamWrapperSetOptionTestCase extends TestCase
         vfsStream::newFile('foo.txt')->at($this->root);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function setBlockingDoesNotWork(): void
     {
@@ -64,9 +62,7 @@ class vfsStreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function removeBlockingDoesNotWork(): void
     {
@@ -75,9 +71,7 @@ class vfsStreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function setTimeoutDoesNotWork(): void
     {
@@ -86,9 +80,7 @@ class vfsStreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function setWriteBufferDoesNotWork(): void
     {

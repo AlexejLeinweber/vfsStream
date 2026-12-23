@@ -44,54 +44,42 @@ class QuotaTestCase extends TestCase
         $this->quota = new Quota(10);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function unlimitedQuotaIsNotLimited(): void
     {
         assertFalse(Quota::unlimited()->isLimited());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function limitedQuotaIsLimited(): void
     {
         assertTrue($this->quota->isLimited());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function unlimitedQuotaHasAlwaysSpaceLeft(): void
     {
         assertThat(Quota::unlimited()->spaceLeft(303), equals(303));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsLargerThanQuota(): void
     {
         assertThat($this->quota->spaceLeft(11), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsEqualToQuota(): void
     {
         assertThat($this->quota->spaceLeft(10), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasSpaceLeftWhenUsedSpaceIsLowerThanQuota(): void
     {

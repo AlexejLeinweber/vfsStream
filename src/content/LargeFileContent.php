@@ -141,7 +141,7 @@ class LargeFileContent extends SeekableFileContent implements FileContent
                 array_keys($this->content),
                 static function ($pos) use ($size) {
                                     return $pos >= $size;
-                }
+                },
             ) as $removePos
         ) {
             unset($this->content[$removePos]);

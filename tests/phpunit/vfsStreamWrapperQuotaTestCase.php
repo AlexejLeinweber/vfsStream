@@ -51,9 +51,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         vfsStream::setQuota(10);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function writeLessThanQuotaWritesEverything(): void
     {
@@ -61,9 +59,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('123456789'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function writeUpToQotaWritesEverything(): void
     {
@@ -71,9 +67,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function writeMoreThanQotaWritesOnlyUpToQuota(): void
     {
@@ -85,9 +79,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function considersAllFilesForQuota(): void
     {
@@ -116,7 +108,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->size(), equals(9));
         assertThat(
             $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0")
+            equals("\0\0\0\0\0\0\0\0\0"),
         );
     }
 
@@ -134,7 +126,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->size(), equals(10));
         assertThat(
             $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0\0")
+            equals("\0\0\0\0\0\0\0\0\0\0"),
         );
     }
 
@@ -152,7 +144,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->size(), equals(10));
         assertThat(
             $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0\0")
+            equals("\0\0\0\0\0\0\0\0\0\0"),
         );
     }
 
@@ -174,7 +166,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->size(), equals(7));
         assertThat(
             $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0")
+            equals("\0\0\0\0\0\0\0"),
         );
     }
 
@@ -196,7 +188,7 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->size(), equals(0));
         assertThat(
             $this->root->getChild('file.txt')->getContent(),
-            equals('')
+            equals(''),
         );
     }
 }

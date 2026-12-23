@@ -25,7 +25,7 @@ class vfsStreamBlock extends vfsStreamFile
      *
      * @param  int|null $permissions optional
      */
-    public function __construct(string $name, ?int $permissions = null)
+    public function __construct(string $name, int|null $permissions = null)
     {
         if (empty($name)) {
             throw new vfsStreamException('Name of Block device was empty');

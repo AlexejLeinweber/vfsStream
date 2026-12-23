@@ -48,9 +48,7 @@ class vfsStreamWrapperDirSeparatorTestCase extends TestCase
         $this->root = vfsStream::setup();
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileCanBeAccessedUsingWinDirSeparator(): void
     {
@@ -62,9 +60,7 @@ class vfsStreamWrapperDirSeparatorTestCase extends TestCase
         assertThat(file_get_contents('vfs://root/foo\bar\baz.txt'), equals('test'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function directoryCanBeCreatedUsingWinDirSeparator(): void
     {
@@ -74,9 +70,7 @@ class vfsStreamWrapperDirSeparatorTestCase extends TestCase
         assertTrue($this->root->getChild('dir/bar')->hasChild('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function directoryExitsTestUsingTrailingWinDirSeparator(): void
     {

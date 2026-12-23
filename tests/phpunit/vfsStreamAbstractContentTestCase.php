@@ -42,9 +42,7 @@ class vfsStreamAbstractContentTestCase extends TestCase
             ]);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -66,21 +64,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0000);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -99,21 +97,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0100);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertTrue($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -132,21 +130,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0010);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -165,21 +163,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0001);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
@@ -198,21 +196,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0200);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertTrue($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -231,21 +229,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0020);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -264,21 +262,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0002);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -297,21 +295,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0300);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertTrue($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertTrue($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -330,21 +328,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0030);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -363,21 +361,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0003);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
@@ -396,21 +394,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0400);
         assertTrue($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -429,21 +427,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0040);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -462,21 +460,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0004);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -495,21 +493,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0500);
         assertTrue($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertTrue($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -528,21 +526,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0050);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -561,21 +559,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0005);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
@@ -594,21 +592,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0600);
         assertTrue($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertTrue($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -627,21 +625,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0060);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -660,21 +658,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0006);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -693,21 +691,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0700);
         assertTrue($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertTrue($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertTrue($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -726,21 +724,21 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0070);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertTrue($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
@@ -759,29 +757,27 @@ class vfsStreamAbstractContentTestCase extends TestCase
         $content = $this->createContent(0007);
         assertFalse($content->isReadable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isReadable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isReadable(self::OTHER, self::OTHER));
 
         assertFalse($content->isWritable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isWritable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isWritable(self::OTHER, self::OTHER));
 
         assertFalse($content->isExecutable(
             vfsStream::getCurrentUser(),
-            vfsStream::getCurrentGroup()
+            vfsStream::getCurrentGroup(),
         ));
         assertFalse($content->isExecutable(self::OTHER, vfsStream::getCurrentGroup()));
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     #[Group('permissions')]
     #[Group('bug_15')]
@@ -795,9 +791,7 @@ class vfsStreamAbstractContentTestCase extends TestCase
         assertTrue($content->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsException(): void
     {

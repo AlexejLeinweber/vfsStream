@@ -57,31 +57,38 @@ class vfsStreamWrapper
      * open file for reading
      */
     public const READ = 'r';
+
     /**
      * truncate file
      */
     public const TRUNCATE = 'w';
+
     /**
      * set file pointer to end, append new data
      */
     public const APPEND = 'a';
+
     /**
      * set file pointer to start, overwrite existing data
      */
     public const WRITE = 'x';
+
     /**
      * set file pointer to start, overwrite existing data; or create file if
      * does not exist
      */
     public const WRITE_NEW = 'c';
+
     /**
      * file mode: read only
      */
     public const READONLY = 0;
+
     /**
      * file mode: write only
      */
     public const WRITEONLY = 1;
+
     /**
      * file mode: read and write
      */
@@ -156,7 +163,7 @@ class vfsStreamWrapper
 
         if (@stream_wrapper_register(vfsStream::SCHEME, self::class) === false) {
             throw new vfsStreamException(
-                'A handler has already been registered for the ' . vfsStream::SCHEME . ' protocol.'
+                'A handler has already been registered for the ' . vfsStream::SCHEME . ' protocol.',
             );
         }
 
@@ -181,7 +188,7 @@ class vfsStreamWrapper
             if (in_array(vfsStream::SCHEME, stream_get_wrappers())) {
                 throw new vfsStreamException(
                     'The URL wrapper for the protocol ' . vfsStream::SCHEME .
-                    ' was not registered with this version of vfsStream.'
+                    ' was not registered with this version of vfsStream.',
                 );
             }
 
@@ -190,7 +197,7 @@ class vfsStreamWrapper
 
         if (! @stream_wrapper_unregister(vfsStream::SCHEME)) {
             throw new vfsStreamException(
-                'Failed to unregister the URL wrapper for the ' . vfsStream::SCHEME . ' protocol.'
+                'Failed to unregister the URL wrapper for the ' . vfsStream::SCHEME . ' protocol.',
             );
         }
 
@@ -211,7 +218,7 @@ class vfsStreamWrapper
     /**
      * returns the root content
      */
-    public static function getRoot(): ?vfsStreamDirectory
+    public static function getRoot(): vfsStreamDirectory|null
     {
         return self::$root;
     }
@@ -229,7 +236,7 @@ class vfsStreamWrapper
     /**
      * returns content for given path
      */
-    protected function getContent(string $path): ?vfsStreamContent
+    protected function getContent(string $path): vfsStreamContent|null
     {
         if (self::$root === null) {
             return null;
@@ -257,7 +264,7 @@ class vfsStreamWrapper
     /**
      * returns content for given path but only when it is of given type
      */
-    protected function getContentOfType(string $path, int $type): ?vfsStreamContent
+    protected function getContentOfType(string $path, int $type): vfsStreamContent|null
     {
         $content = $this->getContent($path);
         if ($content !== null && $content->getType() === $type) {
@@ -314,7 +321,7 @@ class vfsStreamWrapper
      * @param int         $options     options for opening
      * @param string|null $opened_path full path that was actually opened
      */
-    public function stream_open(string $path, string $mode, int $options, ?string $opened_path = null): bool
+    public function stream_open(string $path, string $mode, int $options, string|null $opened_path = null): bool
     {
         $extended = (strstr($mode, '+') !== false ? (true) : (false));
         $mode = str_replace(['t', 'b', '+'], '', $mode);
@@ -322,7 +329,7 @@ class vfsStreamWrapper
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
                     'Illegal mode ' . $mode . ', use r, w, a, x  or c, flavoured with t, b and/or +',
-                    E_USER_WARNING
+                    E_USER_WARNING,
                 );
             }
 
@@ -341,7 +348,7 @@ class vfsStreamWrapper
                 if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                     trigger_error(
                         'File ' . $path . ' already exists, can not open with mode x',
-                        E_USER_WARNING
+                        E_USER_WARNING,
                     );
                 }
 
@@ -393,7 +400,7 @@ class vfsStreamWrapper
      *
      * @return  vfsStreamFile|false
      */
-    private function createFile(string $path, ?string $mode = null, ?int $options = null)
+    private function createFile(string $path, string|null $mode = null, int|null $options = null)
     {
         $names = $this->splitPath($path);
         if (empty($names['dirname']) === true) {
@@ -419,7 +426,7 @@ class vfsStreamWrapper
                 trigger_error(
                     'Directory ' . $names['dirname'] . ' already contains a director named ' .
                     $names['basename'],
-                    E_USER_WARNING
+                    E_USER_WARNING,
                 );
             }
 
@@ -430,7 +437,7 @@ class vfsStreamWrapper
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
                     'Can not open non-existing file ' . $path . ' for reading',
-                    E_USER_WARNING
+                    E_USER_WARNING,
                 );
             }
 
@@ -441,7 +448,7 @@ class vfsStreamWrapper
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
                     'Can not create new file in non-writable path ' . $names['dirname'],
-                    E_USER_WARNING
+                    E_USER_WARNING,
                 );
             }
 
@@ -600,7 +607,7 @@ class vfsStreamWrapper
                     $content,
                     static function () use ($content, $var): void {
                         $content->chown($var);
-                    }
+                    },
                 );
 
             case STREAM_META_GROUP_NAME:
@@ -616,7 +623,7 @@ class vfsStreamWrapper
                     $content,
                     static function () use ($content, $var): void {
                         $content->chgrp($var);
-                    }
+                    },
                 );
 
             case STREAM_META_ACCESS:
@@ -629,7 +636,7 @@ class vfsStreamWrapper
                     $content,
                     static function () use ($content, $var): void {
                         $content->chmod($var);
-                    }
+                    },
                 );
 
             default:

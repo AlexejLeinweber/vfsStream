@@ -49,26 +49,32 @@ class vfsStream
      * url scheme
      */
     public const SCHEME = 'vfs';
+
     /**
      * owner: root
      */
     public const OWNER_ROOT = 0;
+
     /**
      * owner: user 1
      */
     public const OWNER_USER_1 = 1;
+
     /**
      * owner: user 2
      */
     public const OWNER_USER_2 = 2;
+
     /**
      * group: root
      */
     public const GROUP_ROOT = 0;
+
     /**
      * group: user 1
      */
     public const GROUP_USER_1 = 1;
+
     /**
      * group: user 2
      */
@@ -99,9 +105,9 @@ class vfsStream
                 'rawurlencode',    // ensure single path parts are correctly urlencoded
                 explode(
                     '/',
-                    str_replace('\\', '/', $path)  // ensure correct directory separator
-                )
-            )
+                    str_replace('\\', '/', $path),  // ensure correct directory separator
+                ),
+            ),
         );
     }
 
@@ -131,7 +137,7 @@ class vfsStream
      *
      * @since 0.8.0
      */
-    public static function umask(?int $umask = null): int
+    public static function umask(int|null $umask = null): int
     {
         $oldUmask = self::$umask;
         if ($umask !== null) {
@@ -193,8 +199,8 @@ class vfsStream
      */
     public static function setup(
         string $rootDirName = 'root',
-        ?int $permissions = null,
-        array $structure = []
+        int|null $permissions = null,
+        array $structure = [],
     ): vfsStreamDirectory {
         vfsStreamWrapper::register();
 
@@ -247,7 +253,7 @@ class vfsStream
      *
      * @since   0.10.0
      */
-    public static function create(array $structure, ?vfsStreamDirectory $baseDir = null): vfsStreamDirectory
+    public static function create(array $structure, vfsStreamDirectory|null $baseDir = null): vfsStreamDirectory
     {
         if ($baseDir === null) {
             $baseDir = vfsStreamWrapper::getRoot();
@@ -314,8 +320,8 @@ class vfsStream
      */
     public static function copyFromFileSystem(
         string $path,
-        ?vfsStreamDirectory $baseDir = null,
-        int $maxFileSize = 1048576
+        vfsStreamDirectory|null $baseDir = null,
+        int $maxFileSize = 1048576,
     ): vfsStreamDirectory {
         if ($baseDir === null) {
             /** @var vfsStreamDirectory|null $baseDir **/
@@ -338,7 +344,7 @@ class vfsStream
 
                     self::newFile(
                         $fileinfo->getFilename(),
-                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4))
+                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                     )
                         ->withContent($content)
                         ->at($baseDir);
@@ -350,9 +356,9 @@ class vfsStream
                             $fileinfo->getPathname(),
                             self::newDirectory(
                                 $fileinfo->getFilename(),
-                                octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4))
+                                octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                             )->at($baseDir),
-                            $maxFileSize
+                            $maxFileSize,
                         );
                     }
 
@@ -361,7 +367,7 @@ class vfsStream
                 case 'block':
                     self::newBlock(
                         $fileinfo->getFilename(),
-                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4))
+                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                     )->at($baseDir);
                     break;
             }
@@ -376,7 +382,7 @@ class vfsStream
      * @param string   $name        name of file to create
      * @param int|null $permissions permissions of file to create
      */
-    public static function newFile(string $name, ?int $permissions = null): vfsStreamFile
+    public static function newFile(string $name, int|null $permissions = null): vfsStreamFile
     {
         return new vfsStreamFile($name, $permissions);
     }
@@ -402,7 +408,7 @@ class vfsStream
     public static function newErroneousFile(
         string $name,
         array $errorMessages,
-        ?int $permissions = null
+        int|null $permissions = null,
     ): vfsStreamErroneousFile {
         return new vfsStreamErroneousFile($name, $errorMessages, $permissions);
     }
@@ -417,7 +423,7 @@ class vfsStream
      * @param string   $name        name of directory to create
      * @param int|null $permissions permissions of directory to create
      */
-    public static function newDirectory(string $name, ?int $permissions = null): vfsStreamDirectory
+    public static function newDirectory(string $name, int|null $permissions = null): vfsStreamDirectory
     {
         if (substr($name, 0, 1) === '/') {
             $name = substr($name, 1);
@@ -444,7 +450,7 @@ class vfsStream
      * @param string   $name        name of the block device
      * @param int|null $permissions permissions of block to create
      */
-    public static function newBlock(string $name, ?int $permissions = null): vfsStreamBlock
+    public static function newBlock(string $name, int|null $permissions = null): vfsStreamBlock
     {
         return new vfsStreamBlock($name, $permissions);
     }
@@ -486,7 +492,7 @@ class vfsStream
      *
      * @since   0.10.0
      */
-    public static function inspect(vfsStreamVisitor $visitor, ?vfsStreamContent $content = null): vfsStreamVisitor
+    public static function inspect(vfsStreamVisitor $visitor, vfsStreamContent|null $content = null): vfsStreamVisitor
     {
         if ($content !== null) {
             return $visitor->visit($content);

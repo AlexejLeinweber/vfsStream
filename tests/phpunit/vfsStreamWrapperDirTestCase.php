@@ -13,10 +13,10 @@ namespace bovigo\vfs\tests;
 
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamWrapper;
-
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+
 use function bovigo\assert\assertFalse;
 use function bovigo\assert\assertNotNull;
 use function bovigo\assert\assertNull;
@@ -43,9 +43,7 @@ use const E_USER_WARNING;
  */
 class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
 {
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function newRoots(): array
     {
         return [
@@ -102,9 +100,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($this->root->getChild('another')->getPermissions(), equals(0777));
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function mkdirChildren(): array
     {
         return [['another'], ['another/more']];
@@ -168,9 +164,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($root->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function mkdirOnExistingFileReturnsFalse(): void
     {
@@ -277,9 +271,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@dir($restricted->url()));
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function directories(): array
     {
         return [
@@ -301,9 +293,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertTrue(is_dir($directory));
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function nonDirectories(): array
     {
         return [
@@ -324,9 +314,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(is_dir($file));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canNotUnlinkDirectoryWithoutRoot(): void
     {
@@ -334,36 +322,28 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@rmdir(vfsStream::url('root')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanNotRemoveFiles(): void
     {
         assertFalse(rmdir($this->fileInSubdir->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanNotRemoveNonExistingDirectory(): void
     {
         assertFalse(rmdir($this->root->url() . '/another'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanNotRemoveNonEmptyDirectory(): void
     {
         assertFalse(rmdir($this->root->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanRemoveEmptyDirectory(): void
     {
@@ -372,9 +352,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse($this->root->hasChild('empty'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanRemoveEmptyDirectoryWithDot(): void
     {
@@ -383,9 +361,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse($this->root->hasChild('empty'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function rmdirCanRemoveEmptyRoot(): void
     {
@@ -439,7 +415,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
     {
         assertThat(
             file_get_contents(vfsStream::url('root/subdir/../file2')),
-            equals('file 2')
+            equals('file 2'),
         );
     }
 
@@ -453,7 +429,7 @@ class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
     {
         assertThat(
             file_get_contents(vfsStream::url('root/../../../../subdir/../file2')),
-            equals('file 2')
+            equals('file 2'),
         );
     }
 

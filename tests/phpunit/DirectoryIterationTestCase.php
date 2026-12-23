@@ -52,9 +52,7 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
         vfsStream::enableDotfiles();
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function provideSwitchWithExpectations(): array
     {
         return [
@@ -69,7 +67,7 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
             $actualCount,
             equals($expectedCount),
             'Directory root contains ' . $expectedCount . ' children, but got ' . $actualCount
-            . ' children while iterating over directory contents'
+            . ' children while iterating over directory contents',
         );
     }
 
@@ -291,7 +289,7 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($rootPath),
-            RecursiveIteratorIterator::CHILD_FIRST
+            RecursiveIteratorIterator::CHILD_FIRST,
         );
         $pathes = [];
         foreach ($iterator as $fullFileName => $fileSPLObject) {
@@ -344,7 +342,7 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($rootPath),
-            RecursiveIteratorIterator::CHILD_FIRST
+            RecursiveIteratorIterator::CHILD_FIRST,
         );
         $pathes = [];
         foreach ($iterator as $fullFileName => $fileSPLObject) {
@@ -362,7 +360,7 @@ class DirectoryIterationTestCase extends vfsStreamWrapperBaseTestCase
                 $coreDir . 'AnEmptyFolder',
                 $coreDir . 'badlocation.php',
                 'vfs://root' . DIRECTORY_SEPARATOR . 'Core',
-            ])
+            ]),
         );
     }
 }

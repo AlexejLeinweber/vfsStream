@@ -30,45 +30,35 @@ use function filetype;
  */
 class vfsStreamBlockTestCase extends TestCase
 {
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isOfTypeBlock(): void
     {
         assertThat((new vfsStreamBlock('foo'))->getType(), equals(vfsStreamContent::TYPE_BLOCK));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue((new vfsStreamBlock('foo'))->appliesTo('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
         assertFalse((new vfsStreamBlock('foo'))->appliesTo('foo/bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse((new vfsStreamBlock('foo'))->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
@@ -104,13 +94,11 @@ class vfsStreamBlockTestCase extends TestCase
         ]);
         assertThat(
             filetype(vfsStream::url('root/topLevel/blockDevice')),
-            equals('block')
+            equals('block'),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function createWithEmptyNameThrowsException(): void
     {

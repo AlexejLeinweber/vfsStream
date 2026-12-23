@@ -72,9 +72,7 @@ class vfsStreamContainerIteratorTestCase extends TestCase
         vfsStream::enableDotfiles();
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function provideSwitchWithExpectations(): array
     {
         return [
@@ -83,9 +81,7 @@ class vfsStreamContainerIteratorTestCase extends TestCase
         ];
     }
 
-    /**
-     * @param string|vfsStreamContent $dir
-     */
+    /** @param string|vfsStreamContent $dir */
     private function nameOf($dir): string
     {
         if (is_string($dir)) {

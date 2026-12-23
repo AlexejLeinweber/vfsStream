@@ -52,9 +52,7 @@ class vfsStreamTestCase extends TestCase
         vfsStreamWrapper::register();
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function pathes(): array
     {
         return [
@@ -75,9 +73,7 @@ class vfsStreamTestCase extends TestCase
         assertThat(vfsStream::url($path), equals($url));
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function urls(): array
     {
         return [
@@ -103,9 +99,7 @@ class vfsStreamTestCase extends TestCase
         assertThat(vfsStream::path($url), equals($path));
     }
 
-    /**
-     * @return mixed[][]
-     */
+    /** @return mixed[][] */
     public static function createDirectories(): array
     {
         return [
@@ -122,7 +116,7 @@ class vfsStreamTestCase extends TestCase
     #[DataProvider('createDirectories')]
     public function newDirectoryCreatesStructureWhenNameContainsSlashes(
         vfsStreamDirectory $root,
-        int $permissions
+        int $permissions,
     ): void {
         assertThat($root->getPermissions(), equals($permissions));
 
@@ -236,7 +230,7 @@ class vfsStreamTestCase extends TestCase
         assertTrue($root->hasChild('test'));
         assertThat(
             $root->getChild('test'),
-            isInstanceOf(vfsStreamDirectory::class)
+            isInstanceOf(vfsStreamDirectory::class),
         );
         assertFalse($root->getChild('test')->hasChildren());
     }
@@ -277,7 +271,7 @@ class vfsStreamTestCase extends TestCase
                     'foo' => ['test.txt' => 'hello'],
                     'baz.txt' => 'world',
                 ],
-            ]
+            ],
         );
         assertTrue($root->hasChildren());
         assertTrue($root->hasChild('test'));
@@ -306,7 +300,7 @@ class vfsStreamTestCase extends TestCase
         $root = vfsStream::setup(
             'root',
             null,
-            [2011 => ['test.txt' => 'some content']]
+            [2011 => ['test.txt' => 'some content']],
         );
         assertTrue($root->hasChild('2011'));
 
@@ -347,7 +341,7 @@ class vfsStreamTestCase extends TestCase
         assertTrue($root->hasChild('test'));
         assertThat(
             $root->getChild('test'),
-            isInstanceOf(vfsStreamDirectory::class)
+            isInstanceOf(vfsStreamDirectory::class),
         );
         assertFalse($root->getChild('test')->hasChildren());
     }
@@ -383,7 +377,7 @@ class vfsStreamTestCase extends TestCase
                     'baz.txt' => 'world',
                 ],
             ],
-            vfsStream::newDirectory('baseDir')
+            vfsStream::newDirectory('baseDir'),
         );
         assertTrue($baseDir->hasChildren());
         assertTrue($baseDir->hasChild('test'));
@@ -418,7 +412,7 @@ class vfsStreamTestCase extends TestCase
                     'baz.txt' => 'world',
                 ],
             ]),
-            isSameAs($root)
+            isSameAs($root),
         );
         assertTrue($root->hasChildren());
         assertTrue($root->hasChild('test'));
@@ -445,7 +439,7 @@ class vfsStreamTestCase extends TestCase
     {
         $baseDir = vfsStream::create(
             ['test.txt' => 'some content'],
-            vfsStream::newDirectory('baseDir')
+            vfsStream::newDirectory('baseDir'),
         );
         assertTrue($baseDir->hasChildren());
         assertTrue($baseDir->hasChild('test.txt'));
@@ -479,7 +473,7 @@ class vfsStreamTestCase extends TestCase
     {
         $baseDir = vfsStream::create(
             [2011 => ['test.txt' => 'some content']],
-            vfsStream::newDirectory('baseDir')
+            vfsStream::newDirectory('baseDir'),
         );
         assertTrue($baseDir->hasChild('2011'));
 
@@ -595,7 +589,7 @@ class vfsStreamTestCase extends TestCase
     {
         $baseDir = vfsStream::copyFromFileSystem(
             $this->fileSystemCopyDir() . '/emptyFolder',
-            vfsStream::newDirectory('test')
+            vfsStream::newDirectory('test'),
         );
         $baseDir->removeChild('.gitignore');
         assertFalse($baseDir->hasChildren());
@@ -613,7 +607,7 @@ class vfsStreamTestCase extends TestCase
         $root = vfsStream::setup();
         assertThat(
             vfsStream::copyFromFileSystem($this->fileSystemCopyDir() . '/emptyFolder'),
-            isSameAs($root)
+            isSameAs($root),
         );
         $root->removeChild('.gitignore');
         assertFalse($root->hasChildren());
@@ -631,7 +625,7 @@ class vfsStreamTestCase extends TestCase
         $baseDir = vfsStream::copyFromFileSystem(
             $this->fileSystemCopyDir(),
             vfsStream::newDirectory('test'),
-            3
+            3,
         );
         $this->assertFileSystemCopy($baseDir);
     }
@@ -684,11 +678,11 @@ class vfsStreamTestCase extends TestCase
         vfsStream::copyFromFileSystem($copyDir);
         assertThat(
             $root->getChild('withSubfolders')->getPermissions(),
-            equals(fileperms($copyDir . '/withSubfolders') - vfsStreamContent::TYPE_DIR)
+            equals(fileperms($copyDir . '/withSubfolders') - vfsStreamContent::TYPE_DIR),
         );
         assertThat(
             $root->getChild('withSubfolders/aFile.txt')->getPermissions(),
-            equals(fileperms($copyDir . '/withSubfolders/aFile.txt') - vfsStreamContent::TYPE_FILE)
+            equals(fileperms($copyDir . '/withSubfolders/aFile.txt') - vfsStreamContent::TYPE_FILE),
         );
     }
 
@@ -712,7 +706,7 @@ class vfsStreamTestCase extends TestCase
         vfsStream::copyFromFileSystem($copyDir, $root, 3);
         assertThat(
             $root->getChild('withSubfolders/subfolder1/file1.txt')->getContent(),
-            equals('      ')
+            equals('      '),
         );
     }
 

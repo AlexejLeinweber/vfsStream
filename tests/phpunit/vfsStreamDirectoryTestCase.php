@@ -49,9 +49,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         $this->dir = vfsStream::newDirectory('foo');
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -61,54 +59,42 @@ class vfsStreamDirectoryTestCase extends TestCase
             ->throws(vfsStreamException::class);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isOfTypeDir(): void
     {
         assertThat($this->dir->getType(), equals(vfsStreamContent::TYPE_DIR));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue($this->dir->appliesTo('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function appliesForSubDirectories(): void
     {
         assertTrue($this->dir->appliesTo('foo/bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse($this->dir->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
         assertThat($this->dir->getName(), equals('foo'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function canBeRenamed(): void
     {
@@ -119,9 +105,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertTrue($this->dir->appliesTo('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsvfsStreamException(): void
     {
@@ -156,27 +140,21 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertTrue($this->dir->hasChildren());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasChildReturnsFalseForNonExistingChild(): void
     {
         assertFalse($this->dir->hasChild('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function getChildReturnsNullForNonExistingChild(): void
     {
         assertNull($this->dir->getChild('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function removeChildReturnsFalseForNonExistingChild(): void
     {
@@ -195,9 +173,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         ]);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function hasChildAfterItHasBeenAdded(): void
     {
@@ -205,9 +181,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertTrue($this->dir->hasChild('bar'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function returnsAddedInstance(): void
     {
@@ -216,9 +190,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertThat($this->dir->getChild('bar'), isSameAs($content));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function returnsListOfAll(): void
     {
@@ -227,18 +199,14 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertThat($this->dir->getChildren(), equals([$content]));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function sizeOfDirectoryIs0(): void
     {
         assertThat($this->dir->size(), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function sizeOfDirectoryIsAlways0(): void
     {
@@ -246,18 +214,14 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertThat($this->dir->size(), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function summarizedSizeIs0WhenNoChildrenAdded(): void
     {
         assertThat($this->dir->sizeSummarized(), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function summarizedSizeContainsSizeOfChildren(): void
     {
@@ -265,9 +229,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertThat($this->dir->sizeSummarized(), equals(5));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function summarizedSizeContainsSizeOfChildrenIncludingSubdirectories(): void
     {
@@ -277,9 +239,7 @@ class vfsStreamDirectoryTestCase extends TestCase
         assertThat($this->dir->sizeSummarized(), equals(5));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function childCanBeRemoved(): void
     {

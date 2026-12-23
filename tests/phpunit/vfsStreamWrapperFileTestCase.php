@@ -43,18 +43,14 @@ use const SEEK_SET;
  */
 class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
 {
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function file_get_contentsReturnsFileContents(): void
     {
         assertThat(file_get_contents($this->fileInRoot->url()), equals('file 2'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function file_get_contentsReturnsFalseForDirectories(): void
     {
@@ -75,21 +71,17 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         assertEmptyString(@file_get_contents(vfsStream::url('root/new.txt')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function file_put_contentsReturnsAmountOfWrittenBytes(): void
     {
         assertThat(
             file_put_contents($this->fileInRoot->url(), 'baz is not bar'),
-            equals(14)
+            equals(14),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function file_put_contentsExistingFile(): void
     {
@@ -153,9 +145,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@file_put_contents(vfsStream::url('root/new.txt'), 'This does not work.'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filePointerKnowsPositionInFile(): void
     {
@@ -164,9 +154,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @return int[][]
-     */
+    /** @return int[][] */
     public static function seekArgs(): array
     {
         return [
@@ -190,9 +178,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function recognizesEof(): void
     {
@@ -202,9 +188,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readsFromSeekedPosition(): void
     {
@@ -214,9 +198,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function readingMovesPosition(): void
     {
@@ -226,27 +208,21 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function is_fileReturnsFalseForDirectory(): void
     {
         assertFalse(is_file($this->root->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function is_fileReturnsTrueForFile(): void
     {
         assertTrue(is_file($this->fileInSubdir->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function is_fileReturnsFalseForNonExisting(): void
     {
@@ -556,9 +532,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function cannotOpenExistingNonwritableFileWithModeA(): void
     {
@@ -566,9 +540,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@fopen($this->fileInSubdir->url(), 'a'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function cannotOpenExistingNonwritableFileWithModeW(): void
     {
@@ -576,9 +548,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@fopen($this->fileInSubdir->url(), 'w'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function cannotOpenNonReadableFileWithModeR(): void
     {
@@ -586,9 +556,7 @@ class vfsStreamWrapperFileTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@fopen($this->fileInSubdir->url(), 'r'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function cannotRenameToNonWritableDir(): void
     {

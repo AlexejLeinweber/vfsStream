@@ -13,10 +13,10 @@ namespace bovigo\vfs\tests;
 
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamWrapper;
-
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+
 use function basename;
 use function bovigo\assert\assertEmptyString;
 use function bovigo\assert\assertFalse;
@@ -86,9 +86,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertNull(vfsStreamWrapper::getRoot());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function setRootReturnsRoot(): void
     {
@@ -97,18 +95,14 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat(vfsStreamWrapper::setRoot($root), isSameAs($root));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filesizeOfDirectoryIsZero(): void
     {
         assertThat(filesize($this->root->url()), equals(0));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filesizeOfFile(): void
     {
@@ -126,18 +120,14 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertTrue(file_exists($this->$element->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function file_existsReturnsFalseForNonExistingFiles(): void
     {
         assertFalse(file_exists($this->root->url() . '/doesNotExist'));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function filemtime(): void
     {
@@ -184,15 +174,13 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(@unlink(vfsStream::url('foo.blubb')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function dirnameReturnsDirectoryPath(): void
     {
         assertThat(
             dirname($this->fileInSubdir->url()),
-            equals($this->subdir->url())
+            equals($this->subdir->url()),
         );
     }
 
@@ -206,13 +194,11 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
     {
         assertThat(
             dirname(vfsStream::url('doesNotExist')),
-            equals('vfs:') // should be '.'
+            equals('vfs:'), // should be '.'
         );
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function basenames(): array
     {
         return [
@@ -257,9 +243,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(is_readable($this->$element->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function nonExistingIsNotReadable(): void
     {
@@ -335,9 +319,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertFalse(is_writable($this->$element->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function nonExistingIsNotWritable(): void
     {
@@ -389,27 +371,21 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertTrue($actual);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function nonExistingIsNotExecutable(): void
     {
         assertFalse(is_executable(vfsStream::url('doesNotExist')));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isNotExecutableByDefault(): void
     {
         assertFalse(is_executable($this->fileInSubdir->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function isExecutableWithCorrectPermission(): void
     {
@@ -462,9 +438,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertTrue($actual);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function directoriesAreSometimesExecutable(): void
     {
@@ -543,9 +517,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat(filegroup($this->root->url() . '/.'), equals(vfsStream::GROUP_USER_1));
     }
 
-    /**
-     * @return string[][]
-     */
+    /** @return string[][] */
     public static function targets(): array
     {
         return [
@@ -570,9 +542,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($source, isNonExistingDirectory());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameDirectoryOverwritingExistingFile(): void
     {
@@ -583,9 +553,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($oldURL, isNonExistingDirectory());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameFileIntoFileTriggersWarningAndDoesNotChangeFiles(): void
     {
@@ -599,9 +567,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
           ->after($oldURL, isExistingFile());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function moveFileToAnotherDirectoryDirectory(): void
     {
@@ -613,9 +579,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($oldURL, isNonExistingFile());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function moveFileToAnotherDirectoryDoesNotChangeExistingDirectory(): void
     {
@@ -624,9 +588,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($this->subdir->url(), isExistingDirectory());
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameNonExistingFileTriggersWarning(): void
     {
@@ -635,9 +597,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         })->triggers(E_USER_WARNING);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function renameIntoNonExistingDirectoryTriggersWarning(): void
     {
@@ -646,9 +606,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         })->triggers(E_USER_WARNING);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function statAndFstatReturnSameResult(): void
     {
@@ -657,9 +615,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function statReturnsFullDataForFiles(): void
     {
@@ -695,13 +651,11 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
                 'ctime' => 400,
                 'blksize' => -1,
                 'blocks' => -1,
-            ])
+            ]),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function statReturnsFullDataForDirectories(): void
     {
@@ -737,13 +691,11 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
                 'ctime' => 100,
                 'blksize' => -1,
                 'blocks' => -1,
-            ])
+            ]),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function statReturnsFullDataForDirectoriesWithDot(): void
     {
@@ -779,13 +731,11 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
                 'ctime' => 100,
                 'blksize' => -1,
                 'blocks' => -1,
-            ])
+            ]),
         );
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function openFileWithoutDirectory(): void
     {
@@ -822,7 +772,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         fclose($handle);
         assertThat(
             file_get_contents($this->fileInSubdir->url()),
-            equals("file 1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0")
+            equals("file 1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
         );
     }
 
@@ -892,9 +842,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($this->root->fileatime(), equals(313));
     }
 
-    /**
-     * @return mixed[][]
-     */
+    /** @return mixed[][] */
     public static function elements(): array
     {
         return [
@@ -946,9 +894,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->url(), equals($baz3URL));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function fileCopy(): void
     {
@@ -958,9 +904,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         assertThat($baz3URL, isNotEqualTo($this->fileInSubdir->url()));
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function multipleReadsOnSameFileHaveDifferentPointers(): void
     {
@@ -977,9 +921,7 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
         fclose($fp2);
     }
 
-    /**
-     * @test
-     */
+    /** @test */
     #[Test]
     public function multipleWritesOnSameFileHaveDifferentPointers(): void
     {

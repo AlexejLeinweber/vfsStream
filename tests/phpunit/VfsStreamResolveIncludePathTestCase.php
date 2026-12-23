@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -29,10 +28,7 @@ use const PATH_SEPARATOR;
 
 /**
  * Test for Alein\VfsStream\VfsStream.
- *
- * @group  issue_5
  */
-#[Group('issue_5')]
 class VfsStreamResolveIncludePathTestCase extends TestCase
 {
     protected string $backupIncludePath;
@@ -50,7 +46,6 @@ class VfsStreamResolveIncludePathTestCase extends TestCase
         set_include_path($this->backupIncludePath);
     }
 
-    /** @test */
     #[Test]
     public function knownFileCanBeResolved(): void
     {
@@ -61,7 +56,6 @@ class VfsStreamResolveIncludePathTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function unknownFileCanNotBeResolvedYieldsFalse(): void
     {

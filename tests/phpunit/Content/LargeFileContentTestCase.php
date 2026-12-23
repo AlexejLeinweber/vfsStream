@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests\Content;
 
 use Alein\VfsStream\Content\LargeFileContent;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -26,10 +25,7 @@ use const SEEK_SET;
 
 /**
  * Test for Alein\VfsStream\Content\LargeFileContent.
- *
- * @group  issue_79
  */
-#[Group('issue_79')]
 class LargeFileContentTestCase extends TestCase
 {
     /**
@@ -45,28 +41,24 @@ class LargeFileContentTestCase extends TestCase
         $this->largeFileContent = new LargeFileContent(100);
     }
 
-    /** @test */
     #[Test]
     public function hasSizeOriginallyGiven(): void
     {
         assertThat($this->largeFileContent->size(), equals(100));
     }
 
-    /** @test */
     #[Test]
     public function contentIsFilledUpWithSpacesIfNoDataWritten(): void
     {
         assertThat($this->largeFileContent->content(), equals(str_repeat(' ', 100)));
     }
 
-    /** @test */
     #[Test]
     public function readReturnsSpacesWhenNothingWrittenAtOffset(): void
     {
         assertThat($this->largeFileContent->read(10), equals(str_repeat(' ', 10)));
     }
 
-    /** @test */
     #[Test]
     public function readReturnsContentFilledWithSpaces(): void
     {
@@ -75,14 +67,12 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->read(10), equals('foobarbaz '));
     }
 
-    /** @test */
     #[Test]
     public function writeReturnsAmounfOfWrittenBytes(): void
     {
         assertThat($this->largeFileContent->write('foobarbaz'), equals(9));
     }
 
-    /** @test */
     #[Test]
     public function writesDataAtStartWhenOffsetNotMoved(): void
     {
@@ -93,7 +83,6 @@ class LargeFileContentTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function writeDataAtStartDoesNotIncreaseSize(): void
     {
@@ -101,7 +90,6 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->size(), equals(100));
     }
 
-    /** @test */
     #[Test]
     public function writesDataAtOffsetWhenOffsetMoved(): void
     {
@@ -113,7 +101,6 @@ class LargeFileContentTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function writeDataInBetweenDoesNotIncreaseSize(): void
     {
@@ -122,7 +109,6 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->size(), equals(100));
     }
 
-    /** @test */
     #[Test]
     public function writesDataOverEndWhenOffsetAndDataLengthLargerThanSize(): void
     {
@@ -134,7 +120,6 @@ class LargeFileContentTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function writeDataOverLastOffsetIncreasesSize(): void
     {
@@ -143,7 +128,6 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->size(), equals(104));
     }
 
-    /** @test */
     #[Test]
     public function writesDataAfterEndWhenOffsetAfterEnd(): void
     {
@@ -155,7 +139,6 @@ class LargeFileContentTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function writeDataAfterLastOffsetIncreasesSize(): void
     {
@@ -164,7 +147,6 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->size(), equals(109));
     }
 
-    /** @test */
     #[Test]
     public function truncateReducesSize(): void
     {
@@ -172,7 +154,6 @@ class LargeFileContentTestCase extends TestCase
         assertThat($this->largeFileContent->size(), equals(50));
     }
 
-    /** @test */
     #[Test]
     public function truncateRemovesWrittenContentAfterOffset(): void
     {
@@ -185,21 +166,18 @@ class LargeFileContentTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function createInstanceWithKilobytes(): void
     {
         assertThat(LargeFileContent::withKilobytes(100)->size(), equals(100 * 1024));
     }
 
-    /** @test */
     #[Test]
     public function createInstanceWithMegabytes(): void
     {
         assertThat(LargeFileContent::withMegabytes(100)->size(), equals(100 * 1024 * 1024));
     }
 
-    /** @test */
     #[Test]
     public function createInstanceWithGigabytes(): void
     {

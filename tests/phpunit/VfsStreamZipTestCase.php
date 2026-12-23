@@ -27,16 +27,10 @@ use const DIRECTORY_SEPARATOR;
 
 /**
  * Test for Alein\VfsStream\StreamWrapper in conjunction with ext/zip.
- *
- * @group  zip
  */
 #[Group('zip')]
 class VfsStreamZipTestCase extends TestCase
 {
-    /**
-     * @test
-     * @requires extension zip
-     */
     #[Test]
     #[RequiresPhpExtension('zip')]
     public function zipExtensionDoesNotSupportUserlandStreams(): void

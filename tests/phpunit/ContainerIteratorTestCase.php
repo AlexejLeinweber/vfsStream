@@ -84,12 +84,7 @@ class ContainerIteratorTestCase extends TestCase
         return $dir->getName();
     }
 
-    /**
-     * @param  mixed[] $dirs
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     */
+    /** @param  mixed[] $dirs */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     public function iteration(callable $switchDotFiles, array $dirs): void

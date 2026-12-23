@@ -57,7 +57,6 @@ class StreamWrapperAlreadyRegisteredTestCase extends TestCase
         TestStreamWrapper::unregister();
     }
 
-    /** @test */
     #[Test]
     public function registerOverAnotherStreamWrapperThrowsException(): void
     {

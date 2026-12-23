@@ -75,8 +75,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
      * ensure that a call to StreamWrapper::register() resets the stream
      *
      * Implemented after a request by David Zülke.
-     *
-     * @test
      */
     #[Test]
     public function resetByRegister(): void
@@ -86,7 +84,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertNull(StreamWrapper::getRoot());
     }
 
-    /** @test */
     #[Test]
     public function setRootReturnsRoot(): void
     {
@@ -95,24 +92,18 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(StreamWrapper::setRoot($root), isSameAs($root));
     }
 
-    /** @test */
     #[Test]
     public function filesizeOfDirectoryIsZero(): void
     {
         assertThat(filesize($this->root->url()), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function filesizeOfFile(): void
     {
         assertThat(filesize($this->fileInSubdir->url()), equals(6));
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     */
     #[Test]
     #[DataProvider('elements')]
     public function file_existsReturnsTrueForAllExistingFilesAndDirectories(string $element): void
@@ -120,14 +111,12 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue(file_exists($this->$element->url()));
     }
 
-    /** @test */
     #[Test]
     public function file_existsReturnsFalseForNonExistingFiles(): void
     {
         assertFalse(file_exists($this->root->url() . '/doesNotExist'));
     }
 
-    /** @test */
     #[Test]
     public function filemtime(): void
     {
@@ -138,12 +127,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(filemtime($this->root->url() . '/.'), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_23
-     */
     #[Test]
-    #[Group('issue_23')]
     public function unlinkRemovesFiles(): void
     {
         assertTrue(unlink($this->fileInRoot->url()));
@@ -151,30 +135,19 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertFalse($this->root->hasChild('file2'));
     }
 
-    /**
-     * @test
-     * @group  issue_49
-     */
     #[Test]
-    #[Group('issue_49')]
     public function unlinkReturnsFalseWhenFileDoesNotExist(): void
     {
         assertFalse(@unlink(VfsStream::url('root.blubb2')));
     }
 
-    /**
-     * @test
-     * @group  issue_49
-     */
     #[Test]
-    #[Group('issue_49')]
     public function unlinkReturnsFalseWhenFileDoesNotExistAndFileWithSameNameExistsInRoot(): void
     {
         VfsStream::setup()->addChild(VfsStream::newFile('foo.blubb'));
         assertFalse(@unlink(VfsStream::url('foo.blubb')));
     }
 
-    /** @test */
     #[Test]
     public function dirnameReturnsDirectoryPath(): void
     {
@@ -186,8 +159,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
     /**
      * this seems not to be fixable because dirname() does not call the stream wrapper
-     *
-     * @test
      */
     #[Test]
     public function dirnameForNonExistingPathDoesNotWork(): void
@@ -208,10 +179,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider  basenames
-     */
     #[Test]
     #[DataProvider('basenames')]
     public function basename(string $path, string $basename): void
@@ -219,10 +186,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(basename($path), equals($basename));
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     */
     #[Test]
     #[DataProvider('elements')]
     public function is_readable(string $element): void
@@ -231,10 +194,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue(is_readable($this->$element->url() . '/.'));
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     */
     #[Test]
     #[DataProvider('elements')]
     public function isNotReadableWithoutReadPermissions(string $element): void
@@ -243,19 +202,13 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertFalse(is_readable($this->$element->url()));
     }
 
-    /** @test */
     #[Test]
     public function nonExistingIsNotReadable(): void
     {
         assertFalse(is_readable(VfsStream::url('doesNotExist')));
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsNotReadable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -275,12 +228,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         }
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsReadable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -295,10 +243,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue($actual);
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     */
     #[Test]
     #[DataProvider('elements')]
     public function is_writable(string $element): void
@@ -307,10 +251,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue(is_writable($this->$element->url() . '/.'));
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     */
     #[Test]
     #[DataProvider('elements')]
     public function isNotWritableWithoutWritePermissions(string $element): void
@@ -319,19 +259,13 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertFalse(is_writable($this->$element->url()));
     }
 
-    /** @test */
     #[Test]
     public function nonExistingIsNotWritable(): void
     {
         assertFalse(is_writable(VfsStream::url('doesNotExist')));
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsNotWritable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -351,12 +285,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         }
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsWritable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -371,21 +300,18 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue($actual);
     }
 
-    /** @test */
     #[Test]
     public function nonExistingIsNotExecutable(): void
     {
         assertFalse(is_executable(VfsStream::url('doesNotExist')));
     }
 
-    /** @test */
     #[Test]
     public function isNotExecutableByDefault(): void
     {
         assertFalse(is_executable($this->fileInSubdir->url()));
     }
 
-    /** @test */
     #[Test]
     public function isExecutableWithCorrectPermission(): void
     {
@@ -393,12 +319,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue(is_executable($this->fileInSubdir->url()));
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsNotExecutable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -418,12 +339,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         }
     }
 
-    /**
-     * @test
-     * @group issue_167
-     */
     #[Test]
-    #[Group('issue_167')]
     public function fileNotOwnedByUserOrGroupIsExecutable(): void
     {
         $this->root->chown(VfsStream::getCurrentUser());
@@ -438,7 +354,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue($actual);
     }
 
-    /** @test */
     #[Test]
     public function directoriesAreSometimesExecutable(): void
     {
@@ -447,11 +362,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertTrue(is_executable($this->root->url() . '/.'));
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     * @group  permissions
-     */
     #[Test]
     #[DataProvider('elements')]
     #[Group('permissions')]
@@ -461,10 +371,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(decoct(fileperms($this->$element->url() . '/.')), equals($permissions));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function filePermissionsCanBeChanged(): void
@@ -473,13 +379,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(decoct(fileperms($this->root->url())), equals(40755));
     }
 
-    /**
-     * @test
-     * @group  issue_11
-     * @group  permissions
-     */
     #[Test]
-    #[Group('issue_11')]
     #[Group('permissions')]
     public function chmodModifiesPermissions(): void
     {
@@ -487,13 +387,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(decoct(fileperms($this->root->url())), equals(40755));
     }
 
-    /**
-     * @test
-     * @group  issue_11
-     * @group  permissions
-     */
     #[Test]
-    #[Group('issue_11')]
     #[Group('permissions')]
     public function chownChangesUser(): void
     {
@@ -502,13 +396,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat(fileowner($this->root->url() . '/.'), equals(VfsStream::OWNER_USER_1));
     }
 
-    /**
-     * @test
-     * @group  issue_11
-     * @group  permissions
-     */
     #[Test]
-    #[Group('issue_11')]
     #[Group('permissions')]
     public function chgrpChangesGroup(): void
     {
@@ -527,14 +415,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider targets
-     * @group  issue_9
-     */
     #[Test]
     #[DataProvider('targets')]
-    #[Group('issue_9')]
     public function renameDirectory(string $source, string $target): void
     {
         assertTrue(rename($source, $target));
@@ -542,7 +424,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($source, isNonExistingDirectory());
     }
 
-    /** @test */
     #[Test]
     public function renameDirectoryOverwritingExistingFile(): void
     {
@@ -553,7 +434,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($oldURL, isNonExistingDirectory());
     }
 
-    /** @test */
     #[Test]
     public function renameFileIntoFileTriggersWarningAndDoesNotChangeFiles(): void
     {
@@ -567,7 +447,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
           ->after($oldURL, isExistingFile());
     }
 
-    /** @test */
     #[Test]
     public function moveFileToAnotherDirectoryDirectory(): void
     {
@@ -579,7 +458,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($oldURL, isNonExistingFile());
     }
 
-    /** @test */
     #[Test]
     public function moveFileToAnotherDirectoryDoesNotChangeExistingDirectory(): void
     {
@@ -588,7 +466,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->subdir->url(), isExistingDirectory());
     }
 
-    /** @test */
     #[Test]
     public function renameNonExistingFileTriggersWarning(): void
     {
@@ -597,7 +474,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         })->triggers(E_USER_WARNING);
     }
 
-    /** @test */
     #[Test]
     public function renameIntoNonExistingDirectoryTriggersWarning(): void
     {
@@ -606,7 +482,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         })->triggers(E_USER_WARNING);
     }
 
-    /** @test */
     #[Test]
     public function statAndFstatReturnSameResult(): void
     {
@@ -615,7 +490,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function statReturnsFullDataForFiles(): void
     {
@@ -655,7 +529,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function statReturnsFullDataForDirectories(): void
     {
@@ -695,7 +568,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function statReturnsFullDataForDirectoriesWithDot(): void
     {
@@ -735,7 +607,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function openFileWithoutDirectory(): void
     {
@@ -745,12 +616,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         })->triggers(E_WARNING);
     }
 
-    /**
-     * @test
-     * @group     issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateRemovesSuperflouosContent(): void
     {
         $handle = fopen($this->fileInSubdir->url(), 'r+');
@@ -759,12 +625,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         fclose($handle);
     }
 
-    /**
-     * @test
-     * @group     issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateToGreaterSizeAddsZeroBytes(): void
     {
         $handle = fopen($this->fileInSubdir->url(), 'r+');
@@ -776,24 +637,14 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         );
     }
 
-    /**
-     * @test
-     * @group     issue_11
-     */
     #[Test]
-    #[Group('issue_11')]
     public function touchCreatesNonExistingFile(): void
     {
         assertTrue(touch($this->root->url() . '/new.txt'));
         assertTrue($this->root->hasChild('new.txt'));
     }
 
-    /**
-     * @test
-     * @group     issue_11
-     */
     #[Test]
-    #[Group('issue_11')]
     public function touchChangesAccessAndModificationTimeForFile(): void
     {
         assertTrue(touch($this->fileInSubdir->url(), 303, 313));
@@ -801,14 +652,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->fileatime(), equals(313));
     }
 
-    /**
-     * @test
-     * @group     issue_11
-     * @group     issue_80
-     */
     #[Test]
-    #[Group('issue_11')]
-    #[Group('issue_80')]
     public function touchChangesTimesToCurrentTimestampWhenNoTimesGiven(): void
     {
         assertTrue(touch($this->fileInSubdir->url()));
@@ -816,12 +660,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->fileatime(), equals(time(), 1));
     }
 
-    /**
-     * @test
-     * @group     issue_11
-     */
     #[Test]
-    #[Group('issue_11')]
     public function touchWithModifiedTimeChangesAccessAndModifiedTime(): void
     {
         assertTrue(touch($this->fileInSubdir->url(), 303));
@@ -829,12 +668,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->fileatime(), equals(303));
     }
 
-    /**
-     * @test
-     * @group     issue_11
-     */
     #[Test]
-    #[Group('issue_11')]
     public function touchChangesAccessAndModificationTimeForDirectory(): void
     {
         assertTrue(touch($this->root->url(), 303, 313));
@@ -853,25 +687,14 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider  elements
-     * @group  issue_34
-     */
     #[Test]
     #[DataProvider('elements')]
-    #[Group('issue_34')]
     public function pathesAreCorrectlySet(string $element): void
     {
         assertThat($this->$element->path(), equals(VfsStream::path($this->$element->url())));
     }
 
-    /**
-     * @test
-     * @group  issue_34
-     */
     #[Test]
-    #[Group('issue_34')]
     public function pathIsUpdatedAfterMove(): void
     {
         $baz3URL = VfsStream::url('root/baz3');
@@ -880,12 +703,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->path(), equals(VfsStream::path($baz3URL)));
     }
 
-    /**
-     * @test
-     * @group  issue_34
-     */
     #[Test]
-    #[Group('issue_34')]
     public function urlIsUpdatedAfterMove(): void
     {
         $baz3URL = VfsStream::url('root/baz3');
@@ -894,7 +712,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($this->fileInSubdir->url(), equals($baz3URL));
     }
 
-    /** @test */
     #[Test]
     public function fileCopy(): void
     {
@@ -904,7 +721,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         assertThat($baz3URL, isNotEqualTo($this->fileInSubdir->url()));
     }
 
-    /** @test */
     #[Test]
     public function multipleReadsOnSameFileHaveDifferentPointers(): void
     {
@@ -921,7 +737,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         fclose($fp2);
     }
 
-    /** @test */
     #[Test]
     public function multipleWritesOnSameFileHaveDifferentPointers(): void
     {

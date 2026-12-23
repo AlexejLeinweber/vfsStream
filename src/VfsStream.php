@@ -181,9 +181,6 @@ class VfsStream
      * strings becomes files with their key as file name and their value as file
      * content.
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/14
-     * @see     https://github.com/mikey179/vfsStream/issues/20
-     *
      * @param string               $rootDirName name of root directory
      * @param int|null             $permissions file permissions of root directory
      * @param array<string, mixed> $structure   directory structure to add under root directory
@@ -233,9 +230,6 @@ class VfsStream
      * If no baseDir is given it will try to add the structure to the existing
      * root directory without replacing existing childs except those with equal
      * names.
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/14
-     * @see     https://github.com/mikey179/vfsStream/issues/20
      *
      * @param array<string, mixed> $structure directory structure to add under root directory
      * @param Directory|null       $baseDir   base directory to add structure to
@@ -296,8 +290,6 @@ class VfsStream
      * does not exceed the given $maxFileSize which defaults to 1024 KB. In case
      * the file is larger file content will be mocked, see
      * https://github.com/mikey179/vfsStream/wiki/MockingLargeFiles.
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/4
      *
      * @param string         $path        path to copy the structure from
      * @param Directory|null $baseDir     directory to add the structure to
@@ -472,8 +464,6 @@ class VfsStream
      * directory of the stream wrapper.
      *
      * Returns given visitor for method chaining comfort.
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/10
      *
      * @param Visitor   $visitor the visitor who inspects
      * @param Node|null $content directory structure to inspect

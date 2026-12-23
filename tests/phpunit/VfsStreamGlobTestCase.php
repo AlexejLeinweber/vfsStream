@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -24,13 +23,9 @@ use const GLOB_MARK;
 
 /**
  * Test for Alein\VfsStream\VfsStream.
- *
- * @group       issue_2
  */
-#[Group('issue_2')]
 class VfsStreamGlobTestCase extends TestCase
 {
-    /** @test */
     #[Test]
     public function globDoesNotWorkWithVfsStreamUrls(): void
     {

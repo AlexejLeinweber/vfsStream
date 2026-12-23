@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -26,10 +25,7 @@ use function mkdir;
 
 /**
  * Test that using windows directory separator works correct.
- *
- * @group  issue_8
  */
-#[Group('issue_8')]
 class StreamWrapperDirSeparatorTestCase extends TestCase
 {
     /**
@@ -45,7 +41,6 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
         $this->root = VfsStream::setup();
     }
 
-    /** @test */
     #[Test]
     public function fileCanBeAccessedUsingWinDirSeparator(): void
     {
@@ -57,7 +52,6 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
         assertThat(file_get_contents('vfs://root/foo\bar\baz.txt'), equals('test'));
     }
 
-    /** @test */
     #[Test]
     public function directoryCanBeCreatedUsingWinDirSeparator(): void
     {
@@ -67,7 +61,6 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
         assertTrue($this->root->getChild('dir/bar')->hasChild('foo'));
     }
 
-    /** @test */
     #[Test]
     public function directoryExitsTestUsingTrailingWinDirSeparator(): void
     {

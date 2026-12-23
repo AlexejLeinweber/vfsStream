@@ -244,9 +244,6 @@ class File extends BaseNode
     /**
      * locks file for
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/6
-     * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
      * @param resource|StreamWrapper $resource
      */
     public function lock($resource, int $operation): bool
@@ -278,8 +275,6 @@ class File extends BaseNode
     /**
      * Removes lock from file acquired by given resource
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
      * @param resource|StreamWrapper $resource
      */
     public function unlock($resource): void
@@ -298,8 +293,6 @@ class File extends BaseNode
     /**
      * Set exlusive lock on file by given resource
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
      * @param resource|StreamWrapper $resource
      */
     protected function setExclusiveLock($resource): void
@@ -309,8 +302,6 @@ class File extends BaseNode
 
     /**
      * Add shared lock on file by given resource
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
      */
@@ -322,9 +313,6 @@ class File extends BaseNode
     /**
      * checks whether file is locked
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/6
-     * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
      * @param resource|StreamWrapper $resource
      */
     public function isLocked($resource = null): bool
@@ -334,9 +322,6 @@ class File extends BaseNode
 
     /**
      * checks whether file is locked in shared mode
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/6
-     * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
      */
@@ -352,8 +337,6 @@ class File extends BaseNode
     /**
      * Returns unique resource id
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
      * @param resource|StreamWrapper $resource
      */
     public function getResourceId($resource): string
@@ -368,9 +351,6 @@ class File extends BaseNode
 
     /**
      * checks whether file is locked in exclusive mode
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/6
-     * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
      */

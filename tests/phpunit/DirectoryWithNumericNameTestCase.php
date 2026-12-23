@@ -1,6 +1,6 @@
 <?php
-//declare(strict_types=1);
-// disabled as the test requires no strict types
+
+// no strict_types: the tests pass integers as names, which PHP coerces to strings only in coercive mode
 /**
  * This file is part of vfsStream.
  *
@@ -12,7 +12,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -20,13 +19,10 @@ use PHPUnit\Framework\TestCase;
 use function bovigo\assert\assertNotNull;
 
 /**
- * Test for Alein\VfsStream\Directory.
- *
- * @group  issue_134
+ * Test for Alein\VfsStream\Directory with names given as integers.
  */
-#[Group('issue_134')]
 #[Small]
-class DirectoryIssue134TestCase extends TestCase
+class DirectoryWithNumericNameTestCase extends TestCase
 {
     /**
      * access to root directory
@@ -42,10 +38,6 @@ class DirectoryIssue134TestCase extends TestCase
         $this->rootDirectory->addChild(VfsStream::newDirectory('var/log/app'));
     }
 
-    /**
-     * @test
-     * @small
-     */
     #[Test]
     public function shouldSaveDirectoryNameAsStringInternal(): void
     {
@@ -54,10 +46,6 @@ class DirectoryIssue134TestCase extends TestCase
         assertNotNull($this->rootDirectory->getChild('var/log/app/80'));
     }
 
-    /**
-     * @test
-     * @small
-     */
     #[Test]
     public function shouldRenameDirectoryNameAsStringInternal(): void
     {

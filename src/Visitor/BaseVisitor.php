@@ -19,8 +19,6 @@ use InvalidArgumentException;
 
 /**
  * Abstract base class providing an implementation for the visit() method.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/10
  */
 abstract class BaseVisitor implements Visitor
 {

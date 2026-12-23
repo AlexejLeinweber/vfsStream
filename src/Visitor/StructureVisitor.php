@@ -17,8 +17,6 @@ use Alein\VfsStream\File;
 
 /**
  * Visitor which traverses a content structure recursively to create an array structure from it.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/10
  */
 class StructureVisitor extends BaseVisitor
 {

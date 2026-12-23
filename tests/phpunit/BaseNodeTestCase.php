@@ -42,7 +42,6 @@ class BaseNodeTestCase extends TestCase
             ]);
     }
 
-    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -51,14 +50,8 @@ class BaseNodeTestCase extends TestCase
         })->throws(VfsStreamException::class);
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function noPermissionsForEveryone(): void
     {
         $content = $this->createContent(0000);
@@ -84,14 +77,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executePermissionsForUser(): void
     {
         $content = $this->createContent(0100);
@@ -117,14 +104,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executePermissionsForGroup(): void
     {
         $content = $this->createContent(0010);
@@ -150,14 +131,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executePermissionsForOther(): void
     {
         $content = $this->createContent(0001);
@@ -183,14 +158,8 @@ class BaseNodeTestCase extends TestCase
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function writePermissionsForUser(): void
     {
         $content = $this->createContent(0200);
@@ -216,14 +185,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function writePermissionsForGroup(): void
     {
         $content = $this->createContent(0020);
@@ -249,14 +212,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function writePermissionsForOther(): void
     {
         $content = $this->createContent(0002);
@@ -282,14 +239,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executeAndWritePermissionsForUser(): void
     {
         $content = $this->createContent(0300);
@@ -315,14 +266,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executeAndWritePermissionsForGroup(): void
     {
         $content = $this->createContent(0030);
@@ -348,14 +293,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function executeAndWritePermissionsForOther(): void
     {
         $content = $this->createContent(0003);
@@ -381,14 +320,8 @@ class BaseNodeTestCase extends TestCase
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readPermissionsForUser(): void
     {
         $content = $this->createContent(0400);
@@ -414,14 +347,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readPermissionsForGroup(): void
     {
         $content = $this->createContent(0040);
@@ -447,14 +374,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readPermissionsForOther(): void
     {
         $content = $this->createContent(0004);
@@ -480,14 +401,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndExecutePermissionsForUser(): void
     {
         $content = $this->createContent(0500);
@@ -513,14 +428,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndExecutePermissionsForGroup(): void
     {
         $content = $this->createContent(0050);
@@ -546,14 +455,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndExecutePermissionsForOther(): void
     {
         $content = $this->createContent(0005);
@@ -579,14 +482,8 @@ class BaseNodeTestCase extends TestCase
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndWritePermissionsForUser(): void
     {
         $content = $this->createContent(0600);
@@ -612,14 +509,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndWritePermissionsForGroup(): void
     {
         $content = $this->createContent(0060);
@@ -645,14 +536,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function readAndWritePermissionsForOther(): void
     {
         $content = $this->createContent(0006);
@@ -678,14 +563,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function allPermissionsForUser(): void
     {
         $content = $this->createContent(0700);
@@ -711,14 +590,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function allPermissionsForGroup(): void
     {
         $content = $this->createContent(0070);
@@ -744,14 +617,8 @@ class BaseNodeTestCase extends TestCase
         assertFalse($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     * @group  bug_15
-     */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function allPermissionsForOther(): void
     {
         $content = $this->createContent(0007);
@@ -777,10 +644,8 @@ class BaseNodeTestCase extends TestCase
         assertTrue($content->isExecutable(self::OTHER, self::OTHER));
     }
 
-    /** @test */
     #[Test]
     #[Group('permissions')]
-    #[Group('bug_15')]
     public function canBeRenamed(): void
     {
         $content = $this->createContent(0600);
@@ -791,7 +656,6 @@ class BaseNodeTestCase extends TestCase
         assertTrue($content->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsException(): void
     {

@@ -30,35 +30,30 @@ use function filetype;
  */
 class BlockTestCase extends TestCase
 {
-    /** @test */
     #[Test]
     public function isOfTypeBlock(): void
     {
         assertThat((new Block('foo'))->getType(), equals(ContentType::Block));
     }
 
-    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue((new Block('foo'))->appliesTo('foo'));
     }
 
-    /** @test */
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
         assertFalse((new Block('foo'))->appliesTo('foo/bar'));
     }
 
-    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse((new Block('foo'))->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
@@ -67,8 +62,6 @@ class BlockTestCase extends TestCase
 
     /**
      * tests how external functions see this object
-     *
-     * @test
      */
     #[Test]
     public function external(): void
@@ -80,8 +73,6 @@ class BlockTestCase extends TestCase
 
     /**
      * tests adding a complex structure
-     *
-     * @test
      */
     #[Test]
     public function addStructure(): void
@@ -98,7 +89,6 @@ class BlockTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function createWithEmptyNameThrowsException(): void
     {

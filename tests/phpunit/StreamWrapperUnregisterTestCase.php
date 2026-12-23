@@ -31,7 +31,6 @@ use function stream_wrapper_unregister;
  */
 class StreamWrapperUnregisterTestCase extends TestCase
 {
-    /** @test */
     #[Test]
     public function unregisterRegisteredUrlWrapper(): void
     {
@@ -40,10 +39,6 @@ class StreamWrapperUnregisterTestCase extends TestCase
         assertThat(stream_get_wrappers(), doesNotContain(VfsStream::SCHEME));
     }
 
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
     #[Test]
     #[RunInSeparateProcess]
     public function canNotUnregisterThirdPartyVfsScheme(): void
@@ -61,10 +56,6 @@ class StreamWrapperUnregisterTestCase extends TestCase
           ->throws(VfsStreamException::class);
     }
 
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
     #[Test]
     #[RunInSeparateProcess]
     public function canNotUnregisterWhenNotInRegisteredState(): void
@@ -77,7 +68,6 @@ class StreamWrapperUnregisterTestCase extends TestCase
           ->throws(VfsStreamException::class);
     }
 
-    /** @test */
     #[Test]
     public function unregisterWhenNotRegisteredDoesNotFail(): void
     {

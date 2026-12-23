@@ -29,7 +29,7 @@
     </rule>
 
     <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes.DeclareStrictTypesMissing">
-        <exclude-pattern>tests/phpunit/DirectoryIssue134TestCase.php</exclude-pattern>
+        <exclude-pattern>tests/phpunit/DirectoryWithNumericNameTestCase.php</exclude-pattern>
     </rule>
 
     <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">

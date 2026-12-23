@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Quota;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -23,10 +22,7 @@ use function bovigo\assert\predicate\equals;
 
 /**
  * Test for Alein\VfsStream\Quota.
- *
- * @group  issue_35
  */
-#[Group('issue_35')]
 class QuotaTestCase extends TestCase
 {
     /**
@@ -42,42 +38,36 @@ class QuotaTestCase extends TestCase
         $this->quota = new Quota(10);
     }
 
-    /** @test */
     #[Test]
     public function unlimitedQuotaIsNotLimited(): void
     {
         assertFalse(Quota::unlimited()->isLimited());
     }
 
-    /** @test */
     #[Test]
     public function limitedQuotaIsLimited(): void
     {
         assertTrue($this->quota->isLimited());
     }
 
-    /** @test */
     #[Test]
     public function unlimitedQuotaHasAlwaysSpaceLeft(): void
     {
         assertThat(Quota::unlimited()->spaceLeft(303), equals(303));
     }
 
-    /** @test */
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsLargerThanQuota(): void
     {
         assertThat($this->quota->spaceLeft(11), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsEqualToQuota(): void
     {
         assertThat($this->quota->spaceLeft(10), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function hasSpaceLeftWhenUsedSpaceIsLowerThanQuota(): void
     {

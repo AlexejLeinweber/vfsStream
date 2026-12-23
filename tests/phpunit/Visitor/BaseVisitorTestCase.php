@@ -19,7 +19,6 @@ use Alein\VfsStream\Node;
 use Alein\VfsStream\Visitor\BaseVisitor;
 use bovigo\callmap\NewInstance;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -28,12 +27,7 @@ use function bovigo\callmap\verify;
 
 /**
  * Test for Alein\VfsStream\Visitor\BaseVisitor.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/10
- *
- * @group  issue_10
  */
-#[Group('issue_10')]
 class BaseVisitorTestCase extends TestCase
 {
     /**
@@ -49,7 +43,6 @@ class BaseVisitorTestCase extends TestCase
         $this->abstractVisitor = NewInstance::of(BaseVisitor::class);
     }
 
-    /** @test */
     #[Test]
     public function visitThrowsInvalidArgumentExceptionOnUnknownContentType(): void
     {
@@ -63,7 +56,6 @@ class BaseVisitorTestCase extends TestCase
           ->throws(InvalidArgumentException::class);
     }
 
-    /** @test */
     #[Test]
     public function visitWithFileCallsVisitFile(): void
     {
@@ -72,7 +64,6 @@ class BaseVisitorTestCase extends TestCase
         verify($this->abstractVisitor, 'visitFile')->received($file);
     }
 
-    /** @test */
     #[Test]
     public function visitWithBlockEventuallyCallsVisitFile(): void
     {
@@ -81,7 +72,6 @@ class BaseVisitorTestCase extends TestCase
         verify($this->abstractVisitor, 'visitFile')->received($block);
     }
 
-    /** @test */
     #[Test]
     public function visitWithDirectoryCallsVisitDirectory(): void
     {

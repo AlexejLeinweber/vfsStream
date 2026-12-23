@@ -30,18 +30,11 @@ use function unlink;
 
 /**
  * Test for unlink() functionality.
- *
- * @group  unlink
  */
 #[Group('unlink')]
 class UnlinkTestCase extends TestCase
 {
-    /**
-     * @test
-     * @group  issue_51
-     */
     #[Test]
-    #[Group('issue_51')]
     public function canUnlinkNonWritableFileFromWritableDirectory(): void
     {
         $structure = ['test_directory' => ['test.file' => '']];
@@ -51,12 +44,7 @@ class UnlinkTestCase extends TestCase
         assertTrue(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
-    /**
-     * @test
-     * @group  issue_51
-     */
     #[Test]
-    #[Group('issue_51')]
     public function canNotUnlinkWritableFileFromNonWritableDirectory(): void
     {
         $structure = ['test_directory' => ['test.file' => '']];
@@ -66,12 +54,7 @@ class UnlinkTestCase extends TestCase
         assertFalse(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
-    /**
-     * @test
-     * @group  issue_68
-     */
     #[Test]
-    #[Group('issue_68')]
     public function unlinkNonExistingFileTriggersError(): void
     {
         VfsStream::setup();
@@ -82,12 +65,7 @@ class UnlinkTestCase extends TestCase
             ->withMessage('unlink(vfs://root/foo.txt): No such file or directory');
     }
 
-    /**
-     * @test
-     * @group  issue_119
-     */
     #[Test]
-    #[Group('issue_119')]
     public function unlinkMaintainsInode(): void
     {
         $root = VfsStream::setup('root');

@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Container;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -28,12 +27,7 @@ use function stream_set_write_buffer;
 
 /**
  * Test for stream_set_option() implementation.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/15
- *
- * @group  issue_15
  */
-#[Group('issue_15')]
 class StreamWrapperSetOptionTestCase extends TestCase
 {
     /**
@@ -50,7 +44,6 @@ class StreamWrapperSetOptionTestCase extends TestCase
         VfsStream::newFile('foo.txt')->at($this->root);
     }
 
-    /** @test */
     #[Test]
     public function setBlockingDoesNotWork(): void
     {
@@ -59,7 +52,6 @@ class StreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function removeBlockingDoesNotWork(): void
     {
@@ -68,7 +60,6 @@ class StreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function setTimeoutDoesNotWork(): void
     {
@@ -77,7 +68,6 @@ class StreamWrapperSetOptionTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function setWriteBufferDoesNotWork(): void
     {

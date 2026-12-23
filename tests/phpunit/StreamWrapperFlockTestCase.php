@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Container;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -31,12 +30,7 @@ use const LOCK_UN;
 
 /**
  * Test for flock() implementation.
- *
- * @see         https://github.com/mikey179/vfsStream/issues/6
- *
- * @group       issue_6
  */
-#[Group('issue_6')]
 class StreamWrapperFlockTestCase extends TestCase
 {
     /**
@@ -52,14 +46,12 @@ class StreamWrapperFlockTestCase extends TestCase
         $this->root = VfsStream::setup();
     }
 
-    /** @test */
     #[Test]
     public function fileIsNotLockedByDefault(): void
     {
         assertFalse(VfsStream::newFile('foo.txt')->isLocked());
     }
 
-    /** @test */
     #[Test]
     public function streamIsNotLockedByDefault(): void
     {
@@ -67,7 +59,6 @@ class StreamWrapperFlockTestCase extends TestCase
         assertFalse($this->root->getChild('foo.txt')->isLocked());
     }
 
-    /** @test */
     #[Test]
     public function canAquireSharedLock(): void
     {
@@ -80,7 +71,6 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function canAquireSharedLockWithNonBlockingFlockCall(): void
     {
@@ -93,7 +83,6 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function canAquireEclusiveLock(): void
     {
@@ -106,7 +95,6 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function canAquireEclusiveLockWithNonBlockingFlockCall(): void
     {
@@ -119,7 +107,6 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /** @test */
     #[Test]
     public function canRemoveLock(): void
     {
@@ -133,14 +120,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canRemoveLockWhenNotLocked(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -154,14 +134,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canRemoveSharedLockWithoutRemovingSharedLockOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -177,14 +150,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canNotRemoveSharedLockAcquiredOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -199,14 +165,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canNotRemoveExlusiveLockAcquiredOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -221,7 +180,6 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /** @test */
     #[Test]
     public function canRemoveLockWithNonBlockingFlockCall(): void
     {
@@ -235,14 +193,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canNotAquireExclusiveLockIfAlreadyExclusivelyLockedOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -259,14 +210,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canAquireExclusiveLockIfAlreadySelfExclusivelyLocked(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -279,14 +223,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canNotAquireExclusiveLockIfAlreadySharedLockedOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -301,14 +238,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canAquireExclusiveLockIfAlreadySelfSharedLocked(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -321,14 +251,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canNotAquireSharedLockIfAlreadyExclusivelyLockedOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -343,14 +266,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canAquireSharedLockIfAlreadySelfExclusivelyLocked(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -363,14 +279,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canAquireSharedLockIfAlreadySelfSharedLocked(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -383,14 +292,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function canAquireSharedLockIfAlreadySharedLockedOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -407,17 +309,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/31
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_31
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_31')]
-    #[Group('issue_40')]
     public function removesExclusiveLockOnStreamClose(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -429,17 +321,7 @@ class StreamWrapperFlockTestCase extends TestCase
         assertFalse($file->hasExclusiveLock());
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/31
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_31
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_31')]
-    #[Group('issue_40')]
     public function removesSharedLockOnStreamClose(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -451,14 +333,7 @@ class StreamWrapperFlockTestCase extends TestCase
         assertFalse($file->hasExclusiveLock());
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function notRemovesExclusiveLockOnStreamCloseIfExclusiveLockAcquiredOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
@@ -473,14 +348,7 @@ class StreamWrapperFlockTestCase extends TestCase
         fclose($fp2);
     }
 
-    /**
-     * @see    https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @test
-     * @group  issue_40
-     */
     #[Test]
-    #[Group('issue_40')]
     public function notRemovesSharedLockOnStreamCloseIfSharedLockAcquiredOnOtherFileHandler(): void
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);

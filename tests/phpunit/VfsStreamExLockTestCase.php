@@ -31,8 +31,6 @@ use const LOCK_UN;
 
 /**
  * Test for LOCK_EX behaviour related to file_put_contents().
- *
- * @group   lock_fpc
  */
 #[Group('lock_fpc')]
 class VfsStreamExLockTestCase extends TestCase
@@ -50,8 +48,6 @@ class VfsStreamExLockTestCase extends TestCase
      * This test verifies the current behaviour where vfsStream URLs do not work
      * with file_put_contents() and LOCK_EX. The test is intended to break once
      * PHP changes this so we get notified about the change.
-     *
-     * @test
      */
     #[Test]
     public function filePutContentsWithLockShouldReportError(): void
@@ -62,7 +58,6 @@ class VfsStreamExLockTestCase extends TestCase
           ->withMessage('file_put_contents(): Exclusive locks may only be set for regular files');
     }
 
-    /** @test */
     #[Test]
     public function flockShouldPass(): void
     {

@@ -36,9 +36,6 @@ use const DIRECTORY_SEPARATOR;
 
 /**
  * Test for directory iteration.
- *
- * @group  dir
- * @group  iteration
  */
 #[Group('dir')]
 #[Group('iteration')]
@@ -71,12 +68,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         );
     }
 
-    /**
-     * @param string[] $expectedDirectories
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     */
+    /** @param string[] $expectedDirectories */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     public function directoryIteration(callable $switchDotFiles, array $expectedDirectories): void
@@ -101,12 +93,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $dir->close();
     }
 
-    /**
-     * @param string[] $expectedDirectories
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     */
+    /** @param string[] $expectedDirectories */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     public function directoryIterationWithDot(callable $switchDotFiles, array $expectedDirectories): void
@@ -131,20 +118,14 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $dir->close();
     }
 
-    /**
-     * @param string[] $expectedDirectories
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     * @group  regression
-     * @group  bug_2
-     */
+    /** @param string[] $expectedDirectories */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     #[Group('regression')]
-    #[Group('bug_2')]
-    public function directoryIterationWithOpenDir_Bug_2(callable $switchDotFiles, array $expectedDirectories): void
-    {
+    public function directoryIterationListsEntriesAgainAfterRewind(
+        callable $switchDotFiles,
+        array $expectedDirectories,
+    ): void {
         $switchDotFiles();
         $handle = opendir($this->root->url());
         $i = 0;
@@ -166,20 +147,14 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         closedir($handle);
     }
 
-    /**
-     * @param string[] $expectedDirectories
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     * @group  regression
-     * @group  bug_4
-     */
+    /** @param string[] $expectedDirectories */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     #[Group('regression')]
-    #[Group('bug_4')]
-    public function directoryIteration_Bug_4(callable $switchDotFiles, array $expectedDirectories): void
-    {
+    public function repeatedDirectoryIterationListsSameEntries(
+        callable $switchDotFiles,
+        array $expectedDirectories,
+    ): void {
         $switchDotFiles();
         $dir = $this->root->url();
         $list1 = [];
@@ -222,12 +197,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         assertThat($list1, isOfSize(2));
     }
 
-    /**
-     * @param string[] $expectedDirectories
-     *
-     * @test
-     * @dataProvider  provideSwitchWithExpectations
-     */
+    /** @param string[] $expectedDirectories */
     #[Test]
     #[DataProvider('provideSwitchWithExpectations')]
     public function directoryIterationShouldBeIndependent(callable $switchDotFiles, array $expectedDirectories): void
@@ -263,12 +233,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         assertThat($list1, isOfSize(2));
     }
 
-    /**
-     * @test
-     * @group  issue_50
-     */
     #[Test]
-    #[Group('issue_50')]
     public function recursiveDirectoryIterationWithDotsEnabled(): void
     {
         VfsStream::enableDotfiles();
@@ -316,12 +281,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         ]));
     }
 
-    /**
-     * @test
-     * @group  issue_50
-     */
     #[Test]
-    #[Group('issue_50')]
     public function recursiveDirectoryIterationWithDotsDisabled(): void
     {
         VfsStream::disableDotfiles();

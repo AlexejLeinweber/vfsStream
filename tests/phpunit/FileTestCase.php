@@ -54,7 +54,6 @@ class FileTestCase extends TestCase
         $this->file = VfsStream::newFile('foo');
     }
 
-    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -64,42 +63,36 @@ class FileTestCase extends TestCase
             ->throws(VfsStreamException::class);
     }
 
-    /** @test */
     #[Test]
     public function isOfTypeFile(): void
     {
         assertThat($this->file->getType(), equals(ContentType::File));
     }
 
-    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue($this->file->appliesTo('foo'));
     }
 
-    /** @test */
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
         assertFalse($this->file->appliesTo('foo/bar'));
     }
 
-    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse($this->file->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
         assertThat($this->file->getName(), equals('foo'));
     }
 
-    /** @test */
     #[Test]
     public function canBeRenamed(): void
     {
@@ -110,7 +103,6 @@ class FileTestCase extends TestCase
         assertTrue($this->file->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsException(): void
     {
@@ -120,14 +112,12 @@ class FileTestCase extends TestCase
             ->throws(VfsStreamException::class);
     }
 
-    /** @test */
     #[Test]
     public function hasNoContentByDefault(): void
     {
         assertEmptyString($this->file->getContent());
     }
 
-    /** @test */
     #[Test]
     public function contentCanBeChanged(): void
     {
@@ -135,28 +125,24 @@ class FileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('bar'));
     }
 
-    /** @test */
     #[Test]
     public function isAtEofWhenEmpty(): void
     {
         assertTrue($this->file->eof());
     }
 
-    /** @test */
     #[Test]
     public function fileSizeIs0WhenEmpty(): void
     {
         assertThat($this->file->size(), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function readFromEmptyFileReturnsEmptyString(): void
     {
         assertEmptyString($this->file->read(5));
     }
 
-    /** @test */
     #[Test]
     public function readFromEmptyFileMovesPointer(): void
     {
@@ -164,7 +150,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(5));
     }
 
-    /** @test */
     #[Test]
     public function reportsAmountOfBytesReadEvenWhenEmpty(): void
     {
@@ -172,7 +157,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(5));
     }
 
-    /** @test */
     #[Test]
     public function isNotAtEofWhenNotAllContentRead(): void
     {
@@ -180,7 +164,6 @@ class FileTestCase extends TestCase
         assertFalse($this->file->eof());
     }
 
-    /** @test */
     #[Test]
     public function fileSizeEqualsSizeOfContent(): void
     {
@@ -188,7 +171,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->size(), equals(9));
     }
 
-    /** @test */
     #[Test]
     public function readDoesNotChangeFileSize(): void
     {
@@ -197,7 +179,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->size(), equals(9));
     }
 
-    /** @test */
     #[Test]
     public function partialReads(): void
     {
@@ -215,7 +196,6 @@ class FileTestCase extends TestCase
         assertTrue($this->file->eof());
     }
 
-    /** @test */
     #[Test]
     public function readAfterEofReturnsEmptyString(): void
     {
@@ -224,14 +204,12 @@ class FileTestCase extends TestCase
         assertEmptyString($this->file->read(3));
     }
 
-    /** @test */
     #[Test]
     public function seekWithInvalidSeekCommandReturnsFalse(): void
     {
         assertFalse($this->file->seek(0, 55));
     }
 
-    /** @test */
     #[Test]
     public function seekWithoutWhenceDefaultsToSeekSet(): void
     {
@@ -252,10 +230,6 @@ class FileTestCase extends TestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider  seeks
-     */
     #[Test]
     #[DataProvider('seeks')]
     public function seekEmptyFile(int $offset, int $whence, int $expected): void
@@ -264,7 +238,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals($expected));
     }
 
-    /** @test */
     #[Test]
     public function seekEmptyFileWithSEEK_CUR(): void
     {
@@ -275,7 +248,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(7));
     }
 
-    /** @test */
     #[Test]
     public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
     {
@@ -283,10 +255,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(0));
     }
 
-    /**
-     * @test
-     * @dataProvider  seeks
-     */
     #[Test]
     #[DataProvider('seeks')]
     public function seekRead(int $offset, int $whence, int $expected, string $remaining): void
@@ -301,7 +269,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals($expected));
     }
 
-    /** @test */
     #[Test]
     public function seekFileWithSEEK_CUR(): void
     {
@@ -315,7 +282,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(7));
     }
 
-    /** @test */
     #[Test]
     public function seekFileBeforeBeginningDoesNotChangeOffset(): void
     {
@@ -326,8 +292,6 @@ class FileTestCase extends TestCase
 
     /**
      * test writing data into the file
-     *
-     * @test
      */
     #[Test]
     public function writeReturnsAmountsOfBytesWritten(): void
@@ -335,7 +299,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->write('foo'), equals(3));
     }
 
-    /** @test */
     #[Test]
     public function writeEmptyFile(): void
     {
@@ -344,7 +307,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('foobar'));
     }
 
-    /** @test */
     #[Test]
     public function write(): void
     {
@@ -354,10 +316,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('foofoobaz'));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function defaultPermissions(): void
@@ -365,10 +323,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->getPermissions(), equals(0666));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeChanged(): void
@@ -376,10 +330,6 @@ class FileTestCase extends TestCase
         assertThat($this->file->chmod(0600)->getPermissions(), equals(0600));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeSetOnCreation(): void
@@ -387,10 +337,6 @@ class FileTestCase extends TestCase
         assertThat(VfsStream::newFile('foo', 0644)->getPermissions(), equals(0644));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function currentUserIsDefaultOwner(): void
@@ -399,10 +345,6 @@ class FileTestCase extends TestCase
         assertTrue($this->file->isOwnedByUser(VfsStream::getCurrentUser()));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function ownerCanBeChanged(): void
@@ -412,10 +354,6 @@ class FileTestCase extends TestCase
         assertTrue($this->file->isOwnedByUser(VfsStream::OWNER_USER_1));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function currentGroupIsDefaultGroup(): void
@@ -424,10 +362,6 @@ class FileTestCase extends TestCase
         assertTrue($this->file->isOwnedByGroup(VfsStream::getCurrentGroup()));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function groupCanBeChanged(): void
@@ -437,12 +371,7 @@ class FileTestCase extends TestCase
         assertTrue($this->file->isOwnedByGroup(VfsStream::GROUP_USER_1));
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateRemovesSuperflouosContent(): void
     {
         $this->file->write('lorem ipsum');
@@ -450,12 +379,7 @@ class FileTestCase extends TestCase
         assertThat($this->file->getContent(), equals('lorem'));
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateToGreaterSizeAddsZeroBytes(): void
     {
         $this->file->write('lorem ipsum');
@@ -466,12 +390,7 @@ class FileTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_79
-     */
     #[Test]
-    #[Group('issue_79')]
     public function withContentAcceptsAnyFileContentInstance(): void
     {
         $fileContent = NewInstance::of(FileContent::class)->returns(['content' => 'foobarbaz']);
@@ -481,12 +400,7 @@ class FileTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_79
-     */
     #[Test]
-    #[Group('issue_79')]
     public function withContentThrowsTypeErrorWhenContentIsNoStringAndNoFileContent(): void
     {
         expect(function (): void {
@@ -495,7 +409,6 @@ class FileTestCase extends TestCase
           ->throws(TypeError::class);
     }
 
-    /** @test */
     #[Test]
     public function getContentObject(): void
     {

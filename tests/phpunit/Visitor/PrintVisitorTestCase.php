@@ -14,7 +14,6 @@ namespace Alein\VfsStream\Tests\Visitor;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\Visitor\PrintVisitor;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -27,15 +26,9 @@ use function xml_parser_create;
 
 /**
  * Test for Alein\VfsStream\Visitor\PrintVisitor.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/10
- *
- * @group  issue_10
  */
-#[Group('issue_10')]
 class PrintVisitorTestCase extends TestCase
 {
-    /** @test */
     #[Test]
     public function constructWithNonResourceThrowsInvalidArgumentException(): void
     {
@@ -45,7 +38,6 @@ class PrintVisitorTestCase extends TestCase
             ->throws(InvalidArgumentException::class);
     }
 
-    /** @test */
     #[Test]
     public function constructWithNonStreamResourceThrowsInvalidArgumentException(): void
     {
@@ -55,7 +47,6 @@ class PrintVisitorTestCase extends TestCase
             ->throws(InvalidArgumentException::class);
     }
 
-    /** @test */
     #[Test]
     public function visitFileWritesFileNameToStream(): void
     {
@@ -65,7 +56,6 @@ class PrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- bar.txt\n"));
     }
 
-    /** @test */
     #[Test]
     public function visitFileWritesBlockDeviceToStream(): void
     {
@@ -75,7 +65,6 @@ class PrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- [bar]\n"));
     }
 
-    /** @test */
     #[Test]
     public function visitDirectoryWritesDirectoryNameToStream(): void
     {
@@ -85,7 +74,6 @@ class PrintVisitorTestCase extends TestCase
         assertThat($output->getContent(), equals("- baz\n"));
     }
 
-    /** @test */
     #[Test]
     public function visitRecursiveDirectoryStructure(): void
     {

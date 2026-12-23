@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -51,7 +50,6 @@ class StreamWrapperFileTimesTestCase extends TestCase
              ->lastAttributeModified(50);
     }
 
-    /** @test */
     #[Test]
     public function filemtimeEqualStreamTime(): void
     {
@@ -61,7 +59,6 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filemtime($file->url()), equals($file->filemtime()));
     }
 
-    /** @test */
     #[Test]
     public function fileatimeEqualStreamTime(): void
     {
@@ -71,7 +68,6 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(fileatime($file->url()), equals($file->fileatime()));
     }
 
-    /** @test */
     #[Test]
     public function filectimeEqualStreamTime(): void
     {
@@ -81,14 +77,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals($file->filectime()));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     * @group  issue_26
-     */
     #[Test]
-    #[Group('issue_7')]
-    #[Group('issue_26')]
     public function openFileChangesAttributeTimeOnly(): void
     {
         $file = VfsStream::newFile('foo.txt')
@@ -102,14 +91,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     * @group  issue_26
-     */
     #[Test]
-    #[Group('issue_7')]
-    #[Group('issue_26')]
     public function fileGetContentsChangesAttributeTimeOnly(): void
     {
         $file = VfsStream::newFile('foo.txt')
@@ -123,14 +105,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     * @group  issue_26
-     */
     #[Test]
-    #[Group('issue_7')]
-    #[Group('issue_26')]
     public function openFileWithTruncateChangesAttributeAndModificationTime(): void
     {
         $file = VfsStream::newFile('foo.txt')
@@ -144,12 +119,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function readFileChangesAccessTime(): void
     {
         $file = VfsStream::newFile('foo.txt')
@@ -167,12 +137,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function writeFileChangesModificationTime(): void
     {
         $file = VfsStream::newFile('foo.txt')
@@ -190,12 +155,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(filectime($file->url()), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function createNewFileSetsAllTimesToCurrentTime(): void
     {
         $url = VfsStream::url('root/foo.txt');
@@ -205,12 +165,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(fileatime($url), equals(filemtime($url)));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function createNewFileChangesAttributeAndModificationTimeOfContainingDirectory(): void
     {
         $url = VfsStream::url('root/foo.txt');
@@ -220,30 +175,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat($this->root->fileatime(), equals(50));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
-    // public function addNewFileNameWithLinkFunctionChangesAttributeTimeOfOriginalFile()
-    // {
-    //     $this->markTestSkipped('Links are currently not supported by vfsStream.');
-    // }
-
-    /**
-     * @test
-     * @group  issue_7
-     */
-    // public function addNewFileNameWithLinkFunctionChangesAttributeAndModificationTimeOfDirectoryContainingLink()
-    // {
-    //     $this->markTestSkipped('Links are currently not supported by vfsStream.');
-    // }
-
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function removeFileChangesAttributeAndModificationTimeOfContainingDirectory(): void
     {
         $file = VfsStream::newFile('baz.txt')
@@ -260,12 +192,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat($this->root->fileatime(), equals(100));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function renameFileChangesAttributeAndModificationTimeOfAffectedDirectories(): void
     {
         $target = VfsStream::newDirectory('target')
@@ -291,12 +218,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat($target->fileatime(), equals(200));
     }
 
-    /**
-     * @test
-     * @group  issue_7
-     */
     #[Test]
-    #[Group('issue_7')]
     public function renameFileDoesNotChangeFileTimesOfFileItself(): void
     {
         VfsStream::newDirectory('target')->at($this->root);
@@ -311,15 +233,4 @@ class StreamWrapperFileTimesTestCase extends TestCase
         assertThat(fileatime($target), equals(300));
         assertThat(filectime($target), equals(300));
     }
-
-    /**
-     * @test
-     * @group  issue_7
-     */
-    // public function changeFileAttributesChangesAttributeTimeOfFileItself()
-    // {
-    //     $this->markTestSkipped(
-    //        'Changing file attributes via stream wrapper for self-defined streams is not supported by PHP.'
-    //     );
-    // }
 }

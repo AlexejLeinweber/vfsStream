@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests\Visitor;
 
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\Visitor\StructureVisitor;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -22,12 +21,7 @@ use function bovigo\assert\predicate\equals;
 
 /**
  * Test for Alein\VfsStream\Visitor\StructureVisitor.
- *
- * @see    https://github.com/mikey179/vfsStream/issues/10
- *
- * @group  issue_10
  */
-#[Group('issue_10')]
 class StructureVisitorTestCase extends TestCase
 {
     private StructureVisitor $structureVisitor;
@@ -37,7 +31,6 @@ class StructureVisitorTestCase extends TestCase
         $this->structureVisitor = new StructureVisitor();
     }
 
-    /** @test */
     #[Test]
     public function visitFileCreatesStructureForFile(): void
     {
@@ -49,7 +42,6 @@ class StructureVisitorTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function visitFileCreatesStructureForBlock(): void
     {
@@ -61,7 +53,6 @@ class StructureVisitorTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function visitDirectoryCreatesStructureForDirectory(): void
     {
@@ -73,7 +64,6 @@ class StructureVisitorTestCase extends TestCase
         );
     }
 
-    /** @test */
     #[Test]
     public function visitRecursiveDirectoryStructure(): void
     {

@@ -207,8 +207,6 @@ class StreamWrapper
 
     /**
      * closes the stream
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/40
      */
     public function stream_close(): void
     {
@@ -300,8 +298,6 @@ class StreamWrapper
      *
      * Please note that this method always returns false as there is no
      * underlaying resource to return.
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/3
      */
     public function stream_cast(int $cast_as): bool
     {
@@ -310,10 +306,6 @@ class StreamWrapper
 
     /**
      * set lock status for stream
-     *
-     * @see     https://github.com/mikey179/vfsStream/issues/6
-     * @see     https://github.com/mikey179/vfsStream/issues/31
-     * @see     https://github.com/mikey179/vfsStream/issues/40
      */
     public function stream_lock(int $operation): bool
     {
@@ -327,7 +319,6 @@ class StreamWrapper
     /**
      * sets options on the stream; none of them is supported
      *
-     * @see     https://github.com/mikey179/vfsStream/issues/15
      * @see     http://www.php.net/manual/streamwrapper.stream-set-option.php
      */
     public function stream_set_option(int $option, mixed $arg1, mixed $arg2): bool

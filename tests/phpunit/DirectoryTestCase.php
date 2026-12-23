@@ -17,6 +17,7 @@ use Alein\VfsStream\Node;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
 use bovigo\callmap\NewInstance;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,8 @@ use function bovigo\assert\assertThat;
 use function bovigo\assert\assertTrue;
 use function bovigo\assert\expect;
 use function bovigo\assert\predicate\equals;
+use function bovigo\assert\predicate\isInstanceOf;
+use function bovigo\assert\predicate\isOfSize;
 use function bovigo\assert\predicate\isSameAs;
 
 /**
@@ -48,7 +51,6 @@ class DirectoryTestCase extends TestCase
         $this->dir = VfsStream::newDirectory('foo');
     }
 
-    /** @test */
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
@@ -58,42 +60,36 @@ class DirectoryTestCase extends TestCase
             ->throws(VfsStreamException::class);
     }
 
-    /** @test */
     #[Test]
     public function isOfTypeDir(): void
     {
         assertThat($this->dir->getType(), equals(ContentType::Directory));
     }
 
-    /** @test */
     #[Test]
     public function appliesForSelf(): void
     {
         assertTrue($this->dir->appliesTo('foo'));
     }
 
-    /** @test */
     #[Test]
     public function appliesForSubDirectories(): void
     {
         assertTrue($this->dir->appliesTo('foo/bar'));
     }
 
-    /** @test */
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
         assertFalse($this->dir->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function hasGivenName(): void
     {
         assertThat($this->dir->getName(), equals('foo'));
     }
 
-    /** @test */
     #[Test]
     public function canBeRenamed(): void
     {
@@ -104,7 +100,6 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->appliesTo('bar'));
     }
 
-    /** @test */
     #[Test]
     public function renameToInvalidNameThrowsVfsStreamException(): void
     {
@@ -114,14 +109,12 @@ class DirectoryTestCase extends TestCase
             ->throws(VfsStreamException::class);
     }
 
-    /** @test */
     #[Test]
     public function hasNoChildrenByDefault(): void
     {
         assertFalse($this->dir->hasChildren());
     }
 
-    /** @test */
     #[Test]
     public function hasChildrenReturnsTrueIfAtLeastOneChildPresent(): void
     {
@@ -133,21 +126,18 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->hasChildren());
     }
 
-    /** @test */
     #[Test]
     public function hasChildReturnsFalseForNonExistingChild(): void
     {
         assertFalse($this->dir->hasChild('bar'));
     }
 
-    /** @test */
     #[Test]
     public function getChildReturnsNullForNonExistingChild(): void
     {
         assertNull($this->dir->getChild('bar'));
     }
 
-    /** @test */
     #[Test]
     public function removeChildReturnsFalseForNonExistingChild(): void
     {
@@ -166,7 +156,6 @@ class DirectoryTestCase extends TestCase
         ]);
     }
 
-    /** @test */
     #[Test]
     public function hasChildAfterItHasBeenAdded(): void
     {
@@ -174,7 +163,6 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->hasChild('bar'));
     }
 
-    /** @test */
     #[Test]
     public function returnsAddedInstance(): void
     {
@@ -183,7 +171,6 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->getChild('bar'), isSameAs($content));
     }
 
-    /** @test */
     #[Test]
     public function returnsListOfAll(): void
     {
@@ -192,14 +179,12 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->getChildren(), equals([$content]));
     }
 
-    /** @test */
     #[Test]
     public function sizeOfDirectoryIs0(): void
     {
         assertThat($this->dir->size(), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function sizeOfDirectoryIsAlways0(): void
     {
@@ -207,14 +192,12 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->size(), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function summarizedSizeIs0WhenNoChildrenAdded(): void
     {
         assertThat($this->dir->sizeSummarized(), equals(0));
     }
 
-    /** @test */
     #[Test]
     public function summarizedSizeContainsSizeOfChildren(): void
     {
@@ -222,7 +205,6 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->sizeSummarized(), equals(5));
     }
 
-    /** @test */
     #[Test]
     public function summarizedSizeContainsSizeOfChildrenIncludingSubdirectories(): void
     {
@@ -232,7 +214,6 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->sizeSummarized(), equals(5));
     }
 
-    /** @test */
     #[Test]
     public function childCanBeRemoved(): void
     {
@@ -241,15 +222,9 @@ class DirectoryTestCase extends TestCase
         assertEmptyArray($this->dir->getChildren());
     }
 
-    /**
-     * @test
-     * @group  regression
-     * @group  bug_5
-     */
     #[Test]
     #[Group('regression')]
-    #[Group('bug_5')]
-    public function addChildReplacesChildWithSameName_Bug_5(): void
+    public function addChildReplacesChildWithSameName(): void
     {
         $content2 = $this->createChild();
         $this->dir->addChild($this->createChild());
@@ -261,15 +236,10 @@ class DirectoryTestCase extends TestCase
      * When testing for a nested path, verify that directory separators are
      * respected properly so that subdir1/subdir2 is not considered equal to
      * subdir1Xsubdir2.
-     *
-     * @test
-     * @group bug_24
-     * @group regression
      */
     #[Test]
-    #[Group('bug_24')]
     #[Group('regression')]
-    public function explicitTestForSeparatorWithNestedPaths_Bug_24(): void
+    public function nestedPathsRespectDirectorySeparator(): void
     {
         $subdir1 = VfsStream::newDirectory('subdir1');
         $this->dir->addChild($subdir1);
@@ -284,10 +254,6 @@ class DirectoryTestCase extends TestCase
         assertFalse($this->dir->hasChild('subdir1.subdir2/bar'), 'Nested path with period does not exist');
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function defaultPermissions(): void
@@ -295,10 +261,6 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->getPermissions(), equals(0777));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeChanged(): void
@@ -306,10 +268,6 @@ class DirectoryTestCase extends TestCase
         assertThat($this->dir->chmod(0755)->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeSetOnCreation(): void
@@ -317,10 +275,6 @@ class DirectoryTestCase extends TestCase
         assertThat(VfsStream::newDirectory('foo', 0755)->getPermissions(), equals(0755));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function currentUserIsDefaultOwner(): void
@@ -329,10 +283,6 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->isOwnedByUser(VfsStream::getCurrentUser()));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function ownerCanBeChanged(): void
@@ -342,10 +292,6 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->isOwnedByUser(VfsStream::OWNER_USER_1));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function currentGroupIsDefaultGroup(): void
@@ -354,10 +300,6 @@ class DirectoryTestCase extends TestCase
         assertTrue($this->dir->isOwnedByGroup(VfsStream::getCurrentGroup()));
     }
 
-    /**
-     * @test
-     * @group  permissions
-     */
     #[Test]
     #[Group('permissions')]
     public function groupCanBeChanged(): void
@@ -365,5 +307,41 @@ class DirectoryTestCase extends TestCase
         $this->dir->chgrp(VfsStream::GROUP_USER_1);
         assertThat($this->dir->getGroup(), equals(VfsStream::GROUP_USER_1));
         assertTrue($this->dir->isOwnedByGroup(VfsStream::GROUP_USER_1));
+    }
+
+    #[Test]
+    public function directoryCreatedFromNestedPathContainsAddedSubdirectories(): void
+    {
+        assertThat($this->createLogDirectories()->getChild('var/log/app')->getChildren(), isOfSize(3));
+    }
+
+    /** @return iterable<array{string}> */
+    public static function subdirectoriesOfNestedPath(): iterable
+    {
+        yield ['app1'];
+        yield ['app2'];
+        yield ['foo'];
+    }
+
+    #[Test]
+    #[DataProvider('subdirectoriesOfNestedPath')]
+    public function subdirectoryOfDirectoryCreatedFromNestedPathCanBeRetrieved(string $name): void
+    {
+        $app = $this->createLogDirectories()->getChild('var/log/app');
+
+        assertTrue($app->hasChild($name));
+        assertThat($app->getChild($name), isInstanceOf(Directory::class));
+    }
+
+    private function createLogDirectories(): Directory
+    {
+        $root = VfsStream::newDirectory('/');
+        $root->addChild(VfsStream::newDirectory('var/log/app'));
+        $app = $root->getChild('var/log/app');
+        $app->addChild(VfsStream::newDirectory('app1'));
+        $app->addChild(VfsStream::newDirectory('app2'));
+        $app->addChild(VfsStream::newDirectory('foo'));
+
+        return $root;
     }
 }

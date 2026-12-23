@@ -63,10 +63,6 @@ class VfsStreamTestCase extends TestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider pathes
-     */
     #[Test]
     #[DataProvider('pathes')]
     public function pathToUrlConversion(string $path, string $url): void
@@ -89,10 +85,6 @@ class VfsStreamTestCase extends TestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider urls
-     */
     #[Test]
     #[DataProvider('urls')]
     public function urlToPathConversion(string $url, string $path): void
@@ -109,10 +101,6 @@ class VfsStreamTestCase extends TestCase
         ];
     }
 
-    /**
-     * @test
-     * @dataProvider createDirectories
-     */
     #[Test]
     #[DataProvider('createDirectories')]
     public function newDirectoryCreatesStructureWhenNameContainsSlashes(
@@ -135,10 +123,6 @@ class VfsStreamTestCase extends TestCase
         assertThat($baz1, isSameAs($baz2));
     }
 
-    /**
-     * @test
-     * @group  setup
-     */
     #[Test]
     #[Group('setup')]
     public function setupRegistersStreamWrapper(): void
@@ -147,10 +131,6 @@ class VfsStreamTestCase extends TestCase
         assertThat(StreamWrapper::getRoot(), isSameAs($root));
     }
 
-    /**
-     * @test
-     * @group  setup
-     */
     #[Test]
     #[Group('setup')]
     public function setupCreatesRootDirectoryWithDefaultName(): void
@@ -159,10 +139,6 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getName(), equals('root'));
     }
 
-    /**
-     * @test
-     * @group  setup
-     */
     #[Test]
     #[Group('setup')]
     public function setupCreatesRootDirectoryWithDefaultPermissions(): void
@@ -171,10 +147,6 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getPermissions(), equals(0777));
     }
 
-    /**
-     * @test
-     * @group  setup
-     */
     #[Test]
     #[Group('setup')]
     public function setupCreatesRootDirectoryWithGivenNameAn(): void
@@ -183,10 +155,6 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getName(), equals('foo'));
     }
 
-    /**
-     * @test
-     * @group  setup
-     */
     #[Test]
     #[Group('setup')]
     public function setupCreatesRootDirectoryWithPermissions(): void
@@ -195,28 +163,14 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getPermissions(), equals(0444));
     }
 
-    /**
-     * @test
-     * @group  issue_14
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_14')]
-    #[Group('issue_20')]
     public function setupWithEmptyStructureIsEqualToSetup(): void
     {
         $root = VfsStream::setup('example', 0755, []);
         assertFalse($root->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_14
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_14')]
-    #[Group('issue_20')]
     public function setupArraysAreTurnedIntoSubdirectories(): void
     {
         $root = VfsStream::setup('root', null, ['test' => []]);
@@ -229,14 +183,7 @@ class VfsStreamTestCase extends TestCase
         assertFalse($root->getChild('test')->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_14
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_14')]
-    #[Group('issue_20')]
     public function setupStringsAreTurnedIntoFilesWithContent(): void
     {
         $root = VfsStream::setup('root', null, ['test.txt' => 'some content']);
@@ -245,14 +192,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getChild('test.txt')->getContent(), equals('some content'));
     }
 
-    /**
-     * @test
-     * @group  issue_14
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_14')]
-    #[Group('issue_20')]
     public function setupWorksRecursively(): void
     {
         $root = VfsStream::setup(
@@ -279,14 +219,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($foo->getChild('test.txt')->getContent(), equals('hello'));
     }
 
-    /**
-     * @test
-     * @group  issue_17
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_17')]
-    #[Group('issue_20')]
     public function setupCastsNumericDirectoriesToStrings(): void
     {
         $root = VfsStream::setup(
@@ -302,12 +235,7 @@ class VfsStreamTestCase extends TestCase
         assertTrue(file_exists('vfs://root/2011/test.txt'));
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createArraysAreTurnedIntoSubdirectories(): void
     {
         $baseDir = VfsStream::create(['test' => []], VfsStream::newDirectory('baseDir'));
@@ -317,12 +245,7 @@ class VfsStreamTestCase extends TestCase
         assertFalse($baseDir->getChild('test')->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createArraysAreTurnedIntoSubdirectoriesOfRoot(): void
     {
         $root = VfsStream::setup();
@@ -336,12 +259,7 @@ class VfsStreamTestCase extends TestCase
         assertFalse($root->getChild('test')->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createThrowsExceptionIfNoBaseDirGivenAndNoRootSet(): void
     {
         expect(static function (): void {
@@ -350,12 +268,7 @@ class VfsStreamTestCase extends TestCase
           ->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createWorksRecursively(): void
     {
         $baseDir = VfsStream::create(
@@ -383,12 +296,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($foo->getChild('test.txt')->getContent(), equals('hello'));
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createWorksRecursivelyWithRoot(): void
     {
         $root = VfsStream::setup();
@@ -415,12 +323,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($foo->getChild('test.txt')->getContent(), equals('hello'));
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createStringsAreTurnedIntoFilesWithContent(): void
     {
         $baseDir = VfsStream::create(
@@ -432,12 +335,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($baseDir->getChild('test.txt')->getContent(), equals('some content'));
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createStringsAreTurnedIntoFilesWithContentWithRoot(): void
     {
         $root = VfsStream::setup();
@@ -447,12 +345,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($root->getChild('test.txt')->getContent(), equals('some content'));
     }
 
-    /**
-     * @test
-     * @group issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createCastsNumericDirectoriesToStrings(): void
     {
         $baseDir = VfsStream::create(
@@ -465,12 +358,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($directory->getChild('test.txt')->getContent(), equals('some content'));
     }
 
-    /**
-     * @test
-     * @group  issue_20
-     */
     #[Test]
-    #[Group('issue_20')]
     public function createCastsNumericDirectoriesToStringsWithRoot(): void
     {
         $root = VfsStream::setup();
@@ -481,12 +369,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($directory->getChild('test.txt')->getContent(), equals('some content'));
     }
 
-    /**
-     * @test
-     * @group  issue_10
-     */
     #[Test]
-    #[Group('issue_10')]
     public function inspectReturnsGivenVisitor(): void
     {
         $content = NewInstance::of(Node::class);
@@ -494,12 +377,7 @@ class VfsStreamTestCase extends TestCase
         assertThat(VfsStream::inspect($visitor, $content), isSameAs($visitor));
     }
 
-    /**
-     * @test
-     * @group  issue_10
-     */
     #[Test]
-    #[Group('issue_10')]
     public function inspectWithContentGivesContentToVisitor(): void
     {
         $content = NewInstance::of(Node::class);
@@ -508,12 +386,7 @@ class VfsStreamTestCase extends TestCase
         verify($visitor, 'visit')->received($content);
     }
 
-    /**
-     * @test
-     * @group  issue_10
-     */
     #[Test]
-    #[Group('issue_10')]
     public function inspectWithoutContentGivesRootToVisitor(): void
     {
         $root = VfsStream::setup();
@@ -522,12 +395,7 @@ class VfsStreamTestCase extends TestCase
         verify($visitor, 'visitDirectory')->received($root);
     }
 
-    /**
-     * @test
-     * @group  issue_10
-     */
     #[Test]
-    #[Group('issue_10')]
     public function inspectWithoutContentAndWithoutRootThrowsInvalidArgumentException(): void
     {
         $visitor = NewInstance::of(Visitor::class);
@@ -544,12 +412,7 @@ class VfsStreamTestCase extends TestCase
         return realpath(dirname(__FILE__) . '/../resources/filesystemcopy');
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     */
     #[Test]
-    #[Group('issue_4')]
     public function copyFromFileSystemThrowsExceptionIfNoBaseDirGivenAndNoRootSet(): void
     {
         expect(function (): void {
@@ -557,12 +420,7 @@ class VfsStreamTestCase extends TestCase
         })->throws(InvalidArgumentException::class);
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     */
     #[Test]
-    #[Group('issue_4')]
     public function copyFromEmptyFolder(): void
     {
         $baseDir = VfsStream::copyFromFileSystem(
@@ -573,12 +431,7 @@ class VfsStreamTestCase extends TestCase
         assertFalse($baseDir->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     */
     #[Test]
-    #[Group('issue_4')]
     public function copyFromEmptyFolderWithRoot(): void
     {
         $root = VfsStream::setup();
@@ -590,12 +443,7 @@ class VfsStreamTestCase extends TestCase
         assertFalse($root->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     */
     #[Test]
-    #[Group('issue_4')]
     public function copyFromWithSubFolders(): void
     {
         $baseDir = VfsStream::copyFromFileSystem(
@@ -606,12 +454,7 @@ class VfsStreamTestCase extends TestCase
         $this->assertFileSystemCopy($baseDir);
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     */
     #[Test]
-    #[Group('issue_4')]
     public function copyFromWithSubFoldersWithRoot(): void
     {
         $root = VfsStream::setup();
@@ -633,14 +476,7 @@ class VfsStreamTestCase extends TestCase
         assertThat($subfolderDir->getChild('aFile.txt')->getContent(), equals('foo'));
     }
 
-    /**
-     * @test
-     * @group  issue_4
-     * @group  issue_29
-     */
     #[Test]
-    #[Group('issue_4')]
-    #[Group('issue_29')]
     public function copyFromPreservesFilePermissions(): void
     {
         if (DIRECTORY_SEPARATOR !== '/') {
@@ -662,12 +498,8 @@ class VfsStreamTestCase extends TestCase
 
     /**
      * To test this the max file size is reduced to something reproduceable.
-     *
-     * @test
-     * @group  issue_91
      */
     #[Test]
-    #[Group('issue_91')]
     public function copyFromFileSystemMocksLargeFiles(): void
     {
         if (DIRECTORY_SEPARATOR !== '/') {
@@ -683,24 +515,14 @@ class VfsStreamTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_121
-     */
     #[Test]
-    #[Group('issue_121')]
     public function createDirectoryWithTrailingSlashShouldNotCreateSubdirectoryWithEmptyName(): void
     {
         $directory = VfsStream::newDirectory('foo/');
         assertFalse($directory->hasChildren());
     }
 
-    /**
-     * @test
-     * @group  issue_149
-     */
     #[Test]
-    #[Group('issue_149')]
     public function addStructureHandlesVfsStreamFileObjects(): void
     {
         $structure = [
@@ -716,12 +538,7 @@ class VfsStreamTestCase extends TestCase
         assertTrue($root->hasChild('topLevel/anotherFile'));
     }
 
-    /**
-     * @test
-     * @group  issue_149
-     */
     #[Test]
-    #[Group('issue_149')]
     public function createHandlesLargeFileContentObjects(): void
     {
         $structure = [

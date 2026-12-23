@@ -328,11 +328,7 @@ class OpenedFileTestCase extends TestCase
         verify($this->base, 'seek')->received($offset, $whence);
     }
 
-    /**
-     * @param int[] $expected
-     *
-     * @dataProvider sampleSeeks
-     */
+    /** @param int[] $expected */
     #[DataProvider('sampleSeeks')]
     public function testSeekCallsContentSeek(int $offset, int $whence, array $expected): void
     {

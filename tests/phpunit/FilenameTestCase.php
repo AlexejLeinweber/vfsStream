@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -28,12 +27,7 @@ use const DIRECTORY_SEPARATOR;
 
 /**
  * Test for directory iteration.
- *
- * @group  issue_104
- * @group  issue_128
  */
-#[Group('issue_104')]
-#[Group('issue_128')]
 class FilenameTestCase extends TestCase
 {
     private string $rootDir;
@@ -51,7 +45,6 @@ class FilenameTestCase extends TestCase
         mkdir($this->lostAndFound);
     }
 
-    /** @test */
     #[Test]
     public function worksWithCorrectName(): void
     {
@@ -67,7 +60,6 @@ class FilenameTestCase extends TestCase
         ]));
     }
 
-    /** @test */
     #[Test]
     public function doesNotWorkWithInvalidName(): void
     {
@@ -78,7 +70,6 @@ class FilenameTestCase extends TestCase
           ->message(contains('ailed to open dir'));
     }
 
-    /** @test */
     #[Test]
     public function returnsCorrectNames(): void
     {

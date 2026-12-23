@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -24,13 +23,9 @@ use const E_WARNING;
 
 /**
  * Test for Alein\VfsStream\StreamWrapper.
- *
- * @group  issue_3
  */
-#[Group('issue_3')]
 class StreamWrapperStreamSelectTestCase extends TestCase
 {
-    /** @test */
     #[Test]
     public function selectStreamDoesNotWork(): void
     {

@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -29,10 +28,7 @@ use function ftruncate;
 
 /**
  * Test for quota related functionality of Alein\VfsStream\StreamWrapper.
- *
- * @group  issue_35
  */
-#[Group('issue_35')]
 class StreamWrapperQuotaTestCase extends TestCase
 {
     /**
@@ -49,7 +45,6 @@ class StreamWrapperQuotaTestCase extends TestCase
         VfsStream::setQuota(10);
     }
 
-    /** @test */
     #[Test]
     public function writeLessThanQuotaWritesEverything(): void
     {
@@ -57,7 +52,6 @@ class StreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('123456789'));
     }
 
-    /** @test */
     #[Test]
     public function writeUpToQotaWritesEverything(): void
     {
@@ -65,7 +59,6 @@ class StreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
     }
 
-    /** @test */
     #[Test]
     public function writeMoreThanQotaWritesOnlyUpToQuota(): void
     {
@@ -77,7 +70,6 @@ class StreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
     }
 
-    /** @test */
     #[Test]
     public function considersAllFilesForQuota(): void
     {
@@ -92,12 +84,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567'));
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateToLessThanQuotaWritesEverything(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
@@ -110,12 +97,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateUpToQotaWritesEverything(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
@@ -128,12 +110,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateToMoreThanQotaWritesOnlyUpToQuota(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
@@ -146,12 +123,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function truncateConsidersAllFilesForQuota(): void
     {
         VfsStream::newFile('bar.txt')
@@ -168,12 +140,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         );
     }
 
-    /**
-     * @test
-     * @group  issue_33
-     */
     #[Test]
-    #[Group('issue_33')]
     public function canNotTruncateToGreaterLengthWhenDiscQuotaReached(): void
     {
         VfsStream::newFile('bar.txt')

@@ -14,7 +14,6 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\Content\LargeFileContent;
 use Alein\VfsStream\File;
 use Alein\VfsStream\VfsStream;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -33,10 +32,7 @@ use const SEEK_SET;
 
 /**
  * Test for large file mocks.
- *
- * @group       issue_79
  */
-#[Group('issue_79')]
 class StreamWrapperLargeFileTestCase extends TestCase
 {
     /**
@@ -55,7 +51,6 @@ class StreamWrapperLargeFileTestCase extends TestCase
             ->at($root);
     }
 
-    /** @test */
     #[Test]
     public function hasLargeFileSize(): void
     {
@@ -66,7 +61,6 @@ class StreamWrapperLargeFileTestCase extends TestCase
         assertThat(filesize($this->largeFile->url()), equals(100 * 1024 * 1024 * 1024));
     }
 
-    /** @test */
     #[Test]
     public function canReadFromLargeFile(): void
     {
@@ -76,7 +70,6 @@ class StreamWrapperLargeFileTestCase extends TestCase
         assertThat($data, equals(str_repeat(' ', 15)));
     }
 
-    /** @test */
     #[Test]
     public function canWriteIntoLargeFile(): void
     {

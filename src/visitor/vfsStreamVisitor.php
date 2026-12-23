@@ -9,14 +9,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\visitor;
+namespace Alein\VfsStream\visitor;
 
-use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamContent;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamFile;
-
-use function class_alias;
+use Alein\VfsStream\vfsStreamBlock;
+use Alein\VfsStream\vfsStreamContent;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamFile;
 
 /**
  * Interface for a visitor to work on a vfsStream content structure.
@@ -47,5 +45,3 @@ interface vfsStreamVisitor
      */
     public function visitBlockDevice(vfsStreamBlock $block): self;
 }
-
-class_alias('bovigo\vfs\visitor\vfsStreamVisitor', 'org\bovigo\vfs\visitor\vfsStreamVisitor');

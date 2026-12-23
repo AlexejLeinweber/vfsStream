@@ -9,9 +9,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\content;
+namespace Alein\VfsStream\content;
 
-use function class_alias;
 use function strlen;
 use function substr;
 
@@ -126,5 +125,3 @@ abstract class SeekableFileContent implements FileContent
         return substr($this->content(), $this->offset);
     }
 }
-
-class_alias('bovigo\vfs\content\SeekableFileContent', 'org\bovigo\vfs\content\SeekableFileContent');

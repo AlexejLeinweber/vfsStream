@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamWrapper;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamWrapper;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +23,7 @@ use function rename;
 use function unlink;
 
 /**
- * Test for bovigo\vfs\vfsStreamWrapper.
+ * Test for Alein\VfsStream\vfsStreamWrapper.
  */
 class vfsStreamWrapperWithoutRootTestCase extends TestCase
 {

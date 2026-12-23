@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\internal;
+namespace Alein\VfsStream\internal;
 
-use bovigo\vfs\vfsStreamAbstractContent;
+use Alein\VfsStream\vfsStreamAbstractContent;
 
 use function array_merge;
 use function array_values;

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 /**
  * Type of a stream content; the value is the file type part of a stat mode.

@@ -9,14 +9,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
-use bovigo\vfs\internal\FileStream;
-use bovigo\vfs\internal\FileSystem;
-use bovigo\vfs\internal\Path;
+use Alein\VfsStream\internal\FileStream;
+use Alein\VfsStream\internal\FileSystem;
+use Alein\VfsStream\internal\Path;
 use Iterator;
 
-use function class_alias;
 use function in_array;
 use function str_contains;
 use function str_replace;
@@ -464,5 +463,3 @@ class vfsStreamWrapper
         return $this->dirIterator ?? throw new vfsStreamException('No directory has been opened.');
     }
 }
-
-class_alias('bovigo\vfs\vfsStreamWrapper', 'org\bovigo\vfs\vfsStreamWrapper');

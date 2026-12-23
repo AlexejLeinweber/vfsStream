@@ -9,9 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\content;
-
-use function class_alias;
+namespace Alein\VfsStream\content;
 
 /**
  * Interface for actual file contents.
@@ -75,5 +73,3 @@ interface FileContent
      */
     public function readUntilEnd(): string;
 }
-
-class_alias('bovigo\vfs\content\FileContent', 'org\bovigo\vfs\content\FileContent');

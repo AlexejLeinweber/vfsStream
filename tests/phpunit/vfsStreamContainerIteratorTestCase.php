@@ -9,12 +9,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamContent;
+use Alein\VfsStream\vfsStreamDirectory;
 use bovigo\callmap\NewInstance;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamContent;
-use bovigo\vfs\vfsStreamDirectory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -28,7 +28,7 @@ use function bovigo\assert\predicate\isSameAs;
 use function is_string;
 
 /**
- * Test for bovigo\vfs\vfsStreamContainerIterator.
+ * Test for Alein\VfsStream\vfsStreamContainerIterator.
  */
 class vfsStreamContainerIteratorTestCase extends TestCase
 {

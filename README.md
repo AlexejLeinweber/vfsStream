@@ -2,7 +2,7 @@
 
 vfsStream is a stream wrapper for a virtual file system that may be helpful in unit tests to mock the real file system. It can be used with any unit test framework, like PHPUnit or SimpleTest.
 
-This repository is an independently maintained continuation of [bovigo/vfsStream](https://github.com/bovigo/vfsStream). It requires PHP 8.5 or later; the changes compared to the original are listed in the [changelog](CHANGELOG.md).
+This repository is an independently maintained continuation of [bovigo/vfsStream](https://github.com/bovigo/vfsStream). It requires PHP 8.5 or later and lives in the namespace `Alein\VfsStream`; the changes compared to the original are listed in the [changelog](CHANGELOG.md).
 
 ### Credits
 

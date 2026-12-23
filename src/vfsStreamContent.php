@@ -9,9 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
-
-use function class_alias;
+namespace Alein\VfsStream;
 
 /**
  * Interface for stream contents.
@@ -165,5 +163,3 @@ interface vfsStreamContent
      */
     public function url(): string;
 }
-
-class_alias('bovigo\vfs\vfsStreamContent', 'org\bovigo\vfs\vfsStreamContent');

@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\internal;
+namespace Alein\VfsStream\internal;
 
-use bovigo\vfs\vfsStream;
+use Alein\VfsStream\vfsStream;
 
 use function array_pop;
 use function count;

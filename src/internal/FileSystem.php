@@ -9,17 +9,17 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\internal;
+namespace Alein\VfsStream\internal;
 
-use bovigo\vfs\ContentType;
-use bovigo\vfs\OpenedFile;
-use bovigo\vfs\OpenMode;
-use bovigo\vfs\Quota;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamAbstractContent;
-use bovigo\vfs\vfsStreamContent;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamFile;
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\OpenedFile;
+use Alein\VfsStream\OpenMode;
+use Alein\VfsStream\Quota;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamAbstractContent;
+use Alein\VfsStream\vfsStreamContent;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamFile;
 use Closure;
 
 use function clearstatcache;

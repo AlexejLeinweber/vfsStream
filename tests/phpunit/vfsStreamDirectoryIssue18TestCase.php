@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamDirectory;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamDirectory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +23,7 @@ use function bovigo\assert\predicate\isInstanceOf;
 use function bovigo\assert\predicate\isOfSize;
 
 /**
- * Test for bovigo\vfs\vfsStreamDirectory.
+ * Test for Alein\VfsStream\vfsStreamDirectory.
  *
  * @group  bug_18
  */

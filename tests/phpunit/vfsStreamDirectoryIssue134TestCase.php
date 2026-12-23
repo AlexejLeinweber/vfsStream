@@ -8,10 +8,10 @@
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamDirectory;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamDirectory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 use function bovigo\assert\assertNotNull;
 
 /**
- * Test for bovigo\vfs\vfsStreamDirectory.
+ * Test for Alein\VfsStream\vfsStreamDirectory.
  *
  * @group  issue_134
  */

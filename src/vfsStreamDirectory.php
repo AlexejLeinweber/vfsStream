@@ -9,12 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 use Iterator;
 
 use function array_values;
-use function class_alias;
 use function count;
 use function strlen;
 use function substr;
@@ -233,5 +232,3 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
         return $this->name === '.' || $this->name === '..';
     }
 }
-
-class_alias('bovigo\vfs\vfsStreamDirectory', 'org\bovigo\vfs\vfsStreamDirectory');

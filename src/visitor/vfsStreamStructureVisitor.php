@@ -9,13 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\visitor;
+namespace Alein\VfsStream\visitor;
 
-use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamFile;
-
-use function class_alias;
+use Alein\VfsStream\vfsStreamBlock;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamFile;
 
 /**
  * Visitor which traverses a content structure recursively to create an array structure from it.
@@ -108,5 +106,3 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
         return $this;
     }
 }
-
-class_alias('bovigo\vfs\visitor\vfsStreamStructureVisitor', 'org\bovigo\vfs\visitor\vfsStreamStructureVisitor');

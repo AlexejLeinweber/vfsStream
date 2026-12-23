@@ -9,9 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
-
-use function class_alias;
+namespace Alein\VfsStream;
 
 /**
  * Block container.
@@ -36,5 +34,3 @@ final class vfsStreamBlock extends vfsStreamFile
         $this->type = ContentType::Block;
     }
 }
-
-class_alias('bovigo\vfs\vfsStreamBlock', 'org\bovigo\vfs\vfsStreamBlock');

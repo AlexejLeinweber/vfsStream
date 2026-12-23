@@ -9,11 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 use Exception;
-
-use function class_alias;
 
 /**
  * Exception for vfsStream errors.
@@ -24,5 +22,3 @@ class vfsStreamException extends Exception
 {
     // intentionally empty
 }
-
-class_alias('bovigo\vfs\vfsStreamException', 'org\bovigo\vfs\vfsStreamException');

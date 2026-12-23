@@ -9,11 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\content;
+namespace Alein\VfsStream\content;
 
 use function array_filter;
 use function array_keys;
-use function class_alias;
 use function substr;
 
 /**
@@ -148,5 +147,3 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
         return true;
     }
 }
-
-class_alias('bovigo\vfs\content\LargeFileContent', 'org\bovigo\vfs\content\LargeFileContent');

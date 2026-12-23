@@ -9,15 +9,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\visitor;
+namespace Alein\VfsStream\visitor;
 
-use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamContent;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamFile;
+use Alein\VfsStream\vfsStreamBlock;
+use Alein\VfsStream\vfsStreamContent;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamFile;
 use InvalidArgumentException;
-
-use function class_alias;
 
 /**
  * Abstract base class providing an implementation for the visit() method.
@@ -60,5 +58,3 @@ abstract class vfsStreamAbstractVisitor implements vfsStreamVisitor
         return $this->visitFile($block);
     }
 }
-
-class_alias('bovigo\vfs\visitor\vfsStreamAbstractVisitor', 'org\bovigo\vfs\visitor\vfsStreamAbstractVisitor');

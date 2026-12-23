@@ -35,13 +35,12 @@
     },
     "autoload": {
         "psr-4": {
-            "bovigo\\vfs\\": "src",
-            "org\\bovigo\\vfs\\": "org/bovigo/vfs"
+            "Alein\\VfsStream\\": "src"
         }
     },
     "autoload-dev": {
        "psr-4": {
-           "bovigo\\vfs\\tests\\": "tests/phpunit"
+           "Alein\\VfsStream\\tests\\": "tests/phpunit"
        }
     },
     "extra": {

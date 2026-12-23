@@ -9,11 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\content\LargeFileContent;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamFile;
+use Alein\VfsStream\content\LargeFileContent;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamFile;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 /**
  * Operations allowed on an opened file.

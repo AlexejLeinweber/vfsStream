@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\Quota;
+use Alein\VfsStream\Quota;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -22,7 +22,7 @@ use function bovigo\assert\assertTrue;
 use function bovigo\assert\predicate\equals;
 
 /**
- * Test for bovigo\vfs\Quota.
+ * Test for Alein\VfsStream\Quota.
  *
  * @group  issue_35
  */

@@ -8,15 +8,14 @@ declare(strict_types=1);
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  *
- * @package  bovigo\vfs
+ * @package  Alein\VfsStream
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
-use bovigo\vfs\content\FileContent;
-use bovigo\vfs\content\StringBasedFileContent;
+use Alein\VfsStream\content\FileContent;
+use Alein\VfsStream\content\StringBasedFileContent;
 
-use function class_alias;
 use function is_object;
 use function is_resource;
 use function is_string;
@@ -402,5 +401,3 @@ class vfsStreamFile extends vfsStreamAbstractContent
         return $this->exclusiveLock !== null;
     }
 }
-
-class_alias('bovigo\vfs\vfsStreamFile', 'org\bovigo\vfs\vfsStreamFile');

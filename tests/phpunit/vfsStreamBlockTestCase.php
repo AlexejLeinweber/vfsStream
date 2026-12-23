@@ -9,12 +9,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\ContentType;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamException;
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamBlock;
+use Alein\VfsStream\vfsStreamException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -26,7 +26,7 @@ use function bovigo\assert\predicate\equals;
 use function filetype;
 
 /**
- * Test for bovigo\vfs\vfsStreamBlock.
+ * Test for Alein\VfsStream\vfsStreamBlock.
  */
 class vfsStreamBlockTestCase extends TestCase
 {

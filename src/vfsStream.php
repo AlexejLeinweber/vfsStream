@@ -9,16 +9,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
-use bovigo\vfs\content\FileContent;
-use bovigo\vfs\content\LargeFileContent;
-use bovigo\vfs\visitor\vfsStreamVisitor;
+use Alein\VfsStream\content\FileContent;
+use Alein\VfsStream\content\LargeFileContent;
+use Alein\VfsStream\visitor\vfsStreamVisitor;
 use DirectoryIterator;
 use InvalidArgumentException;
 
 use function array_map;
-use function class_alias;
 use function explode;
 use function file_get_contents;
 use function filetype;
@@ -545,5 +544,3 @@ class vfsStream
         self::$dotFiles = true;
     }
 }
-
-class_alias('bovigo\vfs\vfsStream', 'org\bovigo\vfs\vfsStream');

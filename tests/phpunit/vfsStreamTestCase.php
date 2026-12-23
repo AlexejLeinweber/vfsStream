@@ -9,16 +9,16 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
+use Alein\VfsStream\content\LargeFileContent;
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamContent;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamWrapper;
+use Alein\VfsStream\visitor\vfsStreamVisitor;
 use bovigo\callmap\NewInstance;
-use bovigo\vfs\content\LargeFileContent;
-use bovigo\vfs\ContentType;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamContent;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamWrapper;
-use bovigo\vfs\visitor\vfsStreamVisitor;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -41,7 +41,7 @@ use function realpath;
 use const DIRECTORY_SEPARATOR;
 
 /**
- * Test for bovigo\vfs\vfsStream.
+ * Test for Alein\VfsStream\vfsStream.
  */
 class vfsStreamTestCase extends TestCase
 {

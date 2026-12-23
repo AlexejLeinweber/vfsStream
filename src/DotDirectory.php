@@ -9,12 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 use ArrayIterator;
 use Iterator;
-
-use function class_alias;
 
 /**
  * Directory container.
@@ -39,5 +37,3 @@ final class DotDirectory extends vfsStreamDirectory
         return true;
     }
 }
-
-class_alias('bovigo\vfs\DotDirectory', 'org\bovigo\vfs\DotDirectory');

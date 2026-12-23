@@ -5,15 +5,15 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  *
- * @package  bovigo\vfs
+ * @package  Alein\VfsStream
  */
-namespace bovigo\vfs\example;
-use bovigo\vfs\vfsStream;
+namespace Alein\VfsStream\example;
+use Alein\VfsStream\vfsStream;
 require_once 'Example.php';
 /**
  * Test case for class Example.
  *
- * @package     bovigo_vfs
+ * @package     Alein_VfsStream
  * @subpackage  examples
  */
 class ExampleTestCaseWithVfsStream extends \PHPUnit_Framework_TestCase

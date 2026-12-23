@@ -9,9 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
-
-use function class_alias;
+namespace Alein\VfsStream;
 
 /**
  * Represents a quota for disk space.
@@ -80,5 +78,3 @@ final class Quota
         return $spaceLeft;
     }
 }
-
-class_alias('bovigo\vfs\Quota', 'org\bovigo\vfs\Quota');

@@ -9,12 +9,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamException;
+use Alein\VfsStream\vfsStreamWrapper;
 use bovigo\callmap\NewInstance;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamException;
-use bovigo\vfs\vfsStreamWrapper;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +27,7 @@ use function stream_wrapper_register;
 use function stream_wrapper_unregister;
 
 /**
- * Test for bovigo\vfs\vfsStreamWrapper.
+ * Test for Alein\VfsStream\vfsStreamWrapper.
  */
 class vfsStreamWrapperUnregisterTestCase extends TestCase
 {

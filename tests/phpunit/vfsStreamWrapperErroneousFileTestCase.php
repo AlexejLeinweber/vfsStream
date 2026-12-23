@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
+use Alein\VfsStream\vfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function bovigo\assert\assertEmptyString;
@@ -43,7 +43,7 @@ use const LOCK_SH;
 use const SEEK_SET;
 
 /**
- * Test for bovigo\vfs\vfsStreamWrapper.
+ * Test for Alein\VfsStream\vfsStreamWrapper.
  */
 class vfsStreamWrapperErroneousFileTestCase extends vfsStreamWrapperBaseTestCase
 {

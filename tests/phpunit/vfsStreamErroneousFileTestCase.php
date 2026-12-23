@@ -9,11 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamErroneousFile;
-use bovigo\vfs\vfsStreamFile;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamErroneousFile;
+use Alein\VfsStream\vfsStreamFile;
 
 use function bovigo\assert\assertEmptyString;
 use function bovigo\assert\assertFalse;
@@ -27,7 +27,7 @@ use function uniqid;
 use const E_USER_WARNING;
 
 /**
- * Test for bovigo\vfs\vfsStreamErroneousFile.
+ * Test for Alein\VfsStream\vfsStreamErroneousFile.
  */
 class vfsStreamErroneousFileTestCase extends vfsStreamFileTestCase
 {

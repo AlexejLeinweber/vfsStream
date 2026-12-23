@@ -9,13 +9,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\internal;
+namespace Alein\VfsStream\internal;
 
-use bovigo\vfs\AccessMode;
-use bovigo\vfs\ContentType;
-use bovigo\vfs\OpenedFile;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamWrapper;
+use Alein\VfsStream\AccessMode;
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\OpenedFile;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamWrapper;
 
 use function min;
 use function substr;

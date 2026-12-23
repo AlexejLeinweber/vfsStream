@@ -9,9 +9,8 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\content;
+namespace Alein\VfsStream\content;
 
-use function class_alias;
 use function str_repeat;
 use function strlen;
 use function substr;
@@ -87,5 +86,3 @@ class StringBasedFileContent extends SeekableFileContent implements FileContent
         return true;
     }
 }
-
-class_alias('bovigo\vfs\content\StringBasedFileContent', 'org\bovigo\vfs\content\StringBasedFileContent');

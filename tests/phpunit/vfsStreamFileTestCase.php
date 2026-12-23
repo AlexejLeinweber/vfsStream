@@ -9,15 +9,15 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
+use Alein\VfsStream\content\FileContent;
+use Alein\VfsStream\content\StringBasedFileContent;
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamException;
+use Alein\VfsStream\vfsStreamFile;
 use bovigo\callmap\NewInstance;
-use bovigo\vfs\content\FileContent;
-use bovigo\vfs\content\StringBasedFileContent;
-use bovigo\vfs\ContentType;
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamException;
-use bovigo\vfs\vfsStreamFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,7 +37,7 @@ use const SEEK_END;
 use const SEEK_SET;
 
 /**
- * Test for bovigo\vfs\vfsStreamFile.
+ * Test for Alein\VfsStream\vfsStreamFile.
  */
 class vfsStreamFileTestCase extends TestCase
 {

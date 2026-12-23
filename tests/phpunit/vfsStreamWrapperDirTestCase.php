@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamWrapper;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\vfsStreamWrapper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,7 +39,7 @@ use function unlink;
 use const E_USER_WARNING;
 
 /**
- * Test for bovigo\vfs\vfsStreamWrapper around mkdir().
+ * Test for Alein\VfsStream\vfsStreamWrapper around mkdir().
  */
 class vfsStreamWrapperDirTestCase extends vfsStreamWrapperBaseTestCase
 {

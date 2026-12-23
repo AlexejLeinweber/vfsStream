@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests;
+namespace Alein\VfsStream\tests;
 
-use bovigo\vfs\vfsStream;
+use Alein\VfsStream\vfsStream;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +26,7 @@ use function bovigo\assert\predicate\equals;
 use const DIRECTORY_SEPARATOR;
 
 /**
- * Test for bovigo\vfs\vfsStreamWrapper in conjunction with ext/zip.
+ * Test for Alein\VfsStream\vfsStreamWrapper in conjunction with ext/zip.
  *
  * @group  zip
  */

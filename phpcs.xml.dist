@@ -29,14 +29,6 @@
         <exclude-pattern>src/vfsStreamWrapper.php</exclude-pattern>
     </rule>
 
-    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
-        <!--
-            Disabled until version 3.
-            Version 2 needs to support two separate namespaces.
-        -->
-        <exclude-pattern>src/*</exclude-pattern>
-    </rule>
-
     <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes.DeclareStrictTypesMissing">
         <exclude-pattern>tests/phpunit/vfsStreamDirectoryIssue134TestCase.php</exclude-pattern>
     </rule>

@@ -9,12 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 use Iterator;
 
 use function array_unshift;
-use function class_alias;
 use function current;
 use function next;
 use function reset;
@@ -98,5 +97,3 @@ final class vfsStreamContainerIterator implements Iterator
         return current($this->children) !== false;
     }
 }
-
-class_alias('bovigo\vfs\vfsStreamContainerIterator', 'org\bovigo\vfs\vfsStreamContainerIterator');

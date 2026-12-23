@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests\content;
+namespace Alein\VfsStream\tests\content;
 
-use bovigo\vfs\content\StringBasedFileContent;
+use Alein\VfsStream\content\StringBasedFileContent;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +27,7 @@ use const SEEK_END;
 use const SEEK_SET;
 
 /**
- * Test for bovigo\vfs\content\StringBasedFileContent.
+ * Test for Alein\VfsStream\content\StringBasedFileContent.
  *
  * @since  1.3.0
  * @group  issue_79

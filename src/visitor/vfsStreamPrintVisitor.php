@@ -9,14 +9,13 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\visitor;
+namespace Alein\VfsStream\visitor;
 
-use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamDirectory;
-use bovigo\vfs\vfsStreamFile;
+use Alein\VfsStream\vfsStreamBlock;
+use Alein\VfsStream\vfsStreamDirectory;
+use Alein\VfsStream\vfsStreamFile;
 use InvalidArgumentException;
 
-use function class_alias;
 use function fwrite;
 use function get_resource_type;
 use function is_resource;
@@ -115,5 +114,3 @@ class vfsStreamPrintVisitor extends vfsStreamAbstractVisitor
         fwrite($this->out, str_repeat('  ', $this->depth) . '- ' . $name . "\n");
     }
 }
-
-class_alias('bovigo\vfs\visitor\vfsStreamPrintVisitor', 'org\bovigo\vfs\visitor\vfsStreamPrintVisitor');

@@ -9,11 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs;
+namespace Alein\VfsStream;
 
 use IteratorAggregate;
-
-use function class_alias;
 
 /**
  * Interface for stream contents that are able to store other stream contents.
@@ -56,5 +54,3 @@ interface vfsStreamContainer extends IteratorAggregate
      */
     public function getChildren(): array;
 }
-
-class_alias('bovigo\vfs\vfsStreamContainer', 'org\bovigo\vfs\vfsStreamContainer');

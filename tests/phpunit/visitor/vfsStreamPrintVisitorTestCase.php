@@ -9,10 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace bovigo\vfs\tests\visitor;
+namespace Alein\VfsStream\tests\visitor;
 
-use bovigo\vfs\vfsStream;
-use bovigo\vfs\visitor\vfsStreamPrintVisitor;
+use Alein\VfsStream\vfsStream;
+use Alein\VfsStream\visitor\vfsStreamPrintVisitor;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +26,7 @@ use function fopen;
 use function xml_parser_create;
 
 /**
- * Test for bovigo\vfs\visitor\vfsStreamPrintVisitor.
+ * Test for Alein\VfsStream\visitor\vfsStreamPrintVisitor.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
  *

@@ -17,10 +17,6 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use UnexpectedValueException;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\contains;
-use function bovigo\assert\predicate\equals;
 use function mkdir;
 
 use const DIRECTORY_SEPARATOR;
@@ -54,20 +50,23 @@ class FilenameTestCase extends TestCase
             $results[] = $f->getPathname();
         }
 
-        assertThat($results, equals([
-            'vfs://root/lost+found' . DIRECTORY_SEPARATOR . '.',
-            'vfs://root/lost+found' . DIRECTORY_SEPARATOR . '..',
-        ]));
+        self::assertSame(
+            [
+                'vfs://root/lost+found' . DIRECTORY_SEPARATOR . '.',
+                'vfs://root/lost+found' . DIRECTORY_SEPARATOR . '..',
+            ],
+            $results,
+        );
     }
 
     #[Test]
     public function doesNotWorkWithInvalidName(): void
     {
-        expect(function (): void {
-            new RecursiveDirectoryIterator($this->rootDir . '/lost found/');
-        })->throws(UnexpectedValueException::class)
-            //PHP8 error starts with capital F, so just check the last part.
-          ->message(contains('ailed to open dir'));
+        $this->expectException(UnexpectedValueException::class);
+        // the message starts with "Failed" or "failed" depending on the PHP version
+        $this->expectExceptionMessage('ailed to open dir');
+
+        new RecursiveDirectoryIterator($this->rootDir . '/lost found/');
     }
 
     #[Test]
@@ -79,10 +78,13 @@ class FilenameTestCase extends TestCase
             $results[] = $f->getPathname();
         }
 
-        assertThat($results, equals([
-            'vfs://root' . DIRECTORY_SEPARATOR . '.',
-            'vfs://root' . DIRECTORY_SEPARATOR . '..',
-            'vfs://root' . DIRECTORY_SEPARATOR . 'lost+found',
-        ]));
+        self::assertSame(
+            [
+                'vfs://root' . DIRECTORY_SEPARATOR . '.',
+                'vfs://root' . DIRECTORY_SEPARATOR . '..',
+                'vfs://root' . DIRECTORY_SEPARATOR . 'lost+found',
+            ],
+            $results,
+        );
     }
 }

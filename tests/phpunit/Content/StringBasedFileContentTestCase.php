@@ -15,12 +15,6 @@ use Alein\VfsStream\Content\StringBasedFileContent;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertEmptyString;
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
-
 use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
@@ -46,147 +40,144 @@ class StringBasedFileContentTestCase extends TestCase
     #[Test]
     public function hasContentOriginallySet(): void
     {
-        assertThat($this->stringBasedFileContent->content(), equals('foobarbaz'));
+        self::assertSame('foobarbaz', $this->stringBasedFileContent->content());
     }
 
     #[Test]
     public function hasNotReachedEofAfterCreation(): void
     {
-        assertFalse($this->stringBasedFileContent->eof());
+        self::assertFalse($this->stringBasedFileContent->eof());
     }
 
     #[Test]
     public function sizeEqualsLengthOfGivenString(): void
     {
-        assertThat($this->stringBasedFileContent->size(), equals(9));
+        self::assertSame(9, $this->stringBasedFileContent->size());
     }
 
     #[Test]
     public function readReturnsSubstringWithRequestedLength(): void
     {
-        assertThat($this->stringBasedFileContent->read(3), equals('foo'));
+        self::assertSame('foo', $this->stringBasedFileContent->read(3));
     }
 
     #[Test]
     public function readMovesOffset(): void
     {
-        assertThat($this->stringBasedFileContent->read(3), equals('foo'));
-        assertThat($this->stringBasedFileContent->read(3), equals('bar'));
-        assertThat($this->stringBasedFileContent->read(3), equals('baz'));
+        self::assertSame('foo', $this->stringBasedFileContent->read(3));
+        self::assertSame('bar', $this->stringBasedFileContent->read(3));
+        self::assertSame('baz', $this->stringBasedFileContent->read(3));
     }
 
     #[Test]
     public function readMoreThanSizeReturnsWholeContent(): void
     {
-        assertThat($this->stringBasedFileContent->read(10), equals('foobarbaz'));
+        self::assertSame('foobarbaz', $this->stringBasedFileContent->read(10));
     }
 
     #[Test]
     public function readAfterEndReturnsEmptyString(): void
     {
         $this->stringBasedFileContent->read(9);
-        assertEmptyString($this->stringBasedFileContent->read(3));
+        self::assertSame('', $this->stringBasedFileContent->read(3));
     }
 
     #[Test]
     public function readDoesNotChangeSize(): void
     {
         $this->stringBasedFileContent->read(3);
-        assertThat($this->stringBasedFileContent->size(), equals(9));
+        self::assertSame(9, $this->stringBasedFileContent->size());
     }
 
     #[Test]
     public function readLessThenSizeDoesNotReachEof(): void
     {
         $this->stringBasedFileContent->read(3);
-        assertFalse($this->stringBasedFileContent->eof());
+        self::assertFalse($this->stringBasedFileContent->eof());
     }
 
     #[Test]
     public function readSizeReachesEof(): void
     {
         $this->stringBasedFileContent->read(9);
-        assertTrue($this->stringBasedFileContent->eof());
+        self::assertTrue($this->stringBasedFileContent->eof());
     }
 
     #[Test]
     public function readMoreThanSizeReachesEof(): void
     {
         $this->stringBasedFileContent->read(10);
-        assertTrue($this->stringBasedFileContent->eof());
+        self::assertTrue($this->stringBasedFileContent->eof());
     }
 
     #[Test]
     public function seekWithInvalidOptionReturnsFalse(): void
     {
-        assertFalse($this->stringBasedFileContent->seek(0, 55));
+        self::assertFalse($this->stringBasedFileContent->seek(0, 55));
     }
 
     #[Test]
     public function canSeekToGivenOffset(): void
     {
-        assertTrue($this->stringBasedFileContent->seek(5, SEEK_SET));
-        assertThat($this->stringBasedFileContent->read(10), equals('rbaz'));
+        self::assertTrue($this->stringBasedFileContent->seek(5, SEEK_SET));
+        self::assertSame('rbaz', $this->stringBasedFileContent->read(10));
     }
 
     #[Test]
     public function canSeekFromCurrentOffset(): void
     {
         $this->stringBasedFileContent->seek(5, SEEK_SET);
-        assertTrue($this->stringBasedFileContent->seek(2, SEEK_CUR));
-        assertThat($this->stringBasedFileContent->read(10), equals('az'));
+        self::assertTrue($this->stringBasedFileContent->seek(2, SEEK_CUR));
+        self::assertSame('az', $this->stringBasedFileContent->read(10));
     }
 
     #[Test]
     public function canSeekToEnd(): void
     {
-        assertTrue($this->stringBasedFileContent->seek(0, SEEK_END));
-        assertEmptyString($this->stringBasedFileContent->read(10));
+        self::assertTrue($this->stringBasedFileContent->seek(0, SEEK_END));
+        self::assertSame('', $this->stringBasedFileContent->read(10));
     }
 
     #[Test]
     public function writeOverwritesExistingContentWhenOffsetNotAtEof(): void
     {
-        assertThat($this->stringBasedFileContent->write('bar'), equals(3));
-        assertThat($this->stringBasedFileContent->content(), equals('barbarbaz'));
+        self::assertSame(3, $this->stringBasedFileContent->write('bar'));
+        self::assertSame('barbarbaz', $this->stringBasedFileContent->content());
     }
 
     #[Test]
     public function writeAppendsContentWhenOffsetAtEof(): void
     {
         $this->stringBasedFileContent->seek(0, SEEK_END);
-        assertThat($this->stringBasedFileContent->write('bar'), equals(3));
-        assertThat($this->stringBasedFileContent->content(), equals('foobarbazbar'));
+        self::assertSame(3, $this->stringBasedFileContent->write('bar'));
+        self::assertSame('foobarbazbar', $this->stringBasedFileContent->content());
     }
 
     #[Test]
     public function truncateRemovesSuperflouosContent(): void
     {
-        assertTrue($this->stringBasedFileContent->truncate(6));
-        assertThat($this->stringBasedFileContent->content(), equals('foobar'));
+        self::assertTrue($this->stringBasedFileContent->truncate(6));
+        self::assertSame('foobar', $this->stringBasedFileContent->content());
     }
 
     #[Test]
     public function truncateDecreasesSize(): void
     {
-        assertTrue($this->stringBasedFileContent->truncate(6));
-        assertThat($this->stringBasedFileContent->size(), equals(6));
+        self::assertTrue($this->stringBasedFileContent->truncate(6));
+        self::assertSame(6, $this->stringBasedFileContent->size());
     }
 
     #[Test]
     public function truncateToGreaterSizeAddsZeroBytes(): void
     {
-        assertTrue($this->stringBasedFileContent->truncate(25));
-        assertThat(
-            $this->stringBasedFileContent->content(),
-            equals("foobarbaz\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertTrue($this->stringBasedFileContent->truncate(25));
+        self::assertSame("foobarbaz\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->stringBasedFileContent->content());
     }
 
     #[Test]
     public function truncateToGreaterSizeIncreasesSize(): void
     {
-        assertTrue($this->stringBasedFileContent->truncate(25));
-        assertThat($this->stringBasedFileContent->size(), equals(25));
+        self::assertTrue($this->stringBasedFileContent->truncate(25));
+        self::assertSame(25, $this->stringBasedFileContent->size());
     }
 }

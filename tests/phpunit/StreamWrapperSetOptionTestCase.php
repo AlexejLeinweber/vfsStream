@@ -16,9 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function fopen;
 use function stream_set_blocking;
@@ -48,7 +45,7 @@ class StreamWrapperSetOptionTestCase extends TestCase
     public function setBlockingDoesNotWork(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertFalse(stream_set_blocking($fp, true));
+        self::assertFalse(stream_set_blocking($fp, true));
         fclose($fp);
     }
 
@@ -56,7 +53,7 @@ class StreamWrapperSetOptionTestCase extends TestCase
     public function removeBlockingDoesNotWork(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertFalse(stream_set_blocking($fp, false));
+        self::assertFalse(stream_set_blocking($fp, false));
         fclose($fp);
     }
 
@@ -64,7 +61,7 @@ class StreamWrapperSetOptionTestCase extends TestCase
     public function setTimeoutDoesNotWork(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertFalse(stream_set_timeout($fp, 1));
+        self::assertFalse(stream_set_timeout($fp, 1));
         fclose($fp);
     }
 
@@ -72,7 +69,7 @@ class StreamWrapperSetOptionTestCase extends TestCase
     public function setWriteBufferDoesNotWork(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertThat(stream_set_write_buffer($fp, 512), equals(-1));
+        self::assertSame(-1, stream_set_write_buffer($fp, 512));
         fclose($fp);
     }
 }

@@ -18,10 +18,6 @@ use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
-use function bovigo\assert\predicate\isOfSize;
 use function closedir;
 use function count;
 use function dir;
@@ -60,11 +56,11 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
 
     private function assertDirectoryCount(int $expectedCount, int $actualCount): void
     {
-        assertThat(
+        self::assertSame(
+            $expectedCount,
             $actualCount,
-            equals($expectedCount),
             'Directory root contains ' . $expectedCount . ' children, but got ' . $actualCount
-            . ' children while iterating over directory contents',
+                . ' children while iterating over directory contents',
         );
     }
 
@@ -78,7 +74,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = $dir->read()) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -86,7 +82,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = $dir->read()) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -103,7 +99,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = $dir->read()) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -111,7 +107,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = $dir->read()) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -131,7 +127,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = readdir($handle)) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -140,7 +136,7 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         $i = 0;
         while (($entry = readdir($handle)) !== false) {
             $i++;
-            assertTrue(in_array($entry, $expectedDirectories));
+            self::assertTrue(in_array($entry, $expectedDirectories));
         }
 
         $this->assertDirectoryCount(count($expectedDirectories), $i);
@@ -193,8 +189,8 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
             closedir($handle);
         }
 
-        assertThat($list1, equals($list2));
-        assertThat($list1, isOfSize(2));
+        self::assertSame($list2, $list1);
+        self::assertCount(2, $list1);
     }
 
     /** @param string[] $expectedDirectories */
@@ -229,8 +225,8 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
 
         closedir($handle1);
         closedir($handle2);
-        assertThat($list1, equals($list2));
-        assertThat($list1, isOfSize(2));
+        self::assertSame($list2, $list1);
+        self::assertCount(2, $list1);
     }
 
     #[Test]
@@ -262,23 +258,26 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         }
 
         $cordDir = 'vfs://root' . DIRECTORY_SEPARATOR . 'Core' . DIRECTORY_SEPARATOR;
-        assertThat($pathes, equals([
-            'vfs://root' . DIRECTORY_SEPARATOR . '.',
-            'vfs://root' . DIRECTORY_SEPARATOR . '..',
-            $cordDir . '.',
-            $cordDir . '..',
-            $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . '.',
-            $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . '..',
-            $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'test.php',
-            $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'other.php',
-            $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'Invalid.csv',
-            $cordDir . 'AbstractFactory',
-            $cordDir . 'AnEmptyFolder' . DIRECTORY_SEPARATOR . '.',
-            $cordDir . 'AnEmptyFolder' . DIRECTORY_SEPARATOR . '..',
-            $cordDir . 'AnEmptyFolder',
-            $cordDir . 'badlocation.php',
-            'vfs://root' . DIRECTORY_SEPARATOR . 'Core',
-        ]));
+        self::assertSame(
+            [
+                'vfs://root' . DIRECTORY_SEPARATOR . '.',
+                'vfs://root' . DIRECTORY_SEPARATOR . '..',
+                $cordDir . '.',
+                $cordDir . '..',
+                $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . '.',
+                $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . '..',
+                $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'test.php',
+                $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'other.php',
+                $cordDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'Invalid.csv',
+                $cordDir . 'AbstractFactory',
+                $cordDir . 'AnEmptyFolder' . DIRECTORY_SEPARATOR . '.',
+                $cordDir . 'AnEmptyFolder' . DIRECTORY_SEPARATOR . '..',
+                $cordDir . 'AnEmptyFolder',
+                $cordDir . 'badlocation.php',
+                'vfs://root' . DIRECTORY_SEPARATOR . 'Core',
+            ],
+            $pathes,
+        );
     }
 
     #[Test]
@@ -310,9 +309,8 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
         }
 
         $coreDir = 'vfs://root' . DIRECTORY_SEPARATOR . 'Core' . DIRECTORY_SEPARATOR;
-        assertThat(
-            $pathes,
-            equals([
+        self::assertSame(
+            [
                 $coreDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'test.php',
                 $coreDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'other.php',
                 $coreDir . 'AbstractFactory' . DIRECTORY_SEPARATOR . 'Invalid.csv',
@@ -320,7 +318,8 @@ class DirectoryIterationTestCase extends StreamWrapperBaseTestCase
                 $coreDir . 'AnEmptyFolder',
                 $coreDir . 'badlocation.php',
                 'vfs://root' . DIRECTORY_SEPARATOR . 'Core',
-            ]),
+            ],
+            $pathes,
         );
     }
 }

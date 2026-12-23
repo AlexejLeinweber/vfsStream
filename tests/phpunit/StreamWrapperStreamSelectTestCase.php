@@ -14,8 +14,8 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ValueError;
 
-use function bovigo\assert\expect;
 use function fopen;
 use function stream_select;
 
@@ -26,6 +26,8 @@ use const E_WARNING;
  */
 class StreamWrapperStreamSelectTestCase extends TestCase
 {
+    use CapturesErrors;
+
     #[Test]
     public function selectStreamDoesNotWork(): void
     {
@@ -34,9 +36,19 @@ class StreamWrapperStreamSelectTestCase extends TestCase
         $read = [fopen(VfsStream::url('root/foo.txt'), 'rb')];
         $write = [];
         $except = [];
-        expect(static function () use ($read, $write, $except): void {
-            stream_select($read, $write, $except, 1);
-        })->triggers(E_WARNING)
-            ->withMessage('stream_select(): Cannot represent a stream of type user-space as a select()able descriptor');
+        $exception = null;
+        self::assertErrorTriggered(
+            static function () use ($read, $write, $except, &$exception): void {
+                try {
+                    stream_select($read, $write, $except, 1);
+                } catch (ValueError $e) {
+                    $exception = $e;
+                }
+            },
+            E_WARNING,
+            'stream_select(): Cannot represent a stream of type user-space as a select()able descriptor',
+        );
+        // after the warning PHP drops the stream and finds no stream left to select
+        self::assertInstanceOf(ValueError::class, $exception);
     }
 }

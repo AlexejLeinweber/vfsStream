@@ -16,8 +16,6 @@ use PHPUnit\Framework\Attributes\Small;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertNotNull;
-
 /**
  * Test for Alein\VfsStream\Directory with names given as integers.
  */
@@ -43,7 +41,7 @@ class DirectoryWithNumericNameTestCase extends TestCase
     {
         $dir = $this->rootDirectory->getChild('var/log/app');
         $dir->addChild(VfsStream::newDirectory(80));
-        assertNotNull($this->rootDirectory->getChild('var/log/app/80'));
+        self::assertNotNull($this->rootDirectory->getChild('var/log/app/80'));
     }
 
     #[Test]
@@ -53,6 +51,6 @@ class DirectoryWithNumericNameTestCase extends TestCase
         $dir->addChild(VfsStream::newDirectory(80));
         $child = $this->rootDirectory->getChild('var/log/app/80');
         $child->rename(90);
-        assertNotNull($this->rootDirectory->getChild('var/log/app/90'));
+        self::assertNotNull($this->rootDirectory->getChild('var/log/app/90'));
     }
 }

@@ -18,11 +18,6 @@ use Alein\VfsStream\VfsStreamException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function filetype;
 
 /**
@@ -33,31 +28,31 @@ class BlockTestCase extends TestCase
     #[Test]
     public function isOfTypeBlock(): void
     {
-        assertThat((new Block('foo'))->getType(), equals(ContentType::Block));
+        self::assertSame(ContentType::Block, (new Block('foo'))->getType());
     }
 
     #[Test]
     public function appliesForSelf(): void
     {
-        assertTrue((new Block('foo'))->appliesTo('foo'));
+        self::assertTrue((new Block('foo'))->appliesTo('foo'));
     }
 
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
-        assertFalse((new Block('foo'))->appliesTo('foo/bar'));
+        self::assertFalse((new Block('foo'))->appliesTo('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        assertFalse((new Block('foo'))->appliesTo('bar'));
+        self::assertFalse((new Block('foo'))->appliesTo('bar'));
     }
 
     #[Test]
     public function hasGivenName(): void
     {
-        assertThat((new Block('foo'))->getName(), equals('foo'));
+        self::assertSame('foo', (new Block('foo'))->getName());
     }
 
     /**
@@ -68,7 +63,7 @@ class BlockTestCase extends TestCase
     {
         $root = VfsStream::setup('root');
         $root->addChild(VfsStream::newBlock('foo'));
-        assertThat(filetype(VfsStream::url('root/foo')), equals('block'));
+        self::assertSame('block', filetype(VfsStream::url('root/foo')));
     }
 
     /**
@@ -83,22 +78,19 @@ class BlockTestCase extends TestCase
                 '[blockDevice]' => 'block contents',
             ],
         ]);
-        assertThat(
-            filetype(VfsStream::url('root/topLevel/blockDevice')),
-            equals('block'),
-        );
+        self::assertSame('block', filetype(VfsStream::url('root/topLevel/blockDevice')));
     }
 
     #[Test]
     public function createWithEmptyNameThrowsException(): void
     {
-        expect(static function (): void {
-            VfsStream::create([
-                'topLevel' => [
-                    'thisIsAFile' => 'file contents',
-                    '[]' => 'block contents',
-                ],
-            ]);
-        })->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        VfsStream::create([
+            'topLevel' => [
+                'thisIsAFile' => 'file contents',
+                '[]' => 'block contents',
+            ],
+        ]);
     }
 }

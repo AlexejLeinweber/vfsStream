@@ -14,17 +14,10 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\Node;
 use Alein\VfsStream\VfsStream;
-use bovigo\callmap\NewInstance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertNull;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
-use function bovigo\assert\predicate\isSameAs;
 use function is_string;
 
 /**
@@ -51,10 +44,12 @@ class ContainerIteratorTestCase extends TestCase
     protected function setUp(): void
     {
         $this->dir = new Directory('foo');
-        $this->child1 = NewInstance::of(Node::class)->returns(['getName' => 'bar']);
+        $this->child1 = self::createStub(Node::class);
+        $this->child1->method('getName')->willReturn('bar');
 
         $this->dir->addChild($this->child1);
-        $this->child2 = NewInstance::of(Node::class)->returns(['getName' => 'baz']);
+        $this->child2 = self::createStub(Node::class);
+        $this->child2->method('getName')->willReturn('baz');
         $this->dir->addChild($this->child2);
     }
 
@@ -94,17 +89,17 @@ class ContainerIteratorTestCase extends TestCase
         $switchDotFiles();
         $dirIterator = $this->dir->getIterator();
         foreach ($dirs as $dir) {
-            assertThat($dirIterator->key(), equals($this->nameOf($dir)));
-            assertTrue($dirIterator->valid());
+            self::assertSame($this->nameOf($dir), $dirIterator->key());
+            self::assertTrue($dirIterator->valid());
             if (! is_string($dir)) {
-                assertThat($dirIterator->current(), isSameAs($dir));
+                self::assertSame($dir, $dirIterator->current());
             }
 
             $dirIterator->next();
         }
 
-        assertFalse($dirIterator->valid());
-        assertNull($dirIterator->key());
-        assertNull($dirIterator->current());
+        self::assertFalse($dirIterator->valid());
+        self::assertNull($dirIterator->key());
+        self::assertNull($dirIterator->current());
     }
 }

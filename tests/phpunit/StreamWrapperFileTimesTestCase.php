@@ -16,8 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function file_get_contents;
 use function file_put_contents;
@@ -56,7 +54,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
              ->lastModified(100);
-        assertThat(filemtime($file->url()), equals($file->filemtime()));
+        self::assertSame($file->filemtime(), filemtime($file->url()));
     }
 
     #[Test]
@@ -65,7 +63,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
              ->lastAccessed(100);
-        assertThat(fileatime($file->url()), equals($file->fileatime()));
+        self::assertSame($file->fileatime(), fileatime($file->url()));
     }
 
     #[Test]
@@ -74,7 +72,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
              ->lastAttributeModified(100);
-        assertThat(filectime($file->url()), equals($file->filectime()));
+        self::assertSame($file->filectime(), filectime($file->url()));
     }
 
     #[Test]
@@ -86,9 +84,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
              ->lastAccessed(100)
              ->lastAttributeModified(100);
         fclose(fopen($file->url(), 'rb'));
-        assertThat(fileatime($file->url()), equals(time(), 2));
-        assertThat(filemtime($file->url()), equals(100));
-        assertThat(filectime($file->url()), equals(100));
+        self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
+        self::assertSame(100, filemtime($file->url()));
+        self::assertSame(100, filectime($file->url()));
     }
 
     #[Test]
@@ -100,9 +98,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
              ->lastAccessed(100)
              ->lastAttributeModified(100);
         file_get_contents($file->url());
-        assertThat(fileatime($file->url()), equals(time(), 2));
-        assertThat(filemtime($file->url()), equals(100));
-        assertThat(filectime($file->url()), equals(100));
+        self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
+        self::assertSame(100, filemtime($file->url()));
+        self::assertSame(100, filectime($file->url()));
     }
 
     #[Test]
@@ -114,9 +112,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
              ->lastAccessed(100)
              ->lastAttributeModified(100);
         fclose(fopen($file->url(), 'wb'));
-        assertThat(fileatime($file->url()), equals(time(), 2));
-        assertThat(filemtime($file->url()), equals(time(), 2));
-        assertThat(filectime($file->url()), equals(100));
+        self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
+        self::assertEqualsWithDelta(time(), filemtime($file->url()), 2);
+        self::assertSame(100, filectime($file->url()));
     }
 
     #[Test]
@@ -132,9 +130,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
         sleep(2);
         fread($fp, 1024);
         fclose($fp);
-        assertThat(filemtime($file->url()), equals(100));
-        assertThat(fileatime($file->url()), equals($openTime + 2, 1));
-        assertThat(filectime($file->url()), equals(100));
+        self::assertSame(100, filemtime($file->url()));
+        self::assertEqualsWithDelta($openTime + 2, fileatime($file->url()), 1);
+        self::assertSame(100, filectime($file->url()));
     }
 
     #[Test]
@@ -150,9 +148,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
         sleep(2);
         fwrite($fp, 'test');
         fclose($fp);
-        assertThat(filemtime($file->url()), equals($openTime + 2, 1));
-        assertThat(fileatime($file->url()), equals($openTime, 1));
-        assertThat(filectime($file->url()), equals(100));
+        self::assertEqualsWithDelta($openTime + 2, filemtime($file->url()), 1);
+        self::assertEqualsWithDelta($openTime, fileatime($file->url()), 1);
+        self::assertSame(100, filectime($file->url()));
     }
 
     #[Test]
@@ -160,9 +158,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $url = VfsStream::url('root/foo.txt');
         file_put_contents($url, 'test');
-        assertThat(filemtime($url), equals(time(), 1));
-        assertThat(fileatime($url), equals(filectime($url)));
-        assertThat(fileatime($url), equals(filemtime($url)));
+        self::assertEqualsWithDelta(time(), filemtime($url), 1);
+        self::assertSame(filectime($url), fileatime($url));
+        self::assertSame(filemtime($url), fileatime($url));
     }
 
     #[Test]
@@ -170,9 +168,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $url = VfsStream::url('root/foo.txt');
         file_put_contents($url, 'test');
-        assertThat($this->root->filemtime(), equals(time(), 1));
-        assertThat($this->root->filemtime(), equals(time(), 1));
-        assertThat($this->root->fileatime(), equals(50));
+        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertSame(50, $this->root->fileatime());
     }
 
     #[Test]
@@ -187,9 +185,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
             ->lastAccessed(100)
             ->lastAttributeModified(100);
         unlink($file->url());
-        assertThat($this->root->filemtime(), equals(time(), 1));
-        assertThat($this->root->filemtime(), equals(time(), 1));
-        assertThat($this->root->fileatime(), equals(100));
+        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertSame(100, $this->root->fileatime());
     }
 
     #[Test]
@@ -210,12 +208,12 @@ class StreamWrapperFileTimesTestCase extends TestCase
             ->lastAccessed(100)
             ->lastAttributeModified(100);
         rename($file->url(), VfsStream::url('root/target/baz.txt'));
-        assertThat($source->filemtime(), equals(time(), 1));
-        assertThat($source->filectime(), equals(time(), 1));
-        assertThat($source->fileatime(), equals(100));
-        assertThat($target->filemtime(), equals(time(), 1));
-        assertThat($target->filectime(), equals(time(), 1));
-        assertThat($target->fileatime(), equals(200));
+        self::assertEqualsWithDelta(time(), $source->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $source->filectime(), 1);
+        self::assertSame(100, $source->fileatime());
+        self::assertEqualsWithDelta(time(), $target->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $target->filectime(), 1);
+        self::assertSame(200, $target->fileatime());
     }
 
     #[Test]
@@ -229,8 +227,8 @@ class StreamWrapperFileTimesTestCase extends TestCase
             ->lastAttributeModified(300);
         $target = VfsStream::url('root/target/baz.txt');
         rename($file->url(), $target);
-        assertThat(filemtime($target), equals(300));
-        assertThat(fileatime($target), equals(300));
-        assertThat(filectime($target), equals(300));
+        self::assertSame(300, filemtime($target));
+        self::assertSame(300, fileatime($target));
+        self::assertSame(300, filectime($target));
     }
 }

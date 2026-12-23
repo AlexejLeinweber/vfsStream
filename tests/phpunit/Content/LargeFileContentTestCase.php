@@ -15,9 +15,6 @@ use Alein\VfsStream\Content\LargeFileContent;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
 use function str_repeat;
 
 use const SEEK_END;
@@ -44,19 +41,19 @@ class LargeFileContentTestCase extends TestCase
     #[Test]
     public function hasSizeOriginallyGiven(): void
     {
-        assertThat($this->largeFileContent->size(), equals(100));
+        self::assertSame(100, $this->largeFileContent->size());
     }
 
     #[Test]
     public function contentIsFilledUpWithSpacesIfNoDataWritten(): void
     {
-        assertThat($this->largeFileContent->content(), equals(str_repeat(' ', 100)));
+        self::assertSame(str_repeat(' ', 100), $this->largeFileContent->content());
     }
 
     #[Test]
     public function readReturnsSpacesWhenNothingWrittenAtOffset(): void
     {
-        assertThat($this->largeFileContent->read(10), equals(str_repeat(' ', 10)));
+        self::assertSame(str_repeat(' ', 10), $this->largeFileContent->read(10));
     }
 
     #[Test]
@@ -64,30 +61,27 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->write('foobarbaz');
         $this->largeFileContent->seek(0, SEEK_SET);
-        assertThat($this->largeFileContent->read(10), equals('foobarbaz '));
+        self::assertSame('foobarbaz ', $this->largeFileContent->read(10));
     }
 
     #[Test]
     public function writeReturnsAmounfOfWrittenBytes(): void
     {
-        assertThat($this->largeFileContent->write('foobarbaz'), equals(9));
+        self::assertSame(9, $this->largeFileContent->write('foobarbaz'));
     }
 
     #[Test]
     public function writesDataAtStartWhenOffsetNotMoved(): void
     {
         $this->largeFileContent->write('foobarbaz');
-        assertThat(
-            $this->largeFileContent->content(),
-            equals('foobarbaz' . str_repeat(' ', 91)),
-        );
+        self::assertSame('foobarbaz' . str_repeat(' ', 91), $this->largeFileContent->content());
     }
 
     #[Test]
     public function writeDataAtStartDoesNotIncreaseSize(): void
     {
         $this->largeFileContent->write('foobarbaz');
-        assertThat($this->largeFileContent->size(), equals(100));
+        self::assertSame(100, $this->largeFileContent->size());
     }
 
     #[Test]
@@ -95,10 +89,7 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(50, SEEK_SET);
         $this->largeFileContent->write('foobarbaz');
-        assertThat(
-            $this->largeFileContent->content(),
-            equals(str_repeat(' ', 50) . 'foobarbaz' . str_repeat(' ', 41)),
-        );
+        self::assertSame(str_repeat(' ', 50) . 'foobarbaz' . str_repeat(' ', 41), $this->largeFileContent->content());
     }
 
     #[Test]
@@ -106,7 +97,7 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(50, SEEK_SET);
         $this->largeFileContent->write('foobarbaz');
-        assertThat($this->largeFileContent->size(), equals(100));
+        self::assertSame(100, $this->largeFileContent->size());
     }
 
     #[Test]
@@ -114,10 +105,7 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(95, SEEK_SET);
         $this->largeFileContent->write('foobarbaz');
-        assertThat(
-            $this->largeFileContent->content(),
-            equals(str_repeat(' ', 95) . 'foobarbaz'),
-        );
+        self::assertSame(str_repeat(' ', 95) . 'foobarbaz', $this->largeFileContent->content());
     }
 
     #[Test]
@@ -125,7 +113,7 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(95, SEEK_SET);
         $this->largeFileContent->write('foobarbaz');
-        assertThat($this->largeFileContent->size(), equals(104));
+        self::assertSame(104, $this->largeFileContent->size());
     }
 
     #[Test]
@@ -133,10 +121,7 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(0, SEEK_END);
         $this->largeFileContent->write('foobarbaz');
-        assertThat(
-            $this->largeFileContent->content(),
-            equals(str_repeat(' ', 100) . 'foobarbaz'),
-        );
+        self::assertSame(str_repeat(' ', 100) . 'foobarbaz', $this->largeFileContent->content());
     }
 
     #[Test]
@@ -144,14 +129,14 @@ class LargeFileContentTestCase extends TestCase
     {
         $this->largeFileContent->seek(0, SEEK_END);
         $this->largeFileContent->write('foobarbaz');
-        assertThat($this->largeFileContent->size(), equals(109));
+        self::assertSame(109, $this->largeFileContent->size());
     }
 
     #[Test]
     public function truncateReducesSize(): void
     {
-        assertTrue($this->largeFileContent->truncate(50));
-        assertThat($this->largeFileContent->size(), equals(50));
+        self::assertTrue($this->largeFileContent->truncate(50));
+        self::assertSame(50, $this->largeFileContent->size());
     }
 
     #[Test]
@@ -160,27 +145,24 @@ class LargeFileContentTestCase extends TestCase
         $this->largeFileContent->seek(45, SEEK_SET);
         $this->largeFileContent->write('foobarbaz');
         $this->largeFileContent->truncate(50);
-        assertThat(
-            $this->largeFileContent->content(),
-            equals(str_repeat(' ', 45) . 'fooba'),
-        );
+        self::assertSame(str_repeat(' ', 45) . 'fooba', $this->largeFileContent->content());
     }
 
     #[Test]
     public function createInstanceWithKilobytes(): void
     {
-        assertThat(LargeFileContent::withKilobytes(100)->size(), equals(100 * 1024));
+        self::assertSame(100 * 1024, LargeFileContent::withKilobytes(100)->size());
     }
 
     #[Test]
     public function createInstanceWithMegabytes(): void
     {
-        assertThat(LargeFileContent::withMegabytes(100)->size(), equals(100 * 1024 * 1024));
+        self::assertSame(100 * 1024 * 1024, LargeFileContent::withMegabytes(100)->size());
     }
 
     #[Test]
     public function createInstanceWithGigabytes(): void
     {
-        assertThat(LargeFileContent::withGigabytes(100)->size(), equals(100 * 1024 * 1024 * 1024));
+        self::assertSame(100 * 1024 * 1024 * 1024, LargeFileContent::withGigabytes(100)->size());
     }
 }

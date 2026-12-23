@@ -16,7 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
 use function dir;
 use function fopen;
 use function rename;
@@ -38,24 +37,24 @@ class StreamWrapperWithoutRootTestCase extends TestCase
     #[Test]
     public function canNotOpenDirectory(): void
     {
-        assertFalse(@dir(VfsStream::url('foo')));
+        self::assertFalse(@dir(VfsStream::url('foo')));
     }
 
     #[Test]
     public function canNotUnlink(): void
     {
-        assertFalse(@unlink(VfsStream::url('foo')));
+        self::assertFalse(@unlink(VfsStream::url('foo')));
     }
 
     #[Test]
     public function canNotOpen(): void
     {
-        assertFalse(@fopen(VfsStream::url('foo'), 'r'));
+        self::assertFalse(@fopen(VfsStream::url('foo'), 'r'));
     }
 
     #[Test]
     public function canNotRename(): void
     {
-        assertFalse(@rename(VfsStream::url('foo'), VfsStream::url('bar')));
+        self::assertFalse(@rename(VfsStream::url('foo'), VfsStream::url('bar')));
     }
 }

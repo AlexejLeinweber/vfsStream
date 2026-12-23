@@ -16,8 +16,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
 use function file_put_contents;
 use function mkdir;
 
@@ -41,20 +39,20 @@ class VfsStreamUmaskTestCase extends TestCase
     #[Test]
     public function gettingUmaskSettingDoesNotChangeUmaskSetting(): void
     {
-        assertThat(VfsStream::umask(), equals(0000));
+        self::assertSame(0000, VfsStream::umask());
     }
 
     #[Test]
     public function changingUmaskSettingReturnsOldUmaskSetting(): void
     {
-        assertThat(VfsStream::umask(0022), equals(0000));
+        self::assertSame(0000, VfsStream::umask(0022));
     }
 
     #[Test]
     public function createFileWithDefaultUmaskSetting(): void
     {
         $file = VfsStream::newFile('foo');
-        assertThat($file->getPermissions(), equals(0666));
+        self::assertSame(0666, $file->getPermissions());
     }
 
     #[Test]
@@ -62,14 +60,14 @@ class VfsStreamUmaskTestCase extends TestCase
     {
         VfsStream::umask(0022);
         $file = VfsStream::newFile('foo');
-        assertThat($file->getPermissions(), equals(0644));
+        self::assertSame(0644, $file->getPermissions());
     }
 
     #[Test]
     public function createDirectoryWithDefaultUmaskSetting(): void
     {
         $directory = VfsStream::newDirectory('foo');
-        assertThat($directory->getPermissions(), equals(0777));
+        self::assertSame(0777, $directory->getPermissions());
     }
 
     #[Test]
@@ -77,7 +75,7 @@ class VfsStreamUmaskTestCase extends TestCase
     {
         VfsStream::umask(0022);
         $directory = VfsStream::newDirectory('foo');
-        assertThat($directory->getPermissions(), equals(0755));
+        self::assertSame(0755, $directory->getPermissions());
     }
 
     #[Test]
@@ -85,7 +83,7 @@ class VfsStreamUmaskTestCase extends TestCase
     {
         $root = VfsStream::setup();
         file_put_contents(VfsStream::url('root/newfile.txt'), 'file content');
-        assertThat($root->getChild('newfile.txt')->getPermissions(), equals(0666));
+        self::assertSame(0666, $root->getChild('newfile.txt')->getPermissions());
     }
 
     #[Test]
@@ -94,7 +92,7 @@ class VfsStreamUmaskTestCase extends TestCase
         $root = VfsStream::setup();
         VfsStream::umask(0022);
         file_put_contents(VfsStream::url('root/newfile.txt'), 'file content');
-        assertThat($root->getChild('newfile.txt')->getPermissions(), equals(0644));
+        self::assertSame(0644, $root->getChild('newfile.txt')->getPermissions());
     }
 
     #[Test]
@@ -102,7 +100,7 @@ class VfsStreamUmaskTestCase extends TestCase
     {
         $root = VfsStream::setup();
         mkdir(VfsStream::url('root/newdir'));
-        assertThat($root->getChild('newdir')->getPermissions(), equals(0777));
+        self::assertSame(0777, $root->getChild('newdir')->getPermissions());
     }
 
     #[Test]
@@ -111,7 +109,7 @@ class VfsStreamUmaskTestCase extends TestCase
         $root = VfsStream::setup();
         VfsStream::umask(0022);
         mkdir(VfsStream::url('root/newdir'));
-        assertThat($root->getChild('newdir')->getPermissions(), equals(0755));
+        self::assertSame(0755, $root->getChild('newdir')->getPermissions());
     }
 
     #[Test]
@@ -120,7 +118,7 @@ class VfsStreamUmaskTestCase extends TestCase
         $root = VfsStream::setup();
         VfsStream::umask(0022);
         mkdir(VfsStream::url('root/newdir'), 0000);
-        assertThat($root->getChild('newdir')->getPermissions(), equals(0000));
+        self::assertSame(0000, $root->getChild('newdir')->getPermissions());
     }
 
     #[Test]
@@ -129,7 +127,7 @@ class VfsStreamUmaskTestCase extends TestCase
         $root = VfsStream::setup();
         VfsStream::umask(0022);
         mkdir(VfsStream::url('root/newdir'), 0777);
-        assertThat($root->getChild('newdir')->getPermissions(), equals(0755));
+        self::assertSame(0755, $root->getChild('newdir')->getPermissions());
     }
 
     #[Test]
@@ -138,14 +136,14 @@ class VfsStreamUmaskTestCase extends TestCase
         $root = VfsStream::setup();
         VfsStream::umask(0022);
         mkdir(VfsStream::url('root/newdir'), 0700);
-        assertThat($root->getChild('newdir')->getPermissions(), equals(0700));
+        self::assertSame(0700, $root->getChild('newdir')->getPermissions());
     }
 
     #[Test]
     public function defaultUmaskSettingDoesNotInfluenceSetup(): void
     {
         $root = VfsStream::setup();
-        assertThat($root->getPermissions(), equals(0777));
+        self::assertSame(0777, $root->getPermissions());
     }
 
     #[Test]
@@ -153,6 +151,6 @@ class VfsStreamUmaskTestCase extends TestCase
     {
         VfsStream::umask(0022);
         $root = VfsStream::setup();
-        assertThat($root->getPermissions(), equals(0755));
+        self::assertSame(0755, $root->getPermissions());
     }
 }

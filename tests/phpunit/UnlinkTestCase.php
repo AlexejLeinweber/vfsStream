@@ -16,11 +16,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function clearstatcache;
 use function file_put_contents;
 use function fopen;
@@ -34,6 +29,8 @@ use function unlink;
 #[Group('unlink')]
 class UnlinkTestCase extends TestCase
 {
+    use CapturesErrors;
+
     #[Test]
     public function canUnlinkNonWritableFileFromWritableDirectory(): void
     {
@@ -41,7 +38,7 @@ class UnlinkTestCase extends TestCase
         $root = VfsStream::setup('root', null, $structure);
         $root->getChild('test_directory')->chmod(0777);
         $root->getChild('test_directory')->getChild('test.file')->chmod(0444);
-        assertTrue(@unlink(VfsStream::url('root/test_directory/test.file')));
+        self::assertTrue(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
     #[Test]
@@ -51,18 +48,20 @@ class UnlinkTestCase extends TestCase
         $root = VfsStream::setup('root', null, $structure);
         $root->getChild('test_directory')->chmod(0444);
         $root->getChild('test_directory')->getChild('test.file')->chmod(0777);
-        assertFalse(@unlink(VfsStream::url('root/test_directory/test.file')));
+        self::assertFalse(@unlink(VfsStream::url('root/test_directory/test.file')));
     }
 
     #[Test]
     public function unlinkNonExistingFileTriggersError(): void
     {
         VfsStream::setup();
-        expect(static function (): void {
-            assertFalse(unlink('vfs://root/foo.txt'));
-        })
-            ->triggers()
-            ->withMessage('unlink(vfs://root/foo.txt): No such file or directory');
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(unlink('vfs://root/foo.txt'));
+            },
+            null,
+            'unlink(vfs://root/foo.txt): No such file or directory',
+        );
     }
 
     #[Test]
@@ -82,6 +81,6 @@ class UnlinkTestCase extends TestCase
 
         $after = fstat($handle);
 
-        assertThat($after, equals($before));
+        self::assertSame($before, $after);
     }
 }

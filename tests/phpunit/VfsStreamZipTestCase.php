@@ -18,11 +18,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
-
 use const DIRECTORY_SEPARATOR;
 
 /**
@@ -31,6 +26,8 @@ use const DIRECTORY_SEPARATOR;
 #[Group('zip')]
 class VfsStreamZipTestCase extends TestCase
 {
+    use CapturesErrors;
+
     #[Test]
     #[RequiresPhpExtension('zip')]
     public function zipExtensionDoesNotSupportUserlandStreams(): void
@@ -38,20 +35,23 @@ class VfsStreamZipTestCase extends TestCase
         VfsStream::setup();
         $zip = new ZipArchive();
         if (DIRECTORY_SEPARATOR === '\\') {
-            assertThat(
-                $zip->open(VfsStream::url('root/test.zip'), ZipArchive::CREATE),
-                equals(ZipArchive::ER_READ),
-            );
+            self::assertSame(ZipArchive::ER_READ, $zip->open(VfsStream::url('root/test.zip'), ZipArchive::CREATE));
         } else {
-            assertTrue($zip->open(VfsStream::url('root/test.zip'), ZipArchive::CREATE));
-            assertTrue($zip->addFromString('testfile1.txt', "#1 This is a test string added as testfile1.txt.\n"));
-            assertTrue($zip->addFromString('testfile2.txt', "#2 This is a test string added as testfile2.txt.\n"));
+            self::assertTrue($zip->open(VfsStream::url('root/test.zip'), ZipArchive::CREATE));
+            self::assertTrue(
+                $zip->addFromString('testfile1.txt', "#1 This is a test string added as testfile1.txt.\n"),
+            );
+            self::assertTrue(
+                $zip->addFromString('testfile2.txt', "#2 This is a test string added as testfile2.txt.\n"),
+            );
             $zip->setArchiveComment('a test');
-            expect(static function () use ($zip): void {
-                $zip->close();
-            })
-              ->triggers()
-              ->withMessage('ZipArchive::close(): Failure to create temporary file: No such file or directory');
+            self::assertErrorTriggered(
+                static function () use ($zip): void {
+                    $zip->close();
+                },
+                null,
+                'ZipArchive::close(): Failure to create temporary file: No such file or directory',
+            );
         }
     }
 }

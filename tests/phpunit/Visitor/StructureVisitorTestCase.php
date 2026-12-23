@@ -16,9 +16,6 @@ use Alein\VfsStream\Visitor\StructureVisitor;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
-
 /**
  * Test for Alein\VfsStream\Visitor\StructureVisitor.
  */
@@ -34,33 +31,33 @@ class StructureVisitorTestCase extends TestCase
     #[Test]
     public function visitFileCreatesStructureForFile(): void
     {
-        assertThat(
+        self::assertSame(
+            ['foo.txt' => 'test'],
             $this->structureVisitor->visitFile(
                 VfsStream::newFile('foo.txt')->withContent('test'),
             )->getStructure(),
-            equals(['foo.txt' => 'test']),
         );
     }
 
     #[Test]
     public function visitFileCreatesStructureForBlock(): void
     {
-        assertThat(
+        self::assertSame(
+            ['[foo]' => 'test'],
             $this->structureVisitor->visitBlockDevice(
                 VfsStream::newBlock('foo')->withContent('test'),
             )->getStructure(),
-            equals(['[foo]' => 'test']),
         );
     }
 
     #[Test]
     public function visitDirectoryCreatesStructureForDirectory(): void
     {
-        assertThat(
+        self::assertSame(
+            ['baz' => []],
             $this->structureVisitor->visitDirectory(
                 VfsStream::newDirectory('baz'),
             )->getStructure(),
-            equals(['baz' => []]),
         );
     }
 
@@ -77,9 +74,6 @@ class StructureVisitorTestCase extends TestCase
             ],
         ];
         $root = VfsStream::setup('root', null, $structure['root']);
-        assertThat(
-            $this->structureVisitor->visitDirectory($root)->getStructure(),
-            equals($structure),
-        );
+        self::assertSame($structure, $this->structureVisitor->visitDirectory($root)->getStructure());
     }
 }

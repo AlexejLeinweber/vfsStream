@@ -16,11 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function file_put_contents;
 use function fopen;
@@ -31,6 +26,8 @@ use function ftruncate;
  */
 class StreamWrapperQuotaTestCase extends TestCase
 {
+    use CapturesErrors;
+
     /**
      * access to root
      */
@@ -48,26 +45,29 @@ class StreamWrapperQuotaTestCase extends TestCase
     #[Test]
     public function writeLessThanQuotaWritesEverything(): void
     {
-        assertThat(file_put_contents(VfsStream::url('root/file.txt'), '123456789'), equals(9));
-        assertThat($this->root->getChild('file.txt')->getContent(), equals('123456789'));
+        self::assertSame(9, file_put_contents(VfsStream::url('root/file.txt'), '123456789'));
+        self::assertSame('123456789', $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
     public function writeUpToQotaWritesEverything(): void
     {
-        assertThat(file_put_contents(VfsStream::url('root/file.txt'), '1234567890'), equals(10));
-        assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
+        self::assertSame(10, file_put_contents(VfsStream::url('root/file.txt'), '1234567890'));
+        self::assertSame('1234567890', $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
     public function writeMoreThanQotaWritesOnlyUpToQuota(): void
     {
-        expect(static function (): void {
-            file_put_contents(VfsStream::url('root/file.txt'), '12345678901');
-        })->triggers()
-          ->withMessage('file_put_contents(): Only 10 of 11 bytes written, possibly out of free disk space');
+        self::assertErrorTriggered(
+            static function (): void {
+                file_put_contents(VfsStream::url('root/file.txt'), '12345678901');
+            },
+            null,
+            'file_put_contents(): Only 10 of 11 bytes written, possibly out of free disk space',
+        );
 
-        assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567890'));
+        self::assertSame('1234567890', $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
@@ -76,51 +76,45 @@ class StreamWrapperQuotaTestCase extends TestCase
         VfsStream::newFile('foo.txt')
              ->withContent('foo')
              ->at(VfsStream::newDirectory('bar')->at($this->root));
-        expect(static function (): void {
-            file_put_contents(VfsStream::url('root/file.txt'), '12345678901');
-        })->triggers()
-          ->withMessage('file_put_contents(): Only 7 of 11 bytes written, possibly out of free disk space');
+        self::assertErrorTriggered(
+            static function (): void {
+                file_put_contents(VfsStream::url('root/file.txt'), '12345678901');
+            },
+            null,
+            'file_put_contents(): Only 7 of 11 bytes written, possibly out of free disk space',
+        );
 
-        assertThat($this->root->getChild('file.txt')->getContent(), equals('1234567'));
+        self::assertSame('1234567', $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
     public function truncateToLessThanQuotaWritesEverything(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
-        assertTrue(ftruncate($fp, 9));
+        self::assertTrue(ftruncate($fp, 9));
         fclose($fp);
-        assertThat($this->root->getChild('file.txt')->size(), equals(9));
-        assertThat(
-            $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertSame(9, $this->root->getChild('file.txt')->size());
+        self::assertSame("\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
     public function truncateUpToQotaWritesEverything(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
-        assertTrue(ftruncate($fp, 10));
+        self::assertTrue(ftruncate($fp, 10));
         fclose($fp);
-        assertThat($this->root->getChild('file.txt')->size(), equals(10));
-        assertThat(
-            $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertSame(10, $this->root->getChild('file.txt')->size());
+        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
     public function truncateToMoreThanQotaWritesOnlyUpToQuota(): void
     {
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
-        assertTrue(ftruncate($fp, 11));
+        self::assertTrue(ftruncate($fp, 11));
         fclose($fp);
-        assertThat($this->root->getChild('file.txt')->size(), equals(10));
-        assertThat(
-            $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertSame(10, $this->root->getChild('file.txt')->size());
+        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
@@ -131,13 +125,10 @@ class StreamWrapperQuotaTestCase extends TestCase
                  ->at(VfsStream::newDirectory('bar')
                                ->at($this->root));
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
-        assertTrue(ftruncate($fp, 11));
+        self::assertTrue(ftruncate($fp, 11));
         fclose($fp);
-        assertThat($this->root->getChild('file.txt')->size(), equals(7));
-        assertThat(
-            $this->root->getChild('file.txt')->getContent(),
-            equals("\0\0\0\0\0\0\0"),
-        );
+        self::assertSame(7, $this->root->getChild('file.txt')->size());
+        self::assertSame("\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
     }
 
     #[Test]
@@ -148,12 +139,9 @@ class StreamWrapperQuotaTestCase extends TestCase
                  ->at(VfsStream::newDirectory('bar')
                                ->at($this->root));
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
-        assertFalse(ftruncate($fp, 11));
+        self::assertFalse(ftruncate($fp, 11));
         fclose($fp);
-        assertThat($this->root->getChild('file.txt')->size(), equals(0));
-        assertThat(
-            $this->root->getChild('file.txt')->getContent(),
-            equals(''),
-        );
+        self::assertSame(0, $this->root->getChild('file.txt')->size());
+        self::assertSame('', $this->root->getChild('file.txt')->getContent());
     }
 }

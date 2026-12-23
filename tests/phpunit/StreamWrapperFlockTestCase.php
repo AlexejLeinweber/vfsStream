@@ -16,8 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertTrue;
 use function fclose;
 use function file_put_contents;
 use function flock;
@@ -49,14 +47,14 @@ class StreamWrapperFlockTestCase extends TestCase
     #[Test]
     public function fileIsNotLockedByDefault(): void
     {
-        assertFalse(VfsStream::newFile('foo.txt')->isLocked());
+        self::assertFalse(VfsStream::newFile('foo.txt')->isLocked());
     }
 
     #[Test]
     public function streamIsNotLockedByDefault(): void
     {
         file_put_contents(VfsStream::url('root/foo.txt'), 'content');
-        assertFalse($this->root->getChild('foo.txt')->isLocked());
+        self::assertFalse($this->root->getChild('foo.txt')->isLocked());
     }
 
     #[Test]
@@ -64,10 +62,10 @@ class StreamWrapperFlockTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertTrue(flock($fp, LOCK_SH));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_SH));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -76,10 +74,10 @@ class StreamWrapperFlockTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertTrue(flock($fp, LOCK_SH | LOCK_NB));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_SH | LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -88,10 +86,10 @@ class StreamWrapperFlockTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertTrue(flock($fp, LOCK_EX));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_EX));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -100,10 +98,10 @@ class StreamWrapperFlockTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertTrue(flock($fp, LOCK_EX | LOCK_NB));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_EX | LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -113,10 +111,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_EX);
-        assertTrue(flock($fp, LOCK_UN));
-        assertFalse($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_UN));
+        self::assertFalse($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -125,12 +123,12 @@ class StreamWrapperFlockTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        assertTrue(flock($fp, LOCK_UN));
-        assertFalse($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertFalse($file->hasSharedLock($fp));
-        assertFalse($file->hasExclusiveLock());
-        assertFalse($file->hasExclusiveLock($fp));
+        self::assertTrue(flock($fp, LOCK_UN));
+        self::assertFalse($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertFalse($file->hasSharedLock($fp));
+        self::assertFalse($file->hasExclusiveLock());
+        self::assertFalse($file->hasExclusiveLock($fp));
         fclose($fp);
     }
 
@@ -142,10 +140,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_SH);
         $file->lock($fp2, LOCK_SH);
-        assertTrue(flock($fp1, LOCK_UN));
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasSharedLock($fp1));
-        assertTrue($file->hasSharedLock($fp2));
+        self::assertTrue(flock($fp1, LOCK_UN));
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasSharedLock($fp1));
+        self::assertTrue($file->hasSharedLock($fp2));
         fclose($fp1);
         fclose($fp2);
     }
@@ -157,10 +155,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_SH);
-        assertTrue(flock($fp2, LOCK_UN));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp2, LOCK_UN));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp1);
         fclose($fp2);
     }
@@ -172,10 +170,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_EX);
-        assertTrue(flock($fp2, LOCK_UN));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertTrue(flock($fp2, LOCK_UN));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp1);
         fclose($fp2);
     }
@@ -186,10 +184,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_EX);
-        assertTrue(flock($fp, LOCK_UN | LOCK_NB));
-        assertFalse($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_UN | LOCK_NB));
+        self::assertFalse($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -200,12 +198,12 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_EX);
-        assertFalse(flock($fp2, LOCK_EX + LOCK_NB));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
-        assertTrue($file->hasExclusiveLock($fp1));
-        assertFalse($file->hasExclusiveLock($fp2));
+        self::assertFalse(flock($fp2, LOCK_EX + LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
+        self::assertTrue($file->hasExclusiveLock($fp1));
+        self::assertFalse($file->hasExclusiveLock($fp2));
         fclose($fp1);
         fclose($fp2);
     }
@@ -216,10 +214,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_EX);
-        assertTrue(flock($fp, LOCK_EX + LOCK_NB));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_EX + LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -230,10 +228,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_SH);
-        assertFalse(flock($fp2, LOCK_EX));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertFalse(flock($fp2, LOCK_EX));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp1);
         fclose($fp2);
     }
@@ -244,10 +242,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_SH);
-        assertTrue(flock($fp, LOCK_EX));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_EX));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -258,10 +256,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_EX);
-        assertFalse(flock($fp2, LOCK_SH + LOCK_NB));
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
+        self::assertFalse(flock($fp2, LOCK_SH + LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
         fclose($fp1);
         fclose($fp2);
     }
@@ -272,10 +270,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_EX);
-        assertTrue(flock($fp, LOCK_SH + LOCK_NB));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_SH + LOCK_NB));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -285,10 +283,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $file = VfsStream::newFile('foo.txt')->at($this->root);
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_SH);
-        assertTrue(flock($fp, LOCK_SH));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp, LOCK_SH));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp);
     }
 
@@ -299,12 +297,12 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp1 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp1, LOCK_SH);
-        assertTrue(flock($fp2, LOCK_SH));
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertTrue($file->hasSharedLock($fp1));
-        assertTrue($file->hasSharedLock($fp2));
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue(flock($fp2, LOCK_SH));
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertTrue($file->hasSharedLock($fp1));
+        self::assertTrue($file->hasSharedLock($fp2));
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp1);
         fclose($fp2);
     }
@@ -316,9 +314,9 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_EX);
         fclose($fp);
-        assertFalse($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertFalse($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
     }
 
     #[Test]
@@ -328,9 +326,9 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp, LOCK_SH);
         fclose($fp);
-        assertFalse($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertFalse($file->hasExclusiveLock());
+        self::assertFalse($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertFalse($file->hasExclusiveLock());
     }
 
     #[Test]
@@ -341,10 +339,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp2, LOCK_EX);
         fclose($fp1);
-        assertTrue($file->isLocked());
-        assertFalse($file->hasSharedLock());
-        assertTrue($file->hasExclusiveLock());
-        assertTrue($file->hasExclusiveLock($fp2));
+        self::assertTrue($file->isLocked());
+        self::assertFalse($file->hasSharedLock());
+        self::assertTrue($file->hasExclusiveLock());
+        self::assertTrue($file->hasExclusiveLock($fp2));
         fclose($fp2);
     }
 
@@ -356,10 +354,10 @@ class StreamWrapperFlockTestCase extends TestCase
         $fp2 = fopen(VfsStream::url('root/foo.txt'), 'rb');
         $file->lock($fp2, LOCK_SH);
         fclose($fp1);
-        assertTrue($file->isLocked());
-        assertTrue($file->hasSharedLock());
-        assertTrue($file->hasSharedLock($fp2));
-        assertFalse($file->hasExclusiveLock());
+        self::assertTrue($file->isLocked());
+        self::assertTrue($file->hasSharedLock());
+        self::assertTrue($file->hasSharedLock($fp2));
+        self::assertFalse($file->hasExclusiveLock());
         fclose($fp2);
     }
 }

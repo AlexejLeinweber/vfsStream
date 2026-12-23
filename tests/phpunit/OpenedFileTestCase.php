@@ -12,22 +12,16 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\Content\FileContent;
-use Alein\VfsStream\Content\StringBasedFileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
 use Alein\VfsStream\OpenedFile;
 use Alein\VfsStream\StreamWrapper;
-use bovigo\callmap\ClassProxy;
-use bovigo\callmap\NewInstance;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
-use function bovigo\assert\predicate\isSameAs;
-use function bovigo\callmap\verify;
 use function rand;
-use function strlen;
 use function uniqid;
 
 use const SEEK_CUR;
@@ -39,308 +33,265 @@ use const SEEK_SET;
  */
 class OpenedFileTestCase extends TestCase
 {
-    private OpenedFile $fixture;
-
-    private File&ClassProxy $base;
-
-    private FileContent&ClassProxy $content;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->content = NewInstance::of(StringBasedFileContent::class, ['foobarbaz']);
-        $this->base = NewInstance::of(File::class, [uniqid()]);
-        $this->base->withContent($this->content);
-
-        $this->fixture = new OpenedFile($this->base);
-    }
+    /** @var list<array{int, int}> */
+    private array $seeks = [];
 
     public function testGetBaseFile(): void
     {
-        $actual = $this->fixture->getBaseFile();
+        $base = $this->stubBase();
 
-        assertThat($actual, isSameAs($this->base));
+        self::assertSame($base, (new OpenedFile($base))->getBaseFile());
     }
 
     public function testOpenCallsBase(): void
     {
-        $this->fixture->open();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('open')->with();
 
-        verify($this->base, 'open')->wasCalledOnce();
-        verify($this->base, 'open')->receivedNothing();
+        (new OpenedFile($base))->open();
     }
 
     public function testOpenForAppendCallsBase(): void
     {
-        $this->fixture->openForAppend();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('openForAppend')->with();
 
-        verify($this->base, 'openForAppend')->wasCalledOnce();
-        verify($this->base, 'openForAppend')->receivedNothing();
+        (new OpenedFile($base))->openForAppend();
     }
 
     public function testOpenForAppendChecksPosition(): void
     {
-        $this->fixture->openForAppend();
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->openForAppend();
     }
 
     public function testOpenWithTruncateCallsBase(): void
     {
-        $this->fixture->openWithTruncate();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('openWithTruncate')->with();
 
-        verify($this->base, 'openWithTruncate')->wasCalledOnce();
-        verify($this->base, 'openWithTruncate')->receivedNothing();
+        (new OpenedFile($base))->openWithTruncate();
     }
 
     public function testOpenWithTruncateChecksPosition(): void
     {
-        $this->fixture->openWithTruncate();
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->openWithTruncate();
     }
 
     public function testReadCallsBase(): void
     {
         $bytes = rand(1, 10);
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('read')->with($bytes)->willReturn('');
 
-        $this->fixture->read($bytes);
-
-        verify($this->base, 'read')->wasCalledOnce();
-        verify($this->base, 'read')->received($bytes);
+        (new OpenedFile($base))->read($bytes);
     }
 
     public function testReadRestoresPreviousPosition(): void
     {
-        $this->fixture->read(3);
-        $this->fixture->read(6);
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 3, SEEK_SET);
+        $file->read(3);
+        $file->read(6);
+
+        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
     public function testReadChecksPosition(): void
     {
-        $this->fixture->read(rand(1, 10));
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->read(rand(1, 10));
     }
 
     public function testReadResponse(): void
     {
         $data = uniqid();
-        $this->base->returns(['read' => $data]);
+        $base = $this->stubBase();
+        $base->method('read')->willReturn($data);
 
-        $actual = $this->fixture->read(strlen($data));
-
-        assertThat($actual, equals($data));
+        self::assertSame($data, (new OpenedFile($base))->read(3));
     }
 
     public function testReadUntilEndCallsBase(): void
     {
-        $this->fixture->readUntilEnd();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('readUntilEnd')->with()->willReturn('');
 
-        verify($this->base, 'readUntilEnd')->wasCalledOnce();
-        verify($this->base, 'readUntilEnd')->receivedNothing();
+        (new OpenedFile($base))->readUntilEnd();
     }
 
     public function testReadUntilEndRestoresPreviousPosition(): void
     {
-        $this->fixture->read(3);
-        $this->fixture->readUntilEnd();
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 3, SEEK_SET);
+        $file->read(3);
+        $file->readUntilEnd();
+
+        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
     public function testReadUntilEndChecksPosition(): void
     {
-        $this->fixture->readUntilEnd();
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->readUntilEnd();
     }
 
     public function testReadUntilEndResponse(): void
     {
         $data = uniqid();
-        $this->base->returns(['readUntilEnd' => $data]);
+        $base = $this->stubBase();
+        $base->method('readUntilEnd')->willReturn($data);
 
-        $actual = $this->fixture->readUntilEnd();
-
-        assertThat($actual, equals($data));
+        self::assertSame($data, (new OpenedFile($base))->readUntilEnd());
     }
 
     public function testWriteCallsBase(): void
     {
         $data = uniqid();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('write')->with($data)->willReturn(0);
 
-        $this->fixture->write($data);
-
-        verify($this->base, 'write')->wasCalledOnce();
-        verify($this->base, 'write')->received($data);
+        (new OpenedFile($base))->write($data);
     }
 
     public function testWriteRestoresPreviousPosition(): void
     {
-        $this->fixture->write('foobar');
-        $this->fixture->write(uniqid());
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(6)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 6, SEEK_SET);
+        $file->write('foobar');
+        $file->write(uniqid());
+
+        self::assertSame([[0, SEEK_SET], [6, SEEK_SET]], $this->seeks);
     }
 
     public function testWriteChecksPosition(): void
     {
-        $this->fixture->write(uniqid());
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->write(uniqid());
     }
 
     public function testWriteResponse(): void
     {
         $bytes = rand(1, 10);
-        $this->base->returns(['write' => $bytes]);
+        $base = $this->stubBase();
+        $base->method('write')->willReturn($bytes);
 
-        $actual = $this->fixture->write(uniqid());
-
-        assertThat($actual, equals($bytes));
+        self::assertSame($bytes, (new OpenedFile($base))->write(uniqid()));
     }
 
     public function testTruncateCallsBase(): void
     {
         $bytes = rand(1, 10);
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('truncate')->with($bytes)->willReturn(true);
 
-        $this->fixture->truncate($bytes);
-
-        verify($this->base, 'truncate')->wasCalledOnce();
-        verify($this->base, 'truncate')->received($bytes);
+        (new OpenedFile($base))->truncate($bytes);
     }
 
     public function testTruncateRestoresPreviousPosition(): void
     {
-        $this->fixture->read(3);
-        $this->fixture->truncate(6);
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 3, SEEK_SET);
+        $file->read(3);
+        $file->truncate(6);
+
+        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
     public function testTruncateDoesNotCheckPosition(): void
     {
-        $this->fixture->truncate(rand(1, 10));
-
         // truncate does not move the pointer
-        verify($this->content, 'bytesRead')->wasNeverCalled();
+        (new OpenedFile($this->stubBase($this->contentExpectingNoPositionCheck())))->truncate(rand(1, 10));
     }
 
     public function testTruncateResponse(): void
     {
         $response = (bool) rand(0, 1);
-        $this->base->returns(['truncate' => $response]);
+        $base = $this->stubBase();
+        $base->method('truncate')->willReturn($response);
 
-        $actual = $this->fixture->truncate(rand(1, 10));
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->truncate(rand(1, 10)));
     }
 
     public function testEofCallsBase(): void
     {
-        $this->fixture->eof();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('eof')->with()->willReturn(false);
 
-        verify($this->base, 'eof')->wasCalledOnce();
-        verify($this->base, 'eof')->receivedNothing();
+        (new OpenedFile($base))->eof();
     }
 
     public function testEofRestoresPreviousPosition(): void
     {
-        $this->fixture->read(3);
-        $this->fixture->eof();
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 3, SEEK_SET);
+        $file->read(3);
+        $file->eof();
+
+        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
     public function testEofDoesNotCheckPosition(): void
     {
-        $this->fixture->eof();
-
         // eof does not move the pointer
-        verify($this->content, 'bytesRead')->wasNeverCalled();
+        (new OpenedFile($this->stubBase($this->contentExpectingNoPositionCheck())))->eof();
     }
 
     public function testEofResponse(): void
     {
         $response = (bool) rand(0, 1);
-        $this->base->returns(['eof' => $response]);
+        $base = $this->stubBase();
+        $base->method('eof')->willReturn($response);
 
-        $actual = $this->fixture->eof();
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->eof());
     }
 
     public function testGetBytesReadCallsBase(): void
     {
-        $this->fixture->getBytesRead();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('getBytesRead')->with()->willReturn(0);
 
-        verify($this->base, 'getBytesRead')->wasCalledOnce();
-        verify($this->base, 'getBytesRead')->receivedNothing();
+        (new OpenedFile($base))->getBytesRead();
     }
 
     public function testGetBytesReadRestoresPreviousPosition(): void
     {
-        $this->fixture->read(3);
-        $this->fixture->getBytesRead();
+        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
-        verify($this->content, 'seek')->wasCalled(2);
-        verify($this->content, 'seek')->receivedOn(1, 0, SEEK_SET);
-        verify($this->content, 'seek')->receivedOn(2, 3, SEEK_SET);
+        $file->read(3);
+        $file->getBytesRead();
+
+        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
     public function testGetBytesReadResponse(): void
     {
         $bytes = rand(1, 10);
-        $this->fixture->read($bytes);
+        $base = $this->stubBase();
+        $base->method('getBytesRead')->willReturn($bytes);
 
-        $actual = $this->fixture->getBytesRead();
-
-        assertThat($actual, equals($bytes));
+        self::assertSame($bytes, (new OpenedFile($base))->getBytesRead());
     }
 
     public function testSeekCallsBase(): void
     {
         $offset = rand(1, 10);
         $whence = rand(1, 10);
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('seek')->with($offset, $whence)->willReturn(true);
 
-        $this->fixture->seek($offset, $whence);
-
-        verify($this->base, 'seek')->wasCalledOnce();
-        verify($this->base, 'seek')->received($offset, $whence);
+        (new OpenedFile($base))->seek($offset, $whence);
     }
 
-    /** @param int[] $expected */
+    /** @param array{int, int} $expected */
     #[DataProvider('sampleSeeks')]
     public function testSeekCallsContentSeek(int $offset, int $whence, array $expected): void
     {
-        $this->base->returns(['seek' => (bool) rand(0, 1)]);
+        $content = $this->createMock(FileContent::class);
+        $content->expects(self::once())->method('seek')->with(...$expected)->willReturn(true);
+        $base = $this->stubBase($content);
+        $base->method('seek')->willReturn((bool) rand(0, 1));
 
-        $this->fixture->seek($offset, $whence);
-
-        verify($this->content, 'seek')->wasCalledOnce();
-        verify($this->content, 'seek')->received(...$expected);
+        (new OpenedFile($base))->seek($offset, $whence);
     }
 
-    /** @return mixed[] */
+    /** @return array<string, array{offset: int, whence: int, expected: array{int, int}}> */
     public static function sampleSeeks(): array
     {
         $offset = rand();
@@ -361,257 +312,282 @@ class OpenedFileTestCase extends TestCase
 
     public function testSeekDoesNotCallContentSeek(): void
     {
-        $this->base->returns(['seek' => (bool) rand(0, 1)]);
+        $content = $this->createMock(FileContent::class);
+        $content->expects(self::never())->method('seek');
+        $base = $this->stubBase($content);
+        $base->method('seek')->willReturn((bool) rand(0, 1));
 
-        $this->fixture->seek(rand(1, 10), SEEK_SET);
-
-        verify($this->content, 'seek')->wasNeverCalled();
+        (new OpenedFile($base))->seek(rand(1, 10), SEEK_SET);
     }
 
     public function testSeekChecksPosition(): void
     {
-        $this->fixture->seek(rand(1, 10), SEEK_SET);
-
-        verify($this->content, 'bytesRead')->wasCalledOnce();
-        verify($this->content, 'bytesRead')->receivedNothing();
+        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->seek(rand(1, 10), SEEK_SET);
     }
 
     public function testSeekResponse(): void
     {
         $response = (bool) rand(0, 1);
-        $this->base->returns(['seek' => $response]);
+        $base = $this->stubBase();
+        $base->method('seek')->willReturn($response);
 
-        $actual = $this->fixture->seek(rand(1, 10), SEEK_SET);
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->seek(rand(1, 10), SEEK_SET));
     }
 
     public function testSizeCallsBase(): void
     {
-        $this->fixture->size();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('size')->with()->willReturn(0);
 
-        verify($this->base, 'size')->wasCalledOnce();
-        verify($this->base, 'size')->receivedNothing();
+        (new OpenedFile($base))->size();
     }
 
     public function testSizeResponse(): void
     {
         $size = rand(1, 10);
-        $this->base->returns(['size' => $size]);
+        $base = $this->stubBase();
+        $base->method('size')->willReturn($size);
 
-        $actual = $this->fixture->size();
-
-        assertThat($actual, equals($size));
+        self::assertSame($size, (new OpenedFile($base))->size());
     }
 
     public function testLockCallsBase(): void
     {
         $resource = new StreamWrapper();
         $operation = rand();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('lock')->with($resource, $operation)->willReturn(true);
 
-        $this->fixture->lock($resource, $operation);
-
-        verify($this->base, 'lock')->wasCalledOnce();
-        verify($this->base, 'lock')->received($resource, $operation);
+        (new OpenedFile($base))->lock($resource, $operation);
     }
 
     public function testLockResponse(): void
     {
-        $resource = new StreamWrapper();
         $response = (bool) rand(0, 1);
-        $this->base->returns(['lock' => $response]);
+        $base = $this->stubBase();
+        $base->method('lock')->willReturn($response);
 
-        $actual = $this->fixture->lock($resource, rand());
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->lock(new StreamWrapper(), rand()));
     }
 
     public function testGetTypeCallsBase(): void
     {
-        $this->fixture->getType();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('getType')->with()->willReturn(ContentType::File);
 
-        verify($this->base, 'getType')->wasCalledOnce();
-        verify($this->base, 'getType')->receivedNothing();
+        (new OpenedFile($base))->getType();
     }
 
     public function testGetTypeResponse(): void
     {
-        $type = ContentType::Block;
-        $this->base->returns(['getType' => $type]);
+        $base = $this->stubBase();
+        $base->method('getType')->willReturn(ContentType::Block);
 
-        $actual = $this->fixture->getType();
-
-        assertThat($actual, equals($type));
+        self::assertSame(ContentType::Block, (new OpenedFile($base))->getType());
     }
 
     public function testFilemtimeCallsBase(): void
     {
-        $this->fixture->filemtime();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('filemtime')->with()->willReturn(0);
 
-        verify($this->base, 'filemtime')->wasCalledOnce();
-        verify($this->base, 'filemtime')->receivedNothing();
+        (new OpenedFile($base))->filemtime();
     }
 
     public function testFilemtimeResponse(): void
     {
         $time = rand(1, 10);
-        $this->base->returns(['filemtime' => $time]);
+        $base = $this->stubBase();
+        $base->method('filemtime')->willReturn($time);
 
-        $actual = $this->fixture->filemtime();
-
-        assertThat($actual, equals($time));
+        self::assertSame($time, (new OpenedFile($base))->filemtime());
     }
 
     public function testFileatimeCallsBase(): void
     {
-        $this->fixture->fileatime();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('fileatime')->with()->willReturn(0);
 
-        verify($this->base, 'fileatime')->wasCalledOnce();
-        verify($this->base, 'fileatime')->receivedNothing();
+        (new OpenedFile($base))->fileatime();
     }
 
     public function testFileatimeResponse(): void
     {
         $time = rand(1, 10);
-        $this->base->returns(['fileatime' => $time]);
+        $base = $this->stubBase();
+        $base->method('fileatime')->willReturn($time);
 
-        $actual = $this->fixture->fileatime();
-
-        assertThat($actual, equals($time));
+        self::assertSame($time, (new OpenedFile($base))->fileatime());
     }
 
     public function testFilectimeCallsBase(): void
     {
-        $this->fixture->filectime();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('filectime')->with()->willReturn(0);
 
-        verify($this->base, 'filectime')->wasCalledOnce();
-        verify($this->base, 'filectime')->receivedNothing();
+        (new OpenedFile($base))->filectime();
     }
 
     public function testFilectimeResponse(): void
     {
         $time = rand(1, 10);
-        $this->base->returns(['filectime' => $time]);
+        $base = $this->stubBase();
+        $base->method('filectime')->willReturn($time);
 
-        $actual = $this->fixture->filectime();
-
-        assertThat($actual, equals($time));
+        self::assertSame($time, (new OpenedFile($base))->filectime());
     }
 
     public function testGetPermissionsCallsBase(): void
     {
-        $this->fixture->getPermissions();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('getPermissions')->with()->willReturn(0);
 
-        verify($this->base, 'getPermissions')->wasCalledOnce();
-        verify($this->base, 'getPermissions')->receivedNothing();
+        (new OpenedFile($base))->getPermissions();
     }
 
     public function testGetPermissionsResponse(): void
     {
         $response = rand(1, 10);
-        $this->base->returns(['getPermissions' => $response]);
+        $base = $this->stubBase();
+        $base->method('getPermissions')->willReturn($response);
 
-        $actual = $this->fixture->getPermissions();
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->getPermissions());
     }
 
     public function testGetUserCallsBase(): void
     {
-        $this->fixture->getUser();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('getUser')->with()->willReturn(0);
 
-        verify($this->base, 'getUser')->wasCalledOnce();
-        verify($this->base, 'getUser')->receivedNothing();
+        (new OpenedFile($base))->getUser();
     }
 
     public function testGetUserResponse(): void
     {
         $response = rand(1, 10);
-        $this->base->returns(['getUser' => $response]);
+        $base = $this->stubBase();
+        $base->method('getUser')->willReturn($response);
 
-        $actual = $this->fixture->getUser();
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->getUser());
     }
 
     public function testGetGroupCallsBase(): void
     {
-        $this->fixture->getGroup();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('getGroup')->with()->willReturn(0);
 
-        verify($this->base, 'getGroup')->wasCalledOnce();
-        verify($this->base, 'getGroup')->receivedNothing();
+        (new OpenedFile($base))->getGroup();
     }
 
     public function testGetGroupResponse(): void
     {
         $response = rand(1, 10);
-        $this->base->returns(['getGroup' => $response]);
+        $base = $this->stubBase();
+        $base->method('getGroup')->willReturn($response);
 
-        $actual = $this->fixture->getGroup();
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->getGroup());
     }
 
     public function testIsReadableCallsBase(): void
     {
         $user = rand();
         $group = rand();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('isReadable')->with($user, $group)->willReturn(true);
 
-        $this->fixture->isReadable($user, $group);
-
-        verify($this->base, 'isReadable')->wasCalledOnce();
-        verify($this->base, 'isReadable')->received($user, $group);
+        (new OpenedFile($base))->isReadable($user, $group);
     }
 
     public function testIsReadableResponse(): void
     {
-        $response = rand(1, 10);
-        $this->base->returns(['isReadable' => $response]);
+        $response = (bool) rand(0, 1);
+        $base = $this->stubBase();
+        $base->method('isReadable')->willReturn($response);
 
-        $actual = $this->fixture->isReadable(rand(), rand());
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->isReadable(rand(), rand()));
     }
 
     public function testIsWritableCallsBase(): void
     {
         $user = rand();
         $group = rand();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('isWritable')->with($user, $group)->willReturn(true);
 
-        $this->fixture->isWritable($user, $group);
-
-        verify($this->base, 'isWritable')->wasCalledOnce();
-        verify($this->base, 'isWritable')->received($user, $group);
+        (new OpenedFile($base))->isWritable($user, $group);
     }
 
     public function testIsWritableResponse(): void
     {
-        $response = rand(1, 10);
-        $this->base->returns(['isWritable' => $response]);
+        $response = (bool) rand(0, 1);
+        $base = $this->stubBase();
+        $base->method('isWritable')->willReturn($response);
 
-        $actual = $this->fixture->isWritable(rand(), rand());
-
-        assertThat($actual, equals($response));
+        self::assertSame($response, (new OpenedFile($base))->isWritable(rand(), rand()));
     }
 
     public function testIsExecutableCallsBase(): void
     {
         $user = rand();
         $group = rand();
+        $base = $this->mockBase();
+        $base->expects(self::once())->method('isExecutable')->with($user, $group)->willReturn(true);
 
-        $this->fixture->isExecutable($user, $group);
-
-        verify($this->base, 'isExecutable')->wasCalledOnce();
-        verify($this->base, 'isExecutable')->received($user, $group);
+        (new OpenedFile($base))->isExecutable($user, $group);
     }
 
     public function testIsExecutableResponse(): void
     {
-        $response = rand(1, 10);
-        $this->base->returns(['isExecutable' => $response]);
+        $response = (bool) rand(0, 1);
+        $base = $this->stubBase();
+        $base->method('isExecutable')->willReturn($response);
 
-        $actual = $this->fixture->isExecutable(rand(), rand());
+        self::assertSame($response, (new OpenedFile($base))->isExecutable(rand(), rand()));
+    }
 
-        assertThat($actual, equals($response));
+    private function mockBase(FileContent|null $content = null): File&MockObject
+    {
+        $base = $this->createMock(File::class);
+        $base->method('getContentObject')->willReturn($content ?? self::createStub(FileContent::class));
+
+        return $base;
+    }
+
+    private function stubBase(FileContent|null $content = null): File&Stub
+    {
+        $base = self::createStub(File::class);
+        $base->method('getContentObject')->willReturn($content ?? self::createStub(FileContent::class));
+
+        return $base;
+    }
+
+    private function contentExpectingPositionCheck(): FileContent&MockObject
+    {
+        $content = $this->createMock(FileContent::class);
+        $content->expects(self::once())->method('bytesRead')->with()->willReturn(0);
+
+        return $content;
+    }
+
+    private function contentExpectingNoPositionCheck(): FileContent&MockObject
+    {
+        $content = $this->createMock(FileContent::class);
+        $content->expects(self::never())->method('bytesRead');
+
+        return $content;
+    }
+
+    /** Records every seek in $this->seeks and reports $bytesRead as position after each operation. */
+    private function contentRecordingSeeks(int $bytesRead): FileContent&Stub
+    {
+        $content = self::createStub(FileContent::class);
+        $content->method('seek')->willReturnCallback(function (int $offset, int $whence): bool {
+            $this->seeks[] = [$offset, $whence];
+
+            return true;
+        });
+        $content->method('bytesRead')->willReturn($bytesRead);
+
+        return $content;
     }
 }

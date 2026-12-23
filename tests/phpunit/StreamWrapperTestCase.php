@@ -18,19 +18,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 use function basename;
-use function bovigo\assert\assertEmptyString;
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertNull;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
-use function bovigo\assert\predicate\isExistingDirectory;
-use function bovigo\assert\predicate\isExistingFile;
-use function bovigo\assert\predicate\isNonExistingDirectory;
-use function bovigo\assert\predicate\isNonExistingFile;
-use function bovigo\assert\predicate\isNotEqualTo;
-use function bovigo\assert\predicate\isSameAs;
 use function chgrp;
 use function chmod;
 use function chown;
@@ -51,6 +38,7 @@ use function fstat;
 use function ftruncate;
 use function fwrite;
 use function is_executable;
+use function is_file;
 use function is_readable;
 use function is_writable;
 use function rename;
@@ -71,6 +59,8 @@ use const PHP_OS;
  */
 class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 {
+    use CapturesErrors;
+
     /**
      * ensure that a call to StreamWrapper::register() resets the stream
      *
@@ -81,7 +71,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         VfsStream::setup();
         StreamWrapper::register();
-        assertNull(StreamWrapper::getRoot());
+        self::assertNull(StreamWrapper::getRoot());
     }
 
     #[Test]
@@ -89,32 +79,32 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         StreamWrapper::register();
         $root = VfsStream::newDirectory('root');
-        assertThat(StreamWrapper::setRoot($root), isSameAs($root));
+        self::assertSame($root, StreamWrapper::setRoot($root));
     }
 
     #[Test]
     public function filesizeOfDirectoryIsZero(): void
     {
-        assertThat(filesize($this->root->url()), equals(0));
+        self::assertSame(0, filesize($this->root->url()));
     }
 
     #[Test]
     public function filesizeOfFile(): void
     {
-        assertThat(filesize($this->fileInSubdir->url()), equals(6));
+        self::assertSame(6, filesize($this->fileInSubdir->url()));
     }
 
     #[Test]
     #[DataProvider('elements')]
     public function file_existsReturnsTrueForAllExistingFilesAndDirectories(string $element): void
     {
-        assertTrue(file_exists($this->$element->url()));
+        self::assertTrue(file_exists($this->$element->url()));
     }
 
     #[Test]
     public function file_existsReturnsFalseForNonExistingFiles(): void
     {
-        assertFalse(file_exists($this->root->url() . '/doesNotExist'));
+        self::assertFalse(file_exists($this->root->url() . '/doesNotExist'));
     }
 
     #[Test]
@@ -123,38 +113,35 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         $this->root->lastModified(100)
             ->lastAccessed(100)
             ->lastAttributeModified(100);
-        assertThat(filemtime($this->root->url()), equals(100));
-        assertThat(filemtime($this->root->url() . '/.'), equals(100));
+        self::assertSame(100, filemtime($this->root->url()));
+        self::assertSame(100, filemtime($this->root->url() . '/.'));
     }
 
     #[Test]
     public function unlinkRemovesFiles(): void
     {
-        assertTrue(unlink($this->fileInRoot->url()));
-        assertFalse(file_exists($this->fileInRoot->url())); // make sure statcache was cleared
-        assertFalse($this->root->hasChild('file2'));
+        self::assertTrue(unlink($this->fileInRoot->url()));
+        self::assertFalse(file_exists($this->fileInRoot->url())); // make sure statcache was cleared
+        self::assertFalse($this->root->hasChild('file2'));
     }
 
     #[Test]
     public function unlinkReturnsFalseWhenFileDoesNotExist(): void
     {
-        assertFalse(@unlink(VfsStream::url('root.blubb2')));
+        self::assertFalse(@unlink(VfsStream::url('root.blubb2')));
     }
 
     #[Test]
     public function unlinkReturnsFalseWhenFileDoesNotExistAndFileWithSameNameExistsInRoot(): void
     {
         VfsStream::setup()->addChild(VfsStream::newFile('foo.blubb'));
-        assertFalse(@unlink(VfsStream::url('foo.blubb')));
+        self::assertFalse(@unlink(VfsStream::url('foo.blubb')));
     }
 
     #[Test]
     public function dirnameReturnsDirectoryPath(): void
     {
-        assertThat(
-            dirname($this->fileInSubdir->url()),
-            equals($this->subdir->url()),
-        );
+        self::assertSame($this->subdir->url(), dirname($this->fileInSubdir->url()));
     }
 
     /**
@@ -163,10 +150,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function dirnameForNonExistingPathDoesNotWork(): void
     {
-        assertThat(
-            dirname(VfsStream::url('doesNotExist')),
-            equals('vfs:'), // should be '.'
-        );
+        // should be '.'
+        self::assertSame('vfs:', dirname(VfsStream::url('doesNotExist')));
     }
 
     /** @return string[][] */
@@ -183,15 +168,15 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('basenames')]
     public function basename(string $path, string $basename): void
     {
-        assertThat(basename($path), equals($basename));
+        self::assertSame($basename, basename($path));
     }
 
     #[Test]
     #[DataProvider('elements')]
     public function is_readable(string $element): void
     {
-        assertTrue(is_readable($this->$element->url()));
-        assertTrue(is_readable($this->$element->url() . '/.'));
+        self::assertTrue(is_readable($this->$element->url()));
+        self::assertTrue(is_readable($this->$element->url() . '/.'));
     }
 
     #[Test]
@@ -199,13 +184,13 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function isNotReadableWithoutReadPermissions(string $element): void
     {
         $this->$element->chmod(0222);
-        assertFalse(is_readable($this->$element->url()));
+        self::assertFalse(is_readable($this->$element->url()));
     }
 
     #[Test]
     public function nonExistingIsNotReadable(): void
     {
-        assertFalse(is_readable(VfsStream::url('doesNotExist')));
+        self::assertFalse(is_readable(VfsStream::url('doesNotExist')));
     }
 
     #[Test]
@@ -222,9 +207,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         if (stripos(PHP_OS, 'WIN') === 0) {
             // Windows does not honor the group/other perms
-            assertTrue($actual);
+            self::assertTrue($actual);
         } else {
-            assertFalse($actual);
+            self::assertFalse($actual);
         }
     }
 
@@ -240,15 +225,15 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         $actual = is_readable($this->fileInRoot->url());
 
-        assertTrue($actual);
+        self::assertTrue($actual);
     }
 
     #[Test]
     #[DataProvider('elements')]
     public function is_writable(string $element): void
     {
-        assertTrue(is_writable($this->$element->url()));
-        assertTrue(is_writable($this->$element->url() . '/.'));
+        self::assertTrue(is_writable($this->$element->url()));
+        self::assertTrue(is_writable($this->$element->url() . '/.'));
     }
 
     #[Test]
@@ -256,13 +241,13 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function isNotWritableWithoutWritePermissions(string $element): void
     {
         $this->$element->chmod(0444);
-        assertFalse(is_writable($this->$element->url()));
+        self::assertFalse(is_writable($this->$element->url()));
     }
 
     #[Test]
     public function nonExistingIsNotWritable(): void
     {
-        assertFalse(is_writable(VfsStream::url('doesNotExist')));
+        self::assertFalse(is_writable(VfsStream::url('doesNotExist')));
     }
 
     #[Test]
@@ -279,9 +264,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         if (stripos(PHP_OS, 'WIN') === 0) {
             // Windows does not honor the group/other perms
-            assertTrue($actual);
+            self::assertTrue($actual);
         } else {
-            assertFalse($actual);
+            self::assertFalse($actual);
         }
     }
 
@@ -297,26 +282,26 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         $actual = is_writable($this->fileInRoot->url());
 
-        assertTrue($actual);
+        self::assertTrue($actual);
     }
 
     #[Test]
     public function nonExistingIsNotExecutable(): void
     {
-        assertFalse(is_executable(VfsStream::url('doesNotExist')));
+        self::assertFalse(is_executable(VfsStream::url('doesNotExist')));
     }
 
     #[Test]
     public function isNotExecutableByDefault(): void
     {
-        assertFalse(is_executable($this->fileInSubdir->url()));
+        self::assertFalse(is_executable($this->fileInSubdir->url()));
     }
 
     #[Test]
     public function isExecutableWithCorrectPermission(): void
     {
         $this->fileInSubdir->chmod(0766);
-        assertTrue(is_executable($this->fileInSubdir->url()));
+        self::assertTrue(is_executable($this->fileInSubdir->url()));
     }
 
     #[Test]
@@ -333,9 +318,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         if (stripos(PHP_OS, 'WIN') === 0) {
             // Windows does not honor the group/other perms
-            assertTrue($actual);
+            self::assertTrue($actual);
         } else {
-            assertFalse($actual);
+            self::assertFalse($actual);
         }
     }
 
@@ -351,24 +336,25 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
 
         $actual = is_executable($this->fileInRoot->url());
 
-        assertTrue($actual);
+        self::assertTrue($actual);
     }
 
     #[Test]
     public function directoriesAreSometimesExecutable(): void
     {
         $this->root->chmod(0766);
-        assertTrue(is_executable($this->root->url()));
-        assertTrue(is_executable($this->root->url() . '/.'));
+        self::assertTrue(is_executable($this->root->url()));
+        self::assertTrue(is_executable($this->root->url() . '/.'));
     }
 
     #[Test]
-    #[DataProvider('elements')]
+    #[DataProvider('elementsWithPermissions')]
     #[Group('permissions')]
     public function filePermissionsAreReturned(string $element, int $permissions): void
     {
-        assertThat(decoct(fileperms($this->$element->url())), equals($permissions));
-        assertThat(decoct(fileperms($this->$element->url() . '/.')), equals($permissions));
+        // decoct() returns a string, the data provider gives the digits as int
+        self::assertEquals($permissions, decoct(fileperms($this->$element->url())));
+        self::assertEquals($permissions, decoct(fileperms($this->$element->url() . '/.')));
     }
 
     #[Test]
@@ -376,33 +362,33 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function filePermissionsCanBeChanged(): void
     {
         $this->root->chmod(0755);
-        assertThat(decoct(fileperms($this->root->url())), equals(40755));
+        self::assertSame('40755', decoct(fileperms($this->root->url())));
     }
 
     #[Test]
     #[Group('permissions')]
     public function chmodModifiesPermissions(): void
     {
-        assertTrue(chmod($this->root->url(), 0755));
-        assertThat(decoct(fileperms($this->root->url())), equals(40755));
+        self::assertTrue(chmod($this->root->url(), 0755));
+        self::assertSame('40755', decoct(fileperms($this->root->url())));
     }
 
     #[Test]
     #[Group('permissions')]
     public function chownChangesUser(): void
     {
-        assertTrue(chown($this->root->url(), VfsStream::OWNER_USER_1));
-        assertThat(fileowner($this->root->url()), equals(VfsStream::OWNER_USER_1));
-        assertThat(fileowner($this->root->url() . '/.'), equals(VfsStream::OWNER_USER_1));
+        self::assertTrue(chown($this->root->url(), VfsStream::OWNER_USER_1));
+        self::assertSame(VfsStream::OWNER_USER_1, fileowner($this->root->url()));
+        self::assertSame(VfsStream::OWNER_USER_1, fileowner($this->root->url() . '/.'));
     }
 
     #[Test]
     #[Group('permissions')]
     public function chgrpChangesGroup(): void
     {
-        assertTrue(chgrp($this->root->url(), VfsStream::GROUP_USER_1));
-        assertThat(filegroup($this->root->url()), equals(VfsStream::GROUP_USER_1));
-        assertThat(filegroup($this->root->url() . '/.'), equals(VfsStream::GROUP_USER_1));
+        self::assertTrue(chgrp($this->root->url(), VfsStream::GROUP_USER_1));
+        self::assertSame(VfsStream::GROUP_USER_1, filegroup($this->root->url()));
+        self::assertSame(VfsStream::GROUP_USER_1, filegroup($this->root->url() . '/.'));
     }
 
     /** @return string[][] */
@@ -419,9 +405,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('targets')]
     public function renameDirectory(string $source, string $target): void
     {
-        assertTrue(rename($source, $target));
-        assertThat($target, isExistingDirectory());
-        assertThat($source, isNonExistingDirectory());
+        self::assertTrue(rename($source, $target));
+        self::assertDirectoryExists($target);
+        self::assertDirectoryDoesNotExist($source);
     }
 
     #[Test]
@@ -429,9 +415,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         // move root/subdir to root/file2
         $oldURL = $this->subdir->url();
-        assertTrue(rename($oldURL, $this->fileInRoot->url()));
-        assertThat(VfsStream::url('root/file2/file1'), isExistingFile());
-        assertThat($oldURL, isNonExistingDirectory());
+        self::assertTrue(rename($oldURL, $this->fileInRoot->url()));
+        self::assertTrue(is_file(VfsStream::url('root/file2/file1')));
+        self::assertDirectoryDoesNotExist($oldURL);
     }
 
     #[Test]
@@ -440,11 +426,14 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         // root/file2 is a file, so it can not be turned into a directory
         $oldURL = $this->fileInSubdir->url();
         $baz3URL = VfsStream::url('root/file2/baz3');
-        expect(function () use ($baz3URL): void {
-            assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
-        })->triggers(E_USER_WARNING)
-          ->after($baz3URL, isNonExistingFile())
-          ->after($oldURL, isExistingFile());
+        self::assertErrorTriggered(
+            function () use ($baz3URL): void {
+                self::assertFalse(rename($this->fileInSubdir->url(), $baz3URL));
+            },
+            E_USER_WARNING,
+        );
+        self::assertFileDoesNotExist($baz3URL);
+        self::assertTrue(is_file($oldURL));
     }
 
     #[Test]
@@ -453,40 +442,46 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         // move root/subdir/file1 to root/baz3
         $oldURL = $this->fileInSubdir->url();
         $baz3URL = VfsStream::url('root/baz3');
-        assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
-        assertThat($baz3URL, isExistingFile());
-        assertThat($oldURL, isNonExistingFile());
+        self::assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
+        self::assertTrue(is_file($baz3URL));
+        self::assertFileDoesNotExist($oldURL);
     }
 
     #[Test]
     public function moveFileToAnotherDirectoryDoesNotChangeExistingDirectory(): void
     {
         // move root/subdir/file1 to root/baz3
-        assertTrue(rename($this->fileInSubdir->url(), $this->root->url() . '/baz3'));
-        assertThat($this->subdir->url(), isExistingDirectory());
+        self::assertTrue(rename($this->fileInSubdir->url(), $this->root->url() . '/baz3'));
+        self::assertDirectoryExists($this->subdir->url());
     }
 
     #[Test]
     public function renameNonExistingFileTriggersWarning(): void
     {
-        expect(function (): void {
-            rename(VfsStream::url('doesNotExist'), $this->fileInSubdir->url());
-        })->triggers(E_USER_WARNING);
+        self::assertErrorTriggered(
+            function (): void {
+                rename(VfsStream::url('doesNotExist'), $this->fileInSubdir->url());
+            },
+            E_USER_WARNING,
+        );
     }
 
     #[Test]
     public function renameIntoNonExistingDirectoryTriggersWarning(): void
     {
-        expect(function (): void {
-            rename($this->fileInSubdir->url(), VfsStream::url('root/doesNotExist/file2'));
-        })->triggers(E_USER_WARNING);
+        self::assertErrorTriggered(
+            function (): void {
+                rename($this->fileInSubdir->url(), VfsStream::url('root/doesNotExist/file2'));
+            },
+            E_USER_WARNING,
+        );
     }
 
     #[Test]
     public function statAndFstatReturnSameResult(): void
     {
         $fp = fopen($this->fileInRoot->url(), 'r');
-        assertThat(stat($this->fileInRoot->url()), equals(fstat($fp)));
+        self::assertSame(fstat($fp), stat($this->fileInRoot->url()));
         fclose($fp);
     }
 
@@ -496,9 +491,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         $this->fileInRoot->lastModified(400)
             ->lastAccessed(400)
             ->lastAttributeModified(400);
-        assertThat(
-            stat($this->fileInRoot->url()),
-            equals([
+        self::assertSame(
+            [
                 0 => 0,
                 1 => spl_object_id($this->fileInRoot),
                 2 => 0100666,
@@ -525,7 +519,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'ctime' => 400,
                 'blksize' => -1,
                 'blocks' => -1,
-            ]),
+            ],
+            stat($this->fileInRoot->url()),
         );
     }
 
@@ -535,9 +530,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         $this->root->lastModified(100)
             ->lastAccessed(100)
             ->lastAttributeModified(100);
-        assertThat(
-            stat($this->root->url()),
-            equals([
+        self::assertSame(
+            [
                 0 => 0,
                 1 => spl_object_id($this->root),
                 2 => 0040777,
@@ -564,7 +558,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'ctime' => 100,
                 'blksize' => -1,
                 'blocks' => -1,
-            ]),
+            ],
+            stat($this->root->url()),
         );
     }
 
@@ -574,9 +569,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         $this->root->lastModified(100)
           ->lastAccessed(100)
           ->lastAttributeModified(100);
-        assertThat(
-            stat($this->root->url() . '/.'),
-            equals([
+        self::assertSame(
+            [
                 0 => 0,
                 1 => spl_object_id($this->root),
                 2 => 0040777,
@@ -603,7 +597,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'ctime' => 100,
                 'blksize' => -1,
                 'blocks' => -1,
-            ]),
+            ],
+            stat($this->root->url() . '/.'),
         );
     }
 
@@ -611,17 +606,20 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function openFileWithoutDirectory(): void
     {
         StreamWrapper::register();
-        expect(static function (): void {
-            assertFalse(file_get_contents(VfsStream::url('file.txt')));
-        })->triggers(E_WARNING);
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(file_get_contents(VfsStream::url('file.txt')));
+            },
+            E_WARNING,
+        );
     }
 
     #[Test]
     public function truncateRemovesSuperflouosContent(): void
     {
         $handle = fopen($this->fileInSubdir->url(), 'r+');
-        assertTrue(ftruncate($handle, 0));
-        assertEmptyString(file_get_contents($this->fileInSubdir->url()));
+        self::assertTrue(ftruncate($handle, 0));
+        self::assertSame('', file_get_contents($this->fileInSubdir->url()));
         fclose($handle);
     }
 
@@ -629,55 +627,60 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function truncateToGreaterSizeAddsZeroBytes(): void
     {
         $handle = fopen($this->fileInSubdir->url(), 'r+');
-        assertTrue(ftruncate($handle, 25));
+        self::assertTrue(ftruncate($handle, 25));
         fclose($handle);
-        assertThat(
-            file_get_contents($this->fileInSubdir->url()),
-            equals("file 1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertSame("file 1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0", file_get_contents($this->fileInSubdir->url()));
     }
 
     #[Test]
     public function touchCreatesNonExistingFile(): void
     {
-        assertTrue(touch($this->root->url() . '/new.txt'));
-        assertTrue($this->root->hasChild('new.txt'));
+        self::assertTrue(touch($this->root->url() . '/new.txt'));
+        self::assertTrue($this->root->hasChild('new.txt'));
     }
 
     #[Test]
     public function touchChangesAccessAndModificationTimeForFile(): void
     {
-        assertTrue(touch($this->fileInSubdir->url(), 303, 313));
-        assertThat($this->fileInSubdir->filemtime(), equals(303));
-        assertThat($this->fileInSubdir->fileatime(), equals(313));
+        self::assertTrue(touch($this->fileInSubdir->url(), 303, 313));
+        self::assertSame(303, $this->fileInSubdir->filemtime());
+        self::assertSame(313, $this->fileInSubdir->fileatime());
     }
 
     #[Test]
     public function touchChangesTimesToCurrentTimestampWhenNoTimesGiven(): void
     {
-        assertTrue(touch($this->fileInSubdir->url()));
-        assertThat($this->fileInSubdir->filemtime(), equals(time(), 1));
-        assertThat($this->fileInSubdir->fileatime(), equals(time(), 1));
+        self::assertTrue(touch($this->fileInSubdir->url()));
+        self::assertEqualsWithDelta(time(), $this->fileInSubdir->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $this->fileInSubdir->fileatime(), 1);
     }
 
     #[Test]
     public function touchWithModifiedTimeChangesAccessAndModifiedTime(): void
     {
-        assertTrue(touch($this->fileInSubdir->url(), 303));
-        assertThat($this->fileInSubdir->filemtime(), equals(303));
-        assertThat($this->fileInSubdir->fileatime(), equals(303));
+        self::assertTrue(touch($this->fileInSubdir->url(), 303));
+        self::assertSame(303, $this->fileInSubdir->filemtime());
+        self::assertSame(303, $this->fileInSubdir->fileatime());
     }
 
     #[Test]
     public function touchChangesAccessAndModificationTimeForDirectory(): void
     {
-        assertTrue(touch($this->root->url(), 303, 313));
-        assertThat($this->root->filemtime(), equals(303));
-        assertThat($this->root->fileatime(), equals(313));
+        self::assertTrue(touch($this->root->url(), 303, 313));
+        self::assertSame(303, $this->root->filemtime());
+        self::assertSame(313, $this->root->fileatime());
     }
 
-    /** @return mixed[][] */
-    public static function elements(): array
+    /** @return iterable<array{string}> */
+    public static function elements(): iterable
+    {
+        foreach (self::elementsWithPermissions() as [$element]) {
+            yield [$element];
+        }
+    }
+
+    /** @return array<array{string, int}> */
+    public static function elementsWithPermissions(): array
     {
         return [
             ['root', 40777],
@@ -691,7 +694,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('elements')]
     public function pathesAreCorrectlySet(string $element): void
     {
-        assertThat($this->$element->path(), equals(VfsStream::path($this->$element->url())));
+        self::assertSame(VfsStream::path($this->$element->url()), $this->$element->path());
     }
 
     #[Test]
@@ -699,8 +702,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         $baz3URL = VfsStream::url('root/baz3');
         // move root/subdir/file1 to root/baz3
-        assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
-        assertThat($this->fileInSubdir->path(), equals(VfsStream::path($baz3URL)));
+        self::assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
+        self::assertSame(VfsStream::path($baz3URL), $this->fileInSubdir->path());
     }
 
     #[Test]
@@ -708,17 +711,17 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         $baz3URL = VfsStream::url('root/baz3');
         // move root/subdir/file1 to root/baz3
-        assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
-        assertThat($this->fileInSubdir->url(), equals($baz3URL));
+        self::assertTrue(rename($this->fileInSubdir->url(), $baz3URL));
+        self::assertSame($baz3URL, $this->fileInSubdir->url());
     }
 
     #[Test]
     public function fileCopy(): void
     {
         $baz3URL = VfsStream::url('root/baz3');
-        assertTrue(copy($this->fileInSubdir->url(), $baz3URL));
-        assertTrue($this->root->hasChild('baz3'));
-        assertThat($baz3URL, isNotEqualTo($this->fileInSubdir->url()));
+        self::assertTrue(copy($this->fileInSubdir->url(), $baz3URL));
+        self::assertTrue($this->root->hasChild('baz3'));
+        self::assertNotEquals($this->fileInSubdir->url(), $baz3URL);
     }
 
     #[Test]
@@ -730,8 +733,8 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         $fp1 = fopen($this->fileInSubdir->url(), 'rb');
         $fp2 = fopen($this->fileInSubdir->url(), 'rb');
 
-        assertThat(fread($fp1, 4096), equals($content));
-        assertThat(fread($fp2, 4096), equals($content));
+        self::assertSame($content, fread($fp1, 4096));
+        self::assertSame($content, fread($fp2, 4096));
 
         fclose($fp1);
         fclose($fp2);
@@ -753,6 +756,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         fclose($fp1);
         fclose($fp2);
 
-        assertThat(file_get_contents($url), equals($contentB . $contentA));
+        self::assertSame($contentB . $contentA, file_get_contents($url));
     }
 }

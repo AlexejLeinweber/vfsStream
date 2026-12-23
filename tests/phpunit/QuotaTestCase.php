@@ -15,11 +15,6 @@ use Alein\VfsStream\Quota;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
-
 /**
  * Test for Alein\VfsStream\Quota.
  */
@@ -41,36 +36,36 @@ class QuotaTestCase extends TestCase
     #[Test]
     public function unlimitedQuotaIsNotLimited(): void
     {
-        assertFalse(Quota::unlimited()->isLimited());
+        self::assertFalse(Quota::unlimited()->isLimited());
     }
 
     #[Test]
     public function limitedQuotaIsLimited(): void
     {
-        assertTrue($this->quota->isLimited());
+        self::assertTrue($this->quota->isLimited());
     }
 
     #[Test]
     public function unlimitedQuotaHasAlwaysSpaceLeft(): void
     {
-        assertThat(Quota::unlimited()->spaceLeft(303), equals(303));
+        self::assertSame(303, Quota::unlimited()->spaceLeft(303));
     }
 
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsLargerThanQuota(): void
     {
-        assertThat($this->quota->spaceLeft(11), equals(0));
+        self::assertSame(0, $this->quota->spaceLeft(11));
     }
 
     #[Test]
     public function hasNoSpaceLeftWhenUsedSpaceIsEqualToQuota(): void
     {
-        assertThat($this->quota->spaceLeft(10), equals(0));
+        self::assertSame(0, $this->quota->spaceLeft(10));
     }
 
     #[Test]
     public function hasSpaceLeftWhenUsedSpaceIsLowerThanQuota(): void
     {
-        assertThat($this->quota->spaceLeft(9), equals(1));
+        self::assertSame(1, $this->quota->spaceLeft(9));
     }
 }

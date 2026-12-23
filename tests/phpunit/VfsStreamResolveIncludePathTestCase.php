@@ -15,9 +15,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
 use function file_put_contents;
 use function get_include_path;
 use function mkdir;
@@ -50,15 +47,12 @@ class VfsStreamResolveIncludePathTestCase extends TestCase
     public function knownFileCanBeResolved(): void
     {
         file_put_contents('vfs://root/a/path/knownFile.php', '<?php ?>');
-        assertThat(
-            stream_resolve_include_path('path/knownFile.php'),
-            equals('vfs://root/a/path/knownFile.php'),
-        );
+        self::assertSame('vfs://root/a/path/knownFile.php', stream_resolve_include_path('path/knownFile.php'));
     }
 
     #[Test]
     public function unknownFileCanNotBeResolvedYieldsFalse(): void
     {
-        assertFalse(@stream_resolve_include_path('path/unknownFile.php'));
+        self::assertFalse(@stream_resolve_include_path('path/unknownFile.php'));
     }
 }

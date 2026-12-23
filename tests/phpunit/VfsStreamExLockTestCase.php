@@ -16,9 +16,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function file_get_contents;
 use function file_put_contents;
@@ -35,6 +32,8 @@ use const LOCK_UN;
 #[Group('lock_fpc')]
 class VfsStreamExLockTestCase extends TestCase
 {
+    use CapturesErrors;
+
     /**
      * set up test environment
      */
@@ -52,10 +51,13 @@ class VfsStreamExLockTestCase extends TestCase
     #[Test]
     public function filePutContentsWithLockShouldReportError(): void
     {
-        expect(static function (): void {
-            file_put_contents(VfsStream::url('root/testfile'), "some string\n", LOCK_EX);
-        })->triggers()
-          ->withMessage('file_put_contents(): Exclusive locks may only be set for regular files');
+        self::assertErrorTriggered(
+            static function (): void {
+                file_put_contents(VfsStream::url('root/testfile'), "some string\n", LOCK_EX);
+            },
+            null,
+            'file_put_contents(): Exclusive locks may only be set for regular files',
+        );
     }
 
     #[Test]
@@ -66,9 +68,6 @@ class VfsStreamExLockTestCase extends TestCase
         fwrite($fp, "another string\n");
         flock($fp, LOCK_UN);
         fclose($fp);
-        assertThat(
-            file_get_contents(VfsStream::url('root/testfile')),
-            equals("another string\n"),
-        );
+        self::assertSame("another string\n", file_get_contents(VfsStream::url('root/testfile')));
     }
 }

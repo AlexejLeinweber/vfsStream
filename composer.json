@@ -25,9 +25,7 @@
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",
         "doctrine/coding-standard": "^14.0",
-        "bovigo/callmap": "^8.0",
-        "bovigo/assert": "^8.0",
-        "phpunit/phpunit": "^11.5.44",
+        "phpunit/phpunit": "^13.5",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-deprecation-rules": "^2.0",

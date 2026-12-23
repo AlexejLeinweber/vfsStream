@@ -14,11 +14,9 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
-use bovigo\callmap\NewInstance;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\expect;
 use function in_array;
 use function stream_get_wrappers;
 use function stream_wrapper_register;
@@ -63,11 +61,10 @@ class StreamWrapperAlreadyRegisteredTestCase extends TestCase
         TestStreamWrapper::unregister();
         stream_wrapper_register(
             VfsStream::SCHEME,
-            NewInstance::classname(StreamWrapper::class),
+            ForeignStreamWrapper::class,
         );
-        expect(static function (): void {
-            StreamWrapper::register();
-        })
-          ->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        StreamWrapper::register();
     }
 }

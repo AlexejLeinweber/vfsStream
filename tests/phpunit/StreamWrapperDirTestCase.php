@@ -17,15 +17,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertNotNull;
-use function bovigo\assert\assertNull;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
-use function bovigo\assert\predicate\isExistingDirectory;
-use function bovigo\assert\predicate\isSameAs;
 use function dir;
 use function file_exists;
 use function file_get_contents;
@@ -43,6 +34,8 @@ use const E_USER_WARNING;
  */
 class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
 {
+    use CapturesErrors;
+
     /** @return string[][] */
     public static function newRoots(): array
     {
@@ -56,32 +49,32 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('newRoots')]
     public function mkdirDoesNotOverwriteExistingRoot(string $newRoot): void
     {
-        assertFalse(mkdir(VfsStream::url($newRoot), 0777, true));
-        assertThat(StreamWrapper::getRoot(), isSameAs($this->root));
+        self::assertFalse(mkdir(VfsStream::url($newRoot), 0777, true));
+        self::assertSame($this->root, StreamWrapper::getRoot());
     }
 
     #[Test]
     #[Group('permissions')]
     public function mkdirNonRecursivelyIsRejectedWhenNotSpecified(): void
     {
-        assertFalse(mkdir($this->subdir->url() . '/another/more'));
-        assertFalse($this->root->hasChild('another'));
+        self::assertFalse(mkdir($this->subdir->url() . '/another/more'));
+        self::assertFalse($this->root->hasChild('another'));
     }
 
     #[Test]
     #[Group('permissions')]
     public function mkdirNonRecursivelyForSingleDirectory(): void
     {
-        assertTrue(mkdir($this->root->url() . '/another'));
-        assertTrue($this->root->hasChild('another'));
+        self::assertTrue(mkdir($this->root->url() . '/another'));
+        self::assertTrue($this->root->hasChild('another'));
     }
 
     #[Test]
     #[Group('permissions')]
     public function mkdirNonRecursivelyWithDefaultPermissions(): void
     {
-        assertTrue(mkdir($this->root->url() . '/another'));
-        assertThat($this->root->getChild('another')->getPermissions(), equals(0777));
+        self::assertTrue(mkdir($this->root->url() . '/another'));
+        self::assertSame(0777, $this->root->getChild('another')->getPermissions());
     }
 
     /** @return string[][] */
@@ -95,16 +88,16 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[Group('permissions')]
     public function mkdirRecursively(string $child): void
     {
-        assertTrue(mkdir($this->root->url() . '/another/more', 0775, true));
-        assertTrue($this->root->hasChild($child));
-        assertThat($this->root->getChild($child)->getPermissions(), equals(0775));
+        self::assertTrue(mkdir($this->root->url() . '/another/more', 0775, true));
+        self::assertTrue($this->root->hasChild($child));
+        self::assertSame(0775, $this->root->getChild($child)->getPermissions());
     }
 
     #[Test]
     public function mkdirWithDots(): void
     {
-        assertTrue(mkdir($this->root->url() . '/another/../more/.', 0777, true));
-        assertTrue($this->root->hasChild('more'));
+        self::assertTrue(mkdir($this->root->url() . '/another/../more/.', 0777, true));
+        self::assertTrue($this->root->hasChild('more'));
     }
 
     #[Test]
@@ -112,10 +105,10 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function mkdirWithoutRootCreatesNewRoot(): void
     {
         StreamWrapper::register();
-        assertTrue(@mkdir(VfsStream::url('root')));
+        self::assertTrue(@mkdir(VfsStream::url('root')));
         $root = StreamWrapper::getRoot();
-        assertThat($root->getName(), equals('root'));
-        assertThat($root->getPermissions(), equals(0777));
+        self::assertSame('root', $root->getName());
+        self::assertSame(0777, $root->getPermissions());
     }
 
     #[Test]
@@ -123,16 +116,16 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function mkdirWithoutRootCreatesNewRootDifferentPermissions(): void
     {
         StreamWrapper::register();
-        assertTrue(@mkdir(VfsStream::url('root'), 0755));
+        self::assertTrue(@mkdir(VfsStream::url('root'), 0755));
         $root = StreamWrapper::getRoot();
-        assertThat($root->getName(), equals('root'));
-        assertThat($root->getPermissions(), equals(0755));
+        self::assertSame('root', $root->getName());
+        self::assertSame(0755, $root->getPermissions());
     }
 
     #[Test]
     public function mkdirOnExistingFileReturnsFalse(): void
     {
-        assertFalse(mkdir($this->fileInSubdir->url() . '/another/more', 0777, true));
+        self::assertFalse(mkdir($this->fileInSubdir->url() . '/another/more', 0777, true));
     }
 
     #[Test]
@@ -140,16 +133,16 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function mkdirDirCanNotCreateNewDirInNonWritingDirectory(): void
     {
         VfsStream::newDirectory('restrictedFolder', 0000)->at($this->root);
-        assertFalse(mkdir(VfsStream::url('root/restrictedFolder/newFolder')));
-        assertFalse($this->root->hasChild('restrictedFolder/newFolder'));
+        self::assertFalse(mkdir(VfsStream::url('root/restrictedFolder/newFolder')));
+        self::assertFalse($this->root->hasChild('restrictedFolder/newFolder'));
     }
 
     #[Test]
     public function mkDirShouldNotOverwriteExistingDirectories(): void
     {
         $dir = VfsStream::url('root/dir');
-        assertTrue(mkdir($dir));
-        assertFalse(@mkdir($dir));
+        self::assertTrue(mkdir($dir));
+        self::assertFalse(@mkdir($dir));
     }
 
     #[Test]
@@ -157,27 +150,31 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $dir = VfsStream::url('root/dir');
         mkdir($dir);
-        expect(static function () use ($dir): void {
-            mkdir($dir);
-        })
-          ->triggers(E_USER_WARNING)
-          ->withMessage('mkdir(): Path vfs://root/dir exists');
+        self::assertErrorTriggered(
+            static function () use ($dir): void {
+                mkdir($dir);
+            },
+            E_USER_WARNING,
+            'mkdir(): Path vfs://root/dir exists',
+        );
     }
 
     #[Test]
     public function mkDirShouldNotOverwriteExistingFiles(): void
     {
-        assertFalse(@mkdir($this->fileInRoot->url()));
+        self::assertFalse(@mkdir($this->fileInRoot->url()));
     }
 
     #[Test]
     public function mkDirShouldNotOverwriteExistingFilesAndTriggerE_USER_WARNING(): void
     {
-        expect(function (): void {
-            mkdir($this->fileInRoot->url());
-        })
-          ->triggers(E_USER_WARNING)
-          ->withMessage('mkdir(): Path vfs://root/file2 exists');
+        self::assertErrorTriggered(
+            function (): void {
+                mkdir($this->fileInRoot->url());
+            },
+            E_USER_WARNING,
+            'mkdir(): Path vfs://root/file2 exists',
+        );
     }
 
     #[Test]
@@ -185,7 +182,7 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $subdir = VfsStream::url('root/a/0');
         mkdir($subdir, 0777, true);
-        assertThat($subdir, isExistingDirectory());
+        self::assertDirectoryExists($subdir);
     }
 
     #[Test]
@@ -193,8 +190,8 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function canNotIterateOverNonReadableDirectory(): void
     {
         $restricted = VfsStream::newDirectory('restrictedFolder', 0000)->at($this->root);
-        assertFalse(@opendir($restricted->url()));
-        assertFalse(@dir($restricted->url()));
+        self::assertFalse(@opendir($restricted->url()));
+        self::assertFalse(@dir($restricted->url()));
     }
 
     /** @return string[][] */
@@ -212,7 +209,7 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('directories')]
     public function is_dirReturnsTrueForDirectories(string $directory): void
     {
-        assertTrue(is_dir($directory));
+        self::assertTrue(is_dir($directory));
     }
 
     /** @return string[][] */
@@ -229,48 +226,48 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('nonDirectories')]
     public function is_dirReturnsFalseForFilesAndNonExistingDirectories(string $file): void
     {
-        assertFalse(is_dir($file));
+        self::assertFalse(is_dir($file));
     }
 
     #[Test]
     public function canNotUnlinkDirectoryWithoutRoot(): void
     {
         StreamWrapper::register();
-        assertFalse(@rmdir(VfsStream::url('root')));
+        self::assertFalse(@rmdir(VfsStream::url('root')));
     }
 
     #[Test]
     public function rmdirCanNotRemoveFiles(): void
     {
-        assertFalse(rmdir($this->fileInSubdir->url()));
+        self::assertFalse(rmdir($this->fileInSubdir->url()));
     }
 
     #[Test]
     public function rmdirCanNotRemoveNonExistingDirectory(): void
     {
-        assertFalse(rmdir($this->root->url() . '/another'));
+        self::assertFalse(rmdir($this->root->url() . '/another'));
     }
 
     #[Test]
     public function rmdirCanNotRemoveNonEmptyDirectory(): void
     {
-        assertFalse(rmdir($this->root->url()));
+        self::assertFalse(rmdir($this->root->url()));
     }
 
     #[Test]
     public function rmdirCanRemoveEmptyDirectory(): void
     {
         VfsStream::newDirectory('empty')->at($this->root);
-        assertTrue(rmdir($this->root->url() . '/empty'));
-        assertFalse($this->root->hasChild('empty'));
+        self::assertTrue(rmdir($this->root->url() . '/empty'));
+        self::assertFalse($this->root->hasChild('empty'));
     }
 
     #[Test]
     public function rmdirCanRemoveEmptyDirectoryWithDot(): void
     {
         VfsStream::newDirectory('empty')->at($this->root);
-        assertTrue(rmdir($this->root->url() . '/empty/.'));
-        assertFalse($this->root->hasChild('empty'));
+        self::assertTrue(rmdir($this->root->url() . '/empty/.'));
+        self::assertFalse($this->root->hasChild('empty'));
     }
 
     #[Test]
@@ -278,9 +275,9 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $this->root->removeChild('subdir');
         $this->root->removeChild('file2');
-        assertTrue(rmdir($this->root->url()));
-        assertFalse(file_exists($this->root->url())); // make sure statcache was cleared
-        assertNull(StreamWrapper::getRoot());
+        self::assertTrue(rmdir($this->root->url()));
+        self::assertFalse(file_exists($this->root->url())); // make sure statcache was cleared
+        self::assertNull(StreamWrapper::getRoot());
     }
 
     #[Test]
@@ -289,8 +286,8 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $nonRemovable = VfsStream::newDirectory('nonRemovableFolder')->at($this->root);
         $this->root->chmod(0000);
-        assertFalse(rmdir($nonRemovable->url()));
-        assertTrue($this->root->hasChild('nonRemovableFolder'));
+        self::assertFalse(rmdir($nonRemovable->url()));
+        self::assertTrue($this->root->hasChild('nonRemovableFolder'));
     }
 
     #[Test]
@@ -300,58 +297,56 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
         $this->root->chmod(0770)
             ->chgrp(VfsStream::GROUP_USER_1)
             ->chown(VfsStream::OWNER_USER_1);
-        assertFalse(mkdir(VfsStream::url('root/doesNotWork')));
-        assertFalse($this->root->hasChild('doesNotWork'));
+        self::assertFalse(mkdir(VfsStream::url('root/doesNotWork')));
+        self::assertFalse($this->root->hasChild('doesNotWork'));
     }
 
     #[Test]
     public function accessWithDoubleDotReturnsCorrectContent(): void
     {
-        assertThat(
-            file_get_contents(VfsStream::url('root/subdir/../file2')),
-            equals('file 2'),
-        );
+        self::assertSame('file 2', file_get_contents(VfsStream::url('root/subdir/../file2')));
     }
 
     #[Test]
     public function accessWithExcessDoubleDotsReturnsCorrectContent(): void
     {
-        assertThat(
-            file_get_contents(VfsStream::url('root/../../../../subdir/../file2')),
-            equals('file 2'),
-        );
+        self::assertSame('file 2', file_get_contents(VfsStream::url('root/../../../../subdir/../file2')));
     }
 
     #[Test]
     public function alwaysResolvesRootDirectoryAsOwnParentWithDoubleDot(): void
     {
         $this->root->chown(VfsStream::OWNER_USER_1);
-        assertTrue(is_dir(VfsStream::url('root/..')));
+        self::assertTrue(is_dir(VfsStream::url('root/..')));
         $stat = stat(VfsStream::url('root/..'));
-        assertThat($stat['uid'], equals(VfsStream::OWNER_USER_1));
+        self::assertSame(VfsStream::OWNER_USER_1, $stat['uid']);
     }
 
     #[Test]
     public function unlinkCanNotRemoveNonEmptyDirectory(): void
     {
-        expect(function (): void {
-            assertFalse(unlink($this->subdir->url()));
-        })
-          ->triggers()
-          ->withMessage('unlink(vfs://root/subdir): Operation not permitted')
-          ->after($this->subdir->url(), isExistingDirectory());
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(unlink($this->subdir->url()));
+            },
+            null,
+            'unlink(vfs://root/subdir): Operation not permitted',
+        );
+        self::assertDirectoryExists($this->subdir->url());
     }
 
     #[Test]
     public function unlinkCanNotRemoveEmptyDirectory(): void
     {
         $url = VfsStream::newDirectory('empty')->at($this->root)->url();
-        expect(static function () use ($url): void {
-            assertFalse(unlink($url));
-        })
-          ->triggers()
-          ->withMessage('unlink(vfs://root/empty): Operation not permitted')
-          ->after($this->root->url() . '/empty', isExistingDirectory());
+        self::assertErrorTriggered(
+            static function () use ($url): void {
+                self::assertFalse(unlink($url));
+            },
+            null,
+            'unlink(vfs://root/empty): Operation not permitted',
+        );
+        self::assertDirectoryExists($this->root->url() . '/empty');
     }
 
     #[Test]
@@ -359,7 +354,7 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $root = VfsStream::setup('testFolder');
         mkdir(VfsStream::url('testFolder') . '/testFolder/subTestFolder', 0777, true);
-        assertTrue(file_exists(VfsStream::url('testFolder/testFolder/subTestFolder/.')));
+        self::assertTrue(file_exists(VfsStream::url('testFolder/testFolder/subTestFolder/.')));
     }
 
     #[Test]
@@ -367,7 +362,7 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $root = VfsStream::setup('testFolder');
         mkdir(VfsStream::url('testFolder') . '/testFolder/subTestFolder', 0777, true);
-        assertTrue($root->hasChild('testFolder'));
-        assertNotNull($root->getChild('testFolder'));
+        self::assertTrue($root->hasChild('testFolder'));
+        self::assertNotNull($root->getChild('testFolder'));
     }
 }

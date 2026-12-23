@@ -17,8 +17,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function filesize;
 use function fopen;
@@ -58,7 +56,7 @@ class StreamWrapperLargeFileTestCase extends TestCase
             $this->markTestSkipped('Requires 64-bit version of PHP');
         }
 
-        assertThat(filesize($this->largeFile->url()), equals(100 * 1024 * 1024 * 1024));
+        self::assertSame(100 * 1024 * 1024 * 1024, filesize($this->largeFile->url()));
     }
 
     #[Test]
@@ -67,7 +65,7 @@ class StreamWrapperLargeFileTestCase extends TestCase
         $fp = fopen($this->largeFile->url(), 'rb');
         $data = fread($fp, 15);
         fclose($fp);
-        assertThat($data, equals(str_repeat(' ', 15)));
+        self::assertSame(str_repeat(' ', 15), $data);
     }
 
     #[Test]
@@ -78,6 +76,6 @@ class StreamWrapperLargeFileTestCase extends TestCase
         fwrite($fp, 'foobarbaz');
         fclose($fp);
         $this->largeFile->seek((100 * 1024 * 1024) - 3, SEEK_SET);
-        assertThat($this->largeFile->read(15), equals('   foobarbaz   '));
+        self::assertSame('   foobarbaz   ', $this->largeFile->read(15));
     }
 }

@@ -15,7 +15,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertEmpty;
 use function glob;
 use function mkdir;
 
@@ -31,6 +30,6 @@ class VfsStreamGlobTestCase extends TestCase
     {
         $root = VfsStream::setup('example');
         mkdir(VfsStream::url('example/test/'), 0777, true);
-        assertEmpty(glob(VfsStream::url('example'), GLOB_MARK));
+        self::assertEmpty(glob(VfsStream::url('example'), GLOB_MARK));
     }
 }

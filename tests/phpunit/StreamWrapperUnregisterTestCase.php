@@ -14,14 +14,11 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
-use bovigo\callmap\NewInstance;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\doesNotContain;
 use function stream_get_wrappers;
 use function stream_wrapper_register;
 use function stream_wrapper_unregister;
@@ -36,7 +33,7 @@ class StreamWrapperUnregisterTestCase extends TestCase
     {
         StreamWrapper::register();
         StreamWrapper::unregister();
-        assertThat(stream_get_wrappers(), doesNotContain(VfsStream::SCHEME));
+        self::assertNotContains(VfsStream::SCHEME, stream_get_wrappers());
     }
 
     #[Test]
@@ -48,12 +45,11 @@ class StreamWrapperUnregisterTestCase extends TestCase
 
         stream_wrapper_register(
             VfsStream::SCHEME,
-            NewInstance::classname(StreamWrapper::class),
+            ForeignStreamWrapper::class,
         );
-        expect(static function (): void {
-            StreamWrapper::unregister();
-        })
-          ->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        StreamWrapper::unregister();
     }
 
     #[Test]
@@ -62,20 +58,17 @@ class StreamWrapperUnregisterTestCase extends TestCase
     {
         StreamWrapper::register();
         stream_wrapper_unregister(VfsStream::SCHEME);
-        expect(static function (): void {
-            StreamWrapper::unregister();
-        })
-          ->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        StreamWrapper::unregister();
     }
 
     #[Test]
+    #[DoesNotPerformAssertions]
     public function unregisterWhenNotRegisteredDoesNotFail(): void
     {
         // Unregister possible registered URL wrapper.
         StreamWrapper::unregister();
-        expect(static function (): void {
-            StreamWrapper::unregister();
-        })
-          ->doesNotThrow();
+        StreamWrapper::unregister();
     }
 }

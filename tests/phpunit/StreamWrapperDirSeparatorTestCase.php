@@ -16,9 +16,6 @@ use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\predicate\equals;
 use function file_exists;
 use function file_get_contents;
 use function mkdir;
@@ -49,16 +46,16 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
         VfsStream::newFile('baz.txt')
                  ->at($this->root->getChild('foo')->getChild('bar'))
                  ->withContent('test');
-        assertThat(file_get_contents('vfs://root/foo\bar\baz.txt'), equals('test'));
+        self::assertSame('test', file_get_contents('vfs://root/foo\bar\baz.txt'));
     }
 
     #[Test]
     public function directoryCanBeCreatedUsingWinDirSeparator(): void
     {
         mkdir('vfs://root/dir\bar\foo', 0777, true);
-        assertTrue($this->root->hasChild('dir'));
-        assertTrue($this->root->getChild('dir')->hasChild('bar'));
-        assertTrue($this->root->getChild('dir/bar')->hasChild('foo'));
+        self::assertTrue($this->root->hasChild('dir'));
+        self::assertTrue($this->root->getChild('dir')->hasChild('bar'));
+        self::assertTrue($this->root->getChild('dir/bar')->hasChild('foo'));
     }
 
     #[Test]
@@ -66,6 +63,6 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
     {
         $structure = ['dir' => ['bar' => []]];
         VfsStream::create($structure, $this->root);
-        assertTrue(file_exists(VfsStream::url('root/') . 'dir\\'));
+        self::assertTrue(file_exists(VfsStream::url('root/') . 'dir\\'));
     }
 }

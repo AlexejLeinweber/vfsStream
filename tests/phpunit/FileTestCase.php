@@ -17,19 +17,12 @@ use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
-use bovigo\callmap\NewInstance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
-use function bovigo\assert\assertEmptyString;
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function uniqid;
 
 use const SEEK_CUR;
@@ -57,118 +50,116 @@ class FileTestCase extends TestCase
     #[Test]
     public function invalidCharacterInNameThrowsException(): void
     {
-        expect(static function (): void {
-            new File('foo/bar');
-        })
-            ->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        new File('foo/bar');
     }
 
     #[Test]
     public function isOfTypeFile(): void
     {
-        assertThat($this->file->getType(), equals(ContentType::File));
+        self::assertSame(ContentType::File, $this->file->getType());
     }
 
     #[Test]
     public function appliesForSelf(): void
     {
-        assertTrue($this->file->appliesTo('foo'));
+        self::assertTrue($this->file->appliesTo('foo'));
     }
 
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
-        assertFalse($this->file->appliesTo('foo/bar'));
+        self::assertFalse($this->file->appliesTo('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        assertFalse($this->file->appliesTo('bar'));
+        self::assertFalse($this->file->appliesTo('bar'));
     }
 
     #[Test]
     public function hasGivenName(): void
     {
-        assertThat($this->file->getName(), equals('foo'));
+        self::assertSame('foo', $this->file->getName());
     }
 
     #[Test]
     public function canBeRenamed(): void
     {
         $this->file->rename('bar');
-        assertThat($this->file->getName(), equals('bar'));
-        assertFalse($this->file->appliesTo('foo'));
-        assertFalse($this->file->appliesTo('foo/bar'));
-        assertTrue($this->file->appliesTo('bar'));
+        self::assertSame('bar', $this->file->getName());
+        self::assertFalse($this->file->appliesTo('foo'));
+        self::assertFalse($this->file->appliesTo('foo/bar'));
+        self::assertTrue($this->file->appliesTo('bar'));
     }
 
     #[Test]
     public function renameToInvalidNameThrowsException(): void
     {
-        expect(function (): void {
-            $this->file->rename('foo/baz');
-        })
-            ->throws(VfsStreamException::class);
+        $this->expectException(VfsStreamException::class);
+
+        $this->file->rename('foo/baz');
     }
 
     #[Test]
     public function hasNoContentByDefault(): void
     {
-        assertEmptyString($this->file->getContent());
+        self::assertSame('', $this->file->getContent());
     }
 
     #[Test]
     public function contentCanBeChanged(): void
     {
         $this->file->setContent('bar');
-        assertThat($this->file->getContent(), equals('bar'));
+        self::assertSame('bar', $this->file->getContent());
     }
 
     #[Test]
     public function isAtEofWhenEmpty(): void
     {
-        assertTrue($this->file->eof());
+        self::assertTrue($this->file->eof());
     }
 
     #[Test]
     public function fileSizeIs0WhenEmpty(): void
     {
-        assertThat($this->file->size(), equals(0));
+        self::assertSame(0, $this->file->size());
     }
 
     #[Test]
     public function readFromEmptyFileReturnsEmptyString(): void
     {
-        assertEmptyString($this->file->read(5));
+        self::assertSame('', $this->file->read(5));
     }
 
     #[Test]
     public function readFromEmptyFileMovesPointer(): void
     {
         $this->file->read(5);
-        assertThat($this->file->getBytesRead(), equals(5));
+        self::assertSame(5, $this->file->getBytesRead());
     }
 
     #[Test]
     public function reportsAmountOfBytesReadEvenWhenEmpty(): void
     {
         $this->file->read(5);
-        assertThat($this->file->getBytesRead(), equals(5));
+        self::assertSame(5, $this->file->getBytesRead());
     }
 
     #[Test]
     public function isNotAtEofWhenNotAllContentRead(): void
     {
         $this->file->setContent('foobarbaz');
-        assertFalse($this->file->eof());
+        self::assertFalse($this->file->eof());
     }
 
     #[Test]
     public function fileSizeEqualsSizeOfContent(): void
     {
         $this->file->setContent('foobarbaz');
-        assertThat($this->file->size(), equals(9));
+        self::assertSame(9, $this->file->size());
     }
 
     #[Test]
@@ -176,24 +167,24 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         $this->file->read(3);
-        assertThat($this->file->size(), equals(9));
+        self::assertSame(9, $this->file->size());
     }
 
     #[Test]
     public function partialReads(): void
     {
         $this->file->setContent('foobarbaz');
-        assertThat($this->file->read(3), equals('foo'));
-        assertThat($this->file->getBytesRead(), equals(3));
-        assertFalse($this->file->eof());
+        self::assertSame('foo', $this->file->read(3));
+        self::assertSame(3, $this->file->getBytesRead());
+        self::assertFalse($this->file->eof());
 
-        assertThat($this->file->read(3), equals('bar'));
-        assertThat($this->file->getBytesRead(), equals(6));
-        assertFalse($this->file->eof());
+        self::assertSame('bar', $this->file->read(3));
+        self::assertSame(6, $this->file->getBytesRead());
+        self::assertFalse($this->file->eof());
 
-        assertThat($this->file->read(3), equals('baz'));
-        assertThat($this->file->getBytesRead(), equals(9));
-        assertTrue($this->file->eof());
+        self::assertSame('baz', $this->file->read(3));
+        self::assertSame(9, $this->file->getBytesRead());
+        self::assertTrue($this->file->eof());
     }
 
     #[Test]
@@ -201,13 +192,13 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         $this->file->read(9);
-        assertEmptyString($this->file->read(3));
+        self::assertSame('', $this->file->read(3));
     }
 
     #[Test]
     public function seekWithInvalidSeekCommandReturnsFalse(): void
     {
-        assertFalse($this->file->seek(0, 55));
+        self::assertFalse($this->file->seek(0, 55));
     }
 
     #[Test]
@@ -215,8 +206,16 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         $this->file->seek(5, SEEK_SET);
-        assertTrue($this->file->seek(3));
-        assertThat($this->file->readUntilEnd(), equals('barbaz'));
+        self::assertTrue($this->file->seek(3));
+        self::assertSame('barbaz', $this->file->readUntilEnd());
+    }
+
+    /** @return iterable<array{int, int, int}> */
+    public static function seekPositions(): iterable
+    {
+        foreach (self::seeks() as [$offset, $whence, $expected]) {
+            yield [$offset, $whence, $expected];
+        }
     }
 
     /** @return mixed[][] */
@@ -231,28 +230,28 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
-    #[DataProvider('seeks')]
+    #[DataProvider('seekPositions')]
     public function seekEmptyFile(int $offset, int $whence, int $expected): void
     {
-        assertTrue($this->file->seek($offset, $whence));
-        assertThat($this->file->getBytesRead(), equals($expected));
+        self::assertTrue($this->file->seek($offset, $whence));
+        self::assertSame($expected, $this->file->getBytesRead());
     }
 
     #[Test]
     public function seekEmptyFileWithSEEK_CUR(): void
     {
         $this->file->seek(5, SEEK_SET);
-        assertTrue($this->file->seek(0, SEEK_CUR));
-        assertThat($this->file->getBytesRead(), equals(5));
-        assertTrue($this->file->seek(2, SEEK_CUR));
-        assertThat($this->file->getBytesRead(), equals(7));
+        self::assertTrue($this->file->seek(0, SEEK_CUR));
+        self::assertSame(5, $this->file->getBytesRead());
+        self::assertTrue($this->file->seek(2, SEEK_CUR));
+        self::assertSame(7, $this->file->getBytesRead());
     }
 
     #[Test]
     public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
     {
-        assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        assertThat($this->file->getBytesRead(), equals(0));
+        self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
+        self::assertSame(0, $this->file->getBytesRead());
     }
 
     #[Test]
@@ -264,9 +263,9 @@ class FileTestCase extends TestCase
             $expected += 9;
         }
 
-        assertTrue($this->file->seek($offset, $whence));
-        assertThat($this->file->readUntilEnd(), equals($remaining));
-        assertThat($this->file->getBytesRead(), equals($expected));
+        self::assertTrue($this->file->seek($offset, $whence));
+        self::assertSame($remaining, $this->file->readUntilEnd());
+        self::assertSame($expected, $this->file->getBytesRead());
     }
 
     #[Test]
@@ -274,20 +273,20 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         $this->file->seek(5, SEEK_SET);
-        assertTrue($this->file->seek(0, SEEK_CUR));
-        assertThat($this->file->readUntilEnd(), equals('rbaz'));
-        assertThat($this->file->getBytesRead(), equals(5));
-        assertTrue($this->file->seek(2, SEEK_CUR));
-        assertThat($this->file->readUntilEnd(), equals('az'));
-        assertThat($this->file->getBytesRead(), equals(7));
+        self::assertTrue($this->file->seek(0, SEEK_CUR));
+        self::assertSame('rbaz', $this->file->readUntilEnd());
+        self::assertSame(5, $this->file->getBytesRead());
+        self::assertTrue($this->file->seek(2, SEEK_CUR));
+        self::assertSame('az', $this->file->readUntilEnd());
+        self::assertSame(7, $this->file->getBytesRead());
     }
 
     #[Test]
     public function seekFileBeforeBeginningDoesNotChangeOffset(): void
     {
         $this->file->setContent('foobarbaz');
-        assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        assertThat($this->file->getBytesRead(), equals(0));
+        self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
+        self::assertSame(0, $this->file->getBytesRead());
     }
 
     /**
@@ -296,7 +295,7 @@ class FileTestCase extends TestCase
     #[Test]
     public function writeReturnsAmountsOfBytesWritten(): void
     {
-        assertThat($this->file->write('foo'), equals(3));
+        self::assertSame(3, $this->file->write('foo'));
     }
 
     #[Test]
@@ -304,7 +303,7 @@ class FileTestCase extends TestCase
     {
         $this->file->write('foo');
         $this->file->write('bar');
-        assertThat($this->file->getContent(), equals('foobar'));
+        self::assertSame('foobar', $this->file->getContent());
     }
 
     #[Test]
@@ -313,36 +312,36 @@ class FileTestCase extends TestCase
         $this->file->setContent('foobarbaz');
         $this->file->seek(3, SEEK_SET);
         $this->file->write('foo');
-        assertThat($this->file->getContent(), equals('foofoobaz'));
+        self::assertSame('foofoobaz', $this->file->getContent());
     }
 
     #[Test]
     #[Group('permissions')]
     public function defaultPermissions(): void
     {
-        assertThat($this->file->getPermissions(), equals(0666));
+        self::assertSame(0666, $this->file->getPermissions());
     }
 
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeChanged(): void
     {
-        assertThat($this->file->chmod(0600)->getPermissions(), equals(0600));
+        self::assertSame(0600, $this->file->chmod(0600)->getPermissions());
     }
 
     #[Test]
     #[Group('permissions')]
     public function permissionsCanBeSetOnCreation(): void
     {
-        assertThat(VfsStream::newFile('foo', 0644)->getPermissions(), equals(0644));
+        self::assertSame(0644, VfsStream::newFile('foo', 0644)->getPermissions());
     }
 
     #[Test]
     #[Group('permissions')]
     public function currentUserIsDefaultOwner(): void
     {
-        assertThat($this->file->getUser(), equals(VfsStream::getCurrentUser()));
-        assertTrue($this->file->isOwnedByUser(VfsStream::getCurrentUser()));
+        self::assertSame(VfsStream::getCurrentUser(), $this->file->getUser());
+        self::assertTrue($this->file->isOwnedByUser(VfsStream::getCurrentUser()));
     }
 
     #[Test]
@@ -350,16 +349,16 @@ class FileTestCase extends TestCase
     public function ownerCanBeChanged(): void
     {
         $this->file->chown(VfsStream::OWNER_USER_1);
-        assertThat($this->file->getUser(), equals(VfsStream::OWNER_USER_1));
-        assertTrue($this->file->isOwnedByUser(VfsStream::OWNER_USER_1));
+        self::assertSame(VfsStream::OWNER_USER_1, $this->file->getUser());
+        self::assertTrue($this->file->isOwnedByUser(VfsStream::OWNER_USER_1));
     }
 
     #[Test]
     #[Group('permissions')]
     public function currentGroupIsDefaultGroup(): void
     {
-        assertThat($this->file->getGroup(), equals(VfsStream::getCurrentGroup()));
-        assertTrue($this->file->isOwnedByGroup(VfsStream::getCurrentGroup()));
+        self::assertSame(VfsStream::getCurrentGroup(), $this->file->getGroup());
+        self::assertTrue($this->file->isOwnedByGroup(VfsStream::getCurrentGroup()));
     }
 
     #[Test]
@@ -367,46 +366,40 @@ class FileTestCase extends TestCase
     public function groupCanBeChanged(): void
     {
         $this->file->chgrp(VfsStream::GROUP_USER_1);
-        assertThat($this->file->getGroup(), equals(VfsStream::GROUP_USER_1));
-        assertTrue($this->file->isOwnedByGroup(VfsStream::GROUP_USER_1));
+        self::assertSame(VfsStream::GROUP_USER_1, $this->file->getGroup());
+        self::assertTrue($this->file->isOwnedByGroup(VfsStream::GROUP_USER_1));
     }
 
     #[Test]
     public function truncateRemovesSuperflouosContent(): void
     {
         $this->file->write('lorem ipsum');
-        assertTrue($this->file->truncate(5));
-        assertThat($this->file->getContent(), equals('lorem'));
+        self::assertTrue($this->file->truncate(5));
+        self::assertSame('lorem', $this->file->getContent());
     }
 
     #[Test]
     public function truncateToGreaterSizeAddsZeroBytes(): void
     {
         $this->file->write('lorem ipsum');
-        assertTrue($this->file->truncate(25));
-        assertThat(
-            $this->file->getContent(),
-            equals("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
-        );
+        self::assertTrue($this->file->truncate(25));
+        self::assertSame("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->file->getContent());
     }
 
     #[Test]
     public function withContentAcceptsAnyFileContentInstance(): void
     {
-        $fileContent = NewInstance::of(FileContent::class)->returns(['content' => 'foobarbaz']);
-        assertThat(
-            $this->file->withContent($fileContent)->getContent(),
-            equals('foobarbaz'),
-        );
+        $fileContent = self::createStub(FileContent::class);
+        $fileContent->method('content')->willReturn('foobarbaz');
+        self::assertSame('foobarbaz', $this->file->withContent($fileContent)->getContent());
     }
 
     #[Test]
     public function withContentThrowsTypeErrorWhenContentIsNoStringAndNoFileContent(): void
     {
-        expect(function (): void {
-            $this->file->withContent(313);
-        })
-          ->throws(TypeError::class);
+        $this->expectException(TypeError::class);
+
+        $this->file->withContent(313);
     }
 
     #[Test]
@@ -417,6 +410,6 @@ class FileTestCase extends TestCase
 
         $actual = $this->file->getContentObject();
 
-        assertThat($content, equals($actual));
+        self::assertSame($actual, $content);
     }
 }

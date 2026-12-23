@@ -14,12 +14,6 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-use function bovigo\assert\assertEmptyString;
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function fclose;
 use function feof;
 use function fileatime;
@@ -47,6 +41,8 @@ use const SEEK_SET;
  */
 class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 {
+    use CapturesErrors;
+
     /** @dataProvider sampleModes */
     #[DataProvider('sampleModes')]
     public function testOpenWithErrorMessageTriggersError(string $mode): void
@@ -54,9 +50,13 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile(uniqid(), ['open' => $message])->at($this->root);
 
-        expect(static function () use ($file, $mode): void {
-            fopen($file->url(), $mode);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file, $mode): void {
+                fopen($file->url(), $mode);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     /** @return array<string, string[]> */
@@ -79,10 +79,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['read' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'r');
-            fread($fh, rand(1, 10000));
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'r');
+                fread($fh, rand(1, 10000));
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testReadWithErrorMessageReturnsEmptyString(): void
@@ -92,7 +96,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'r');
         $actual = @fread($fh, rand(1, 10000));
 
-        assertEmptyString($actual);
+        self::assertSame('', $actual);
     }
 
     public function testWriteWithErrorMessageTriggersError(): void
@@ -100,10 +104,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['write' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'a');
-            fwrite($fh, uniqid());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'a');
+                fwrite($fh, uniqid());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testWriteWithErrorMessageReturnsZero(): void
@@ -113,7 +121,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'a');
         $actual = @fwrite($fh, uniqid());
 
-        assertThat($actual, equals(0));
+        self::assertSame(0, $actual);
     }
 
     public function testTruncateWithErrorMessageTriggersError(): void
@@ -121,10 +129,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['truncate' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'w+');
-            ftruncate($fh, rand(1, 10000));
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'w+');
+                ftruncate($fh, rand(1, 10000));
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testTruncateWithErrorMessageReturnsFalse(): void
@@ -134,7 +146,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'w+');
         $actual = @ftruncate($fh, rand(1, 10000));
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testEofWithErrorMessageTriggersError(): void
@@ -142,10 +154,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['eof' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'w+');
-            feof($fh);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'w+');
+                feof($fh);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testEofWithErrorMessageReturnsTrue(): void
@@ -155,7 +171,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'w+');
         $actual = @feof($fh);
 
-        assertTrue($actual);
+        self::assertTrue($actual);
     }
 
     public function testTellWithErrorMessageTriggersError(): void
@@ -163,11 +179,15 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['tell' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'w');
-            fseek($fh, 0, SEEK_SET);
-            ftell($fh);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'w');
+                fseek($fh, 0, SEEK_SET);
+                ftell($fh);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testTellWithErrorMessageReturnsZero(): void
@@ -179,7 +199,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = @ftell($fh);
 
-        assertThat($actual, equals(0));
+        self::assertSame(0, $actual);
     }
 
     public function testSeekWithErrorMessageTriggersError(): void
@@ -187,10 +207,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['seek' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'w');
-            fseek($fh, 0, SEEK_SET);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'w');
+                fseek($fh, 0, SEEK_SET);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testSeekWithErrorMessageReturnsNegativeOne(): void
@@ -200,7 +224,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'w');
         $actual = @fseek($fh, 1, SEEK_SET);
 
-        assertThat($actual, equals(-1));
+        self::assertSame(-1, $actual);
     }
 
     public function testStatWithErrorMessageTriggersError(): void
@@ -208,10 +232,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['stat' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'w');
-            fstat($fh);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'w');
+                fstat($fh);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testStatWithErrorMessageReturnsFalse(): void
@@ -221,7 +249,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $fh = fopen($file->url(), 'w');
         $actual = @fstat($fh);
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testLockWithErrorMessageTriggersError(): void
@@ -229,10 +257,14 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['lock' => $message])->at($this->root);
 
-        expect(static function () use ($file): void {
-            $fh = fopen($file->url(), 'r');
-            flock($fh, LOCK_SH);
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $fh = fopen($file->url(), 'r');
+                flock($fh, LOCK_SH);
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testLockWithErrorMessageReturnsFalse(): void
@@ -243,16 +275,20 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
         $actual = @flock($fh, LOCK_SH);
         @fclose($fh); // Close calls lock to unlock
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testFilemtimeWithErrorMessageTriggersError(): void
     {
         $file = VfsStream::newErroneousFile('foo', ['stat' => uniqid()])->at($this->root);
 
-        expect(static function () use ($file): void {
-            filemtime($file->url());
-        })->triggers(E_WARNING)->withMessage('filemtime(): stat failed for ' . $file->url());
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                filemtime($file->url());
+            },
+            E_WARNING,
+            'filemtime(): stat failed for ' . $file->url(),
+        );
     }
 
     public function testFilemtimeWithErrorMessageReturnsFalse(): void
@@ -261,7 +297,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = @filemtime($file->url());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testFilemtimeWithoutError(): void
@@ -270,16 +306,20 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = filemtime($file->url());
 
-        assertThat($actual, equals(time(), 1));
+        self::assertEqualsWithDelta(time(), $actual, 1);
     }
 
     public function testFileatimeWithErrorMessageTriggersError(): void
     {
         $file = VfsStream::newErroneousFile('foo', ['stat' => uniqid()])->at($this->root);
 
-        expect(static function () use ($file): void {
-            fileatime($file->url());
-        })->triggers(E_WARNING)->withMessage('fileatime(): stat failed for ' . $file->url());
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                fileatime($file->url());
+            },
+            E_WARNING,
+            'fileatime(): stat failed for ' . $file->url(),
+        );
     }
 
     public function testFileatimeWithErrorMessageReturnsFalse(): void
@@ -288,7 +328,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = @fileatime($file->url());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testFileatimeWithoutError(): void
@@ -297,16 +337,20 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = fileatime($file->url());
 
-        assertThat($actual, equals(time(), 1));
+        self::assertEqualsWithDelta(time(), $actual, 1);
     }
 
     public function testFilectimeWithErrorMessageTriggersError(): void
     {
         $file = VfsStream::newErroneousFile('foo', ['stat' => uniqid()])->at($this->root);
 
-        expect(static function () use ($file): void {
-            filectime($file->url());
-        })->triggers(E_WARNING)->withMessage('filectime(): stat failed for ' . $file->url());
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                filectime($file->url());
+            },
+            E_WARNING,
+            'filectime(): stat failed for ' . $file->url(),
+        );
     }
 
     public function testFilectimeWithErrorMessageReturnsFalse(): void
@@ -315,7 +359,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = @filectime($file->url());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testFilectimeWithoutError(): void
@@ -324,6 +368,6 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
 
         $actual = filectime($file->url());
 
-        assertThat($actual, equals(time(), 1));
+        self::assertEqualsWithDelta(time(), $actual, 1);
     }
 }

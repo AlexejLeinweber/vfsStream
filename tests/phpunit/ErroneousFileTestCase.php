@@ -15,12 +15,6 @@ use Alein\VfsStream\ErroneousFile;
 use Alein\VfsStream\File;
 use Alein\VfsStream\VfsStream;
 
-use function bovigo\assert\assertEmptyString;
-use function bovigo\assert\assertFalse;
-use function bovigo\assert\assertThat;
-use function bovigo\assert\assertTrue;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function rand;
 use function uniqid;
 
@@ -31,6 +25,8 @@ use const E_USER_WARNING;
  */
 class ErroneousFileTestCase extends FileTestCase
 {
+    use CapturesErrors;
+
     /** @var ErroneousFile */
     protected File $file;
 
@@ -47,9 +43,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['open' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->open();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->open();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testOpenForAppendWithErrorMessageTriggersError(): void
@@ -57,9 +57,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['open' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->openForAppend();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->openForAppend();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testOpenWithTruncateWithErrorMessageTriggersError(): void
@@ -67,9 +71,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['open' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->openWithTruncate();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->openWithTruncate();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testReadWithErrorMessageTriggersError(): void
@@ -77,9 +85,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['read' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->read(rand());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->read(rand());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testReadWithErrorMessageReturnsEmptyString(): void
@@ -88,7 +100,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->read(rand());
 
-        assertEmptyString($actual);
+        self::assertSame('', $actual);
     }
 
     public function testReadUntilEndWithErrorMessageTriggersError(): void
@@ -96,9 +108,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['read' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->readUntilEnd(rand());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->readUntilEnd(rand());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testReadUntilEndWithErrorMessageReturnsEmptyString(): void
@@ -107,7 +123,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->readUntilEnd(rand());
 
-        assertEmptyString($actual);
+        self::assertSame('', $actual);
     }
 
     public function testWriteWithErrorMessageTriggersError(): void
@@ -115,9 +131,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['write' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->write(uniqid());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->write(uniqid());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testWriteWithErrorMessageReturnsZero(): void
@@ -126,7 +146,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->write(uniqid());
 
-        assertThat($actual, equals(0));
+        self::assertSame(0, $actual);
     }
 
     public function testTruncateWithErrorMessageTriggersError(): void
@@ -134,9 +154,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['truncate' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->truncate(rand());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->truncate(rand());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testTruncateWithErrorMessageReturnsFalse(): void
@@ -145,7 +169,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->truncate(rand());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testEofWithErrorMessageTriggersError(): void
@@ -153,9 +177,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['eof' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->eof();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->eof();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testEofWithErrorMessageReturnsTrue(): void
@@ -164,7 +192,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->eof();
 
-        assertTrue($actual);
+        self::assertTrue($actual);
     }
 
     public function testGetBytesReadWithErrorMessageTriggersError(): void
@@ -172,9 +200,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['tell' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->getBytesRead();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->getBytesRead();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testGetBytesReadWithErrorMessageReturnsZero(): void
@@ -183,7 +215,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->getBytesRead();
 
-        assertThat($actual, equals(0));
+        self::assertSame(0, $actual);
     }
 
     public function testSeekWithErrorMessageTriggersError(): void
@@ -191,9 +223,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['seek' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->seek(rand(), rand());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->seek(rand(), rand());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testSeekWithErrorMessageReturnsFalse(): void
@@ -202,7 +238,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->seek(rand(), rand());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testSizeWithErrorMessageTriggersError(): void
@@ -210,9 +246,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['stat' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->size();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->size();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testSizeWithErrorMessageReturnsNegativeOne(): void
@@ -221,7 +261,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->size();
 
-        assertThat($actual, equals(-1));
+        self::assertSame(-1, $actual);
     }
 
     public function testLockWithErrorMessageTriggersError(): void
@@ -229,9 +269,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['lock' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->lock($file, rand());
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->lock($file, rand());
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testLockWithErrorMessageReturnsFalse(): void
@@ -240,7 +284,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->lock($file, rand());
 
-        assertFalse($actual);
+        self::assertFalse($actual);
     }
 
     public function testFilemtimeWithErrorMessageTriggersError(): void
@@ -248,9 +292,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['stat' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->filemtime();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->filemtime();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testFilemtimeWithErrorMessageReturnsNegativeOne(): void
@@ -259,7 +307,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->filemtime();
 
-        assertThat($actual, equals(-1));
+        self::assertSame(-1, $actual);
     }
 
     public function testFileatimeWithErrorMessageTriggersError(): void
@@ -267,9 +315,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['stat' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->fileatime();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->fileatime();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testFileatimeWithErrorMessageReturnsNegativeOne(): void
@@ -278,7 +330,7 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->fileatime();
 
-        assertThat($actual, equals(-1));
+        self::assertSame(-1, $actual);
     }
 
     public function testFilectimeWithErrorMessageTriggersError(): void
@@ -286,9 +338,13 @@ class ErroneousFileTestCase extends FileTestCase
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['stat' => $message]);
 
-        expect(static function () use ($file): void {
-            $file->filectime();
-        })->triggers(E_USER_WARNING)->withMessage($message);
+        self::assertErrorTriggered(
+            static function () use ($file): void {
+                $file->filectime();
+            },
+            E_USER_WARNING,
+            $message,
+        );
     }
 
     public function testFilectimeWithErrorMessageReturnsNegativeOne(): void
@@ -297,6 +353,6 @@ class ErroneousFileTestCase extends FileTestCase
 
         $actual = @$file->filectime();
 
-        assertThat($actual, equals(-1));
+        self::assertSame(-1, $actual);
     }
 }

@@ -17,9 +17,6 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function bovigo\assert\assertThat;
-use function bovigo\assert\expect;
-use function bovigo\assert\predicate\equals;
 use function file_get_contents;
 use function fopen;
 use function xml_parser_create;
@@ -32,19 +29,17 @@ class PrintVisitorTestCase extends TestCase
     #[Test]
     public function constructWithNonResourceThrowsInvalidArgumentException(): void
     {
-        expect(static function (): void {
-            new PrintVisitor('invalid');
-        })
-            ->throws(InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
+
+        new PrintVisitor('invalid');
     }
 
     #[Test]
     public function constructWithNonStreamResourceThrowsInvalidArgumentException(): void
     {
-        expect(static function (): void {
-            new PrintVisitor(xml_parser_create());
-        })
-            ->throws(InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
+
+        new PrintVisitor(xml_parser_create());
     }
 
     #[Test]
@@ -53,7 +48,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitFile(VfsStream::newFile('bar.txt'));
-        assertThat($output->getContent(), equals("- bar.txt\n"));
+        self::assertSame("- bar.txt\n", $output->getContent());
     }
 
     #[Test]
@@ -62,7 +57,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitBlockDevice(VfsStream::newBlock('bar'));
-        assertThat($output->getContent(), equals("- [bar]\n"));
+        self::assertSame("- [bar]\n", $output->getContent());
     }
 
     #[Test]
@@ -71,7 +66,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitDirectory(VfsStream::newDirectory('baz'));
-        assertThat($output->getContent(), equals("- baz\n"));
+        self::assertSame("- baz\n", $output->getContent());
     }
 
     #[Test]
@@ -90,9 +85,9 @@ class PrintVisitorTestCase extends TestCase
         );
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitDirectory($root);
-        assertThat(
+        self::assertSame(
+            "- root\n  - test\n    - foo\n      - test.txt\n    - baz.txt\n  - foo.txt\n",
             file_get_contents('vfs://root/foo.txt'),
-            equals("- root\n  - test\n    - foo\n      - test.txt\n    - baz.txt\n  - foo.txt\n"),
         );
     }
 }

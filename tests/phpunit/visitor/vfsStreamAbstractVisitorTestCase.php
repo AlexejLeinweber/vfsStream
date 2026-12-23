@@ -38,10 +38,8 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var  vfsStreamAbstractVisitor
      */
-    protected $abstractVisitor;
+    protected vfsStreamAbstractVisitor $abstractVisitor;
 
     /**
      * set up test environment

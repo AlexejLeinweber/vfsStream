@@ -37,10 +37,8 @@ class vfsStreamWrapperQuotaTestCase extends TestCase
 {
     /**
      * access to root
-     *
-     * @var vfsStreamDirectory
      */
-    private $root;
+    private vfsStreamDirectory $root;
 
     /**
      * set up test environment

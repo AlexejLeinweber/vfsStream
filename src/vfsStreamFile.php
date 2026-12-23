@@ -15,13 +15,11 @@ namespace bovigo\vfs;
 
 use bovigo\vfs\content\FileContent;
 use bovigo\vfs\content\StringBasedFileContent;
-use InvalidArgumentException;
 
 use function class_alias;
 use function is_resource;
 use function is_string;
 use function spl_object_id;
-use function sprintf;
 use function stream_get_meta_data;
 use function time;
 
@@ -40,22 +38,18 @@ class vfsStreamFile extends vfsStreamAbstractContent
 {
     /**
      * content of the file
-     *
-     * @var  FileContent
      */
-    private $content;
+    private FileContent $content;
     /**
      * Resource id which exclusively locked this file
-     *
-     * @var  string|null
      */
-    protected $exclusiveLock;
+    protected string|null $exclusiveLock = null;
     /**
      * Resources ids which currently holds shared lock to this file
      *
      * @var  array<string, bool>
      */
-    protected $sharedLock = [];
+    protected array $sharedLock = [];
 
     /**
      * constructor
@@ -92,10 +86,8 @@ class vfsStreamFile extends vfsStreamAbstractContent
      * alias for withContent()
      *
      * @see     withContent()
-     *
-     * @param string|FileContent $content
      */
-    public function setContent($content): vfsStreamFile
+    public function setContent(string|FileContent $content): vfsStreamFile
     {
         return $this->withContent($content);
     }
@@ -105,25 +97,10 @@ class vfsStreamFile extends vfsStreamAbstractContent
      *
      * Setting content with this method does not change the time when the file
      * was last modified.
-     *
-     * @param string|FileContent $content
-     *
-     * @throws InvalidArgumentException
      */
-    public function withContent($content): vfsStreamFile
+    public function withContent(string|FileContent $content): vfsStreamFile
     {
-        if (is_string($content)) {
-            $this->content = new StringBasedFileContent($content);
-        } elseif ($content instanceof FileContent) {
-            $this->content = $content;
-        } else {
-            throw new InvalidArgumentException(
-                sprintf(
-                    'Given content must either be a string or an instance of %s',
-                    FileContent::class,
-                ),
-            );
-        }
+        $this->content = is_string($content) ? new StringBasedFileContent($content) : $content;
 
         return $this;
     }

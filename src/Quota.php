@@ -25,15 +25,13 @@ class Quota
     /**
      * unlimited quota
      */
-    public const UNLIMITED = -1;
+    public const int UNLIMITED = -1;
     /**
      * quota in bytes
      *
      * A value of -1 is treated as unlimited.
-     *
-     * @var  int
      */
-    private $amount;
+    private int $amount;
 
     /**
      * constructor

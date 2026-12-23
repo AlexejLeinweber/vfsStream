@@ -25,18 +25,13 @@ use const SEEK_SET;
  */
 class vfsStreamErroneousFile extends vfsStreamFile
 {
-    /** @var string[] */
-    private $errorMessages;
-
     /**
      * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
      * @param int|null $permissions   optional
      */
-    public function __construct(string $name, array $errorMessages, int|null $permissions = null)
+    public function __construct(string $name, private array $errorMessages, int|null $permissions = null)
     {
         parent::__construct($name, $permissions);
-
-        $this->errorMessages = $errorMessages;
     }
 
     public function open(): void

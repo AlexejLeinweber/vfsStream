@@ -34,22 +34,16 @@ class vfsStreamContainerIteratorTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var vfsStreamDirectory
      */
-    private $dir;
+    private vfsStreamDirectory $dir;
     /**
      * child one
-     *
-     * @var vfsStreamContent
      */
-    private $child1;
+    private vfsStreamContent $child1;
     /**
      * child two
-     *
-     * @var vfsStreamContent
      */
-    private $child2;
+    private vfsStreamContent $child2;
 
     /**
      * set up test environment
@@ -81,8 +75,7 @@ class vfsStreamContainerIteratorTestCase extends TestCase
         ];
     }
 
-    /** @param string|vfsStreamContent $dir */
-    private function nameOf($dir): string
+    private function nameOf(string|vfsStreamContent $dir): string
     {
         if (is_string($dir)) {
             return $dir;

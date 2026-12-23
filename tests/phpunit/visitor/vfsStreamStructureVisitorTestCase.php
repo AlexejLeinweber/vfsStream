@@ -31,8 +31,7 @@ use function bovigo\assert\predicate\equals;
 #[Group('issue_10')]
 class vfsStreamStructureVisitorTestCase extends TestCase
 {
-    /** @var vfsStreamStructureVisitor */
-    private $structureVisitor;
+    private vfsStreamStructureVisitor $structureVisitor;
 
     protected function setUp(): void
     {

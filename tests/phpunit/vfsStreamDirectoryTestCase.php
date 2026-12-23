@@ -36,10 +36,8 @@ class vfsStreamDirectoryTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var  vfsStreamDirectory
      */
-    protected $dir;
+    protected vfsStreamDirectory $dir;
 
     /**
      * set up test environment

@@ -42,10 +42,8 @@ class vfsStreamWrapperFlockTestCase extends TestCase
 {
     /**
      * root directory
-     *
-     * @var  vfsStreamContainer
      */
-    private $root;
+    private vfsStreamContainer $root;
 
     /**
      * set up test environment

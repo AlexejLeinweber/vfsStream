@@ -37,11 +37,9 @@ use const DIRECTORY_SEPARATOR;
 #[Group('issue_128')]
 class FilenameTestCase extends TestCase
 {
-    /** @var string */
-    private $rootDir;
+    private string $rootDir;
 
-    /** @var string */
-    private $lostAndFound;
+    private string $lostAndFound;
 
     /**
      * set up test environment

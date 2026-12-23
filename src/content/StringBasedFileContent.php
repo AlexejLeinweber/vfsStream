@@ -25,10 +25,8 @@ class StringBasedFileContent extends SeekableFileContent implements FileContent
 {
     /**
      * actual content
-     *
-     * @var  string
      */
-    private $content;
+    private string $content;
 
     /**
      * constructor

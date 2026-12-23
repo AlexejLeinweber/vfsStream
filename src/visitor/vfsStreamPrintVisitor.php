@@ -41,10 +41,8 @@ class vfsStreamPrintVisitor extends vfsStreamAbstractVisitor
     protected $out;
     /**
      * current depth in directory tree
-     *
-     * @var  int
      */
-    protected $depth = 0;
+    protected int $depth = 0;
 
     /**
      * constructor

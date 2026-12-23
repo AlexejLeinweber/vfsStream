@@ -32,7 +32,7 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
      *
      * @var  vfsStreamContent[]
      */
-    protected $children = [];
+    protected array $children = [];
 
     /**
      * constructor

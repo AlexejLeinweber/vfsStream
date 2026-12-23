@@ -23,15 +23,10 @@ use const SEEK_SET;
  */
 final class OpenedFile
 {
-    /** @var vfsStreamFile */
-    private $base;
+    private int $position = 0;
 
-    /** @var int */
-    private $position = 0;
-
-    public function __construct(vfsStreamFile $base)
+    public function __construct(private vfsStreamFile $base)
     {
-        $this->base = $base;
     }
 
     public function getBaseFile(): vfsStreamFile

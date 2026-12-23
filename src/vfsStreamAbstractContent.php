@@ -25,58 +25,40 @@ abstract class vfsStreamAbstractContent implements vfsStreamContent
 {
     /**
      * name of the container
-     *
-     * @var  string
      */
-    protected $name;
+    protected string $name;
     /**
      * type of the container
-     *
-     * @var  int
      */
-    protected $type;
+    protected int $type;
     /**
      * timestamp of last access
-     *
-     * @var  int
      */
-    protected $lastAccessed;
+    protected int $lastAccessed;
     /**
      * timestamp of last attribute modification
-     *
-     * @var  int
      */
-    protected $lastAttributeModified;
+    protected int $lastAttributeModified;
     /**
      * timestamp of last modification
-     *
-     * @var  int
      */
-    protected $lastModified;
+    protected int $lastModified;
     /**
      * permissions for content
-     *
-     * @var  int
      */
-    protected $permissions;
+    protected int $permissions;
     /**
      * owner of the file
-     *
-     * @var  int
      */
-    protected $user;
+    protected int $user;
     /**
      * owner group of the file
-     *
-     * @var  int
      */
-    protected $group;
+    protected int $group;
     /**
      * path to to this content
-     *
-     * @var  string|null
      */
-    private $parentPath;
+    private string|null $parentPath = null;
 
     /**
      * constructor

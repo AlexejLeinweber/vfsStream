@@ -35,10 +35,8 @@ class vfsStreamWrapperDirSeparatorTestCase extends TestCase
 {
     /**
      * root diretory
-     *
-     * @var  vfsStreamDirectory
      */
-    protected $root;
+    protected vfsStreamDirectory $root;
 
     /**
      * set up test environment

@@ -18,11 +18,11 @@ use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamException;
 use bovigo\vfs\vfsStreamFile;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use TypeError;
 
 use function bovigo\assert\assertEmptyString;
 use function bovigo\assert\assertFalse;
@@ -43,10 +43,8 @@ class vfsStreamFileTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var  vfsStreamFile
      */
-    protected $file;
+    protected vfsStreamFile $file;
 
     /**
      * set up test environment
@@ -499,12 +497,12 @@ class vfsStreamFileTestCase extends TestCase
      */
     #[Test]
     #[Group('issue_79')]
-    public function withContentThrowsInvalidArgumentExceptionWhenContentIsNoStringAndNoFileContent(): void
+    public function withContentThrowsTypeErrorWhenContentIsNoStringAndNoFileContent(): void
     {
         expect(function (): void {
             $this->file->withContent(313);
         })
-          ->throws(InvalidArgumentException::class);
+          ->throws(TypeError::class);
     }
 
     /** @test */

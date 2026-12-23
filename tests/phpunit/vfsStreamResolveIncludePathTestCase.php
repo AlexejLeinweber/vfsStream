@@ -36,8 +36,7 @@ use const PATH_SEPARATOR;
 #[Group('issue_5')]
 class vfsStreamResolveIncludePathTestCase extends TestCase
 {
-    /** @var string */
-    protected $backupIncludePath;
+    protected string $backupIncludePath;
 
     protected function setUp(): void
     {

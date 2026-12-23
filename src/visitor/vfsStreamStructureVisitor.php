@@ -31,13 +31,13 @@ class vfsStreamStructureVisitor extends vfsStreamAbstractVisitor
      *
      * @var  string[]
      */
-    protected $structure = [];
+    protected array $structure = [];
     /**
      * poiting to currently iterated directory
      *
      * @var  mixed[]
      */
-    protected $current;
+    protected array $current;
 
     /**
      * constructor

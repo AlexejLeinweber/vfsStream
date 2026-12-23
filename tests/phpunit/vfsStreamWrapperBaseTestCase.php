@@ -23,28 +23,20 @@ abstract class vfsStreamWrapperBaseTestCase extends TestCase
 {
     /**
      * root directory
-     *
-     * @var  vfsStreamDirectory
      */
-    protected $root;
+    protected vfsStreamDirectory $root;
     /**
      * sub directory
-     *
-     * @var  vfsStreamDirectory
      */
-    protected $subdir;
+    protected vfsStreamDirectory $subdir;
     /**
      * a file
-     *
-     * @var  vfsStreamFile
      */
-    protected $fileInSubdir;
+    protected vfsStreamFile $fileInSubdir;
     /**
      * another file
-     *
-     * @var  vfsStreamFile
      */
-    protected $fileInRoot;
+    protected vfsStreamFile $fileInRoot;
 
     /**
      * set up test environment

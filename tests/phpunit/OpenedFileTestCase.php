@@ -11,7 +11,9 @@ declare(strict_types=1);
 
 namespace bovigo\vfs\tests;
 
+use bovigo\callmap\ClassProxy;
 use bovigo\callmap\NewInstance;
+use bovigo\vfs\content\FileContent;
 use bovigo\vfs\content\StringBasedFileContent;
 use bovigo\vfs\OpenedFile;
 use bovigo\vfs\vfsStreamFile;
@@ -36,14 +38,11 @@ use const SEEK_SET;
  */
 class OpenedFileTestCase extends TestCase
 {
-    /** @var OpenedFile */
-    private $fixture;
+    private OpenedFile $fixture;
 
-    /** @var vfsStreamFile&ClassProxy */
-    private $base;
+    private vfsStreamFile&ClassProxy $base;
 
-    /** @var FileContent&ClassProxy */
-    private $content;
+    private FileContent&ClassProxy $content;
 
     protected function setUp(): void
     {

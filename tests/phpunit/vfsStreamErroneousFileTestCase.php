@@ -13,6 +13,7 @@ namespace bovigo\vfs\tests;
 
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamErroneousFile;
+use bovigo\vfs\vfsStreamFile;
 
 use function bovigo\assert\assertEmptyString;
 use function bovigo\assert\assertFalse;
@@ -30,12 +31,8 @@ use const E_USER_WARNING;
  */
 class vfsStreamErroneousFileTestCase extends vfsStreamFileTestCase
 {
-    /**
-     * instance to test
-     *
-     * @var vfsStreamErroneousFile
-     */
-    protected $file;
+    /** @var vfsStreamErroneousFile */
+    protected vfsStreamFile $file;
 
     /**
      * set up test environment

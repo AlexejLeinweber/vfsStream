@@ -37,10 +37,8 @@ class StringBasedFileContentTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var StringBasedFileContent
      */
-    private $stringBasedFileContent;
+    private StringBasedFileContent $stringBasedFileContent;
 
     /**
      * set up test environment

@@ -28,10 +28,8 @@ abstract class SeekableFileContent implements FileContent
 {
     /**
      * current position within content
-     *
-     * @var  int
      */
-    private $offset = 0;
+    private int $offset = 0;
 
     /**
      * reads the given amount of bytes from content

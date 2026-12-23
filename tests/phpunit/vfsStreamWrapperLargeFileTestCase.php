@@ -42,10 +42,8 @@ class vfsStreamWrapperLargeFileTestCase extends TestCase
 {
     /**
      * large file to test
-     *
-     * @var  vfsStreamFile
      */
-    private $largeFile;
+    private vfsStreamFile $largeFile;
 
     /**
      * set up test environment

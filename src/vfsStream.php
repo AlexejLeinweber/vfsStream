@@ -48,49 +48,45 @@ class vfsStream
     /**
      * url scheme
      */
-    public const SCHEME = 'vfs';
+    public const string SCHEME = 'vfs';
 
     /**
      * owner: root
      */
-    public const OWNER_ROOT = 0;
+    public const int OWNER_ROOT = 0;
 
     /**
      * owner: user 1
      */
-    public const OWNER_USER_1 = 1;
+    public const int OWNER_USER_1 = 1;
 
     /**
      * owner: user 2
      */
-    public const OWNER_USER_2 = 2;
+    public const int OWNER_USER_2 = 2;
 
     /**
      * group: root
      */
-    public const GROUP_ROOT = 0;
+    public const int GROUP_ROOT = 0;
 
     /**
      * group: user 1
      */
-    public const GROUP_USER_1 = 1;
+    public const int GROUP_USER_1 = 1;
 
     /**
      * group: user 2
      */
-    public const GROUP_USER_2 = 2;
+    public const int GROUP_USER_2 = 2;
     /**
      * initial umask setting
-     *
-     * @var  int
      */
-    protected static $umask = 0000;
+    protected static int $umask = 0000;
     /**
      * switch whether dotfiles are enabled in directory listings
-     *
-     * @var  bool
      */
-    private static $dotFiles = true;
+    private static bool $dotFiles = true;
 
     /**
      * prepends the scheme to the given URL

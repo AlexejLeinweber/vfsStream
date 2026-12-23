@@ -56,43 +56,43 @@ class vfsStreamWrapper
     /**
      * open file for reading
      */
-    public const READ = 'r';
+    public const string READ = 'r';
 
     /**
      * truncate file
      */
-    public const TRUNCATE = 'w';
+    public const string TRUNCATE = 'w';
 
     /**
      * set file pointer to end, append new data
      */
-    public const APPEND = 'a';
+    public const string APPEND = 'a';
 
     /**
      * set file pointer to start, overwrite existing data
      */
-    public const WRITE = 'x';
+    public const string WRITE = 'x';
 
     /**
      * set file pointer to start, overwrite existing data; or create file if
      * does not exist
      */
-    public const WRITE_NEW = 'c';
+    public const string WRITE_NEW = 'c';
 
     /**
      * file mode: read only
      */
-    public const READONLY = 0;
+    public const int READONLY = 0;
 
     /**
      * file mode: write only
      */
-    public const WRITEONLY = 1;
+    public const int WRITEONLY = 1;
 
     /**
      * file mode: read and write
      */
-    public const ALL = 2;
+    public const int ALL = 2;
     /**
      * The current context or null if none passed.
      *
@@ -101,46 +101,32 @@ class vfsStreamWrapper
     public $context;
     /**
      * switch whether class has already been registered as stream wrapper or not
-     *
-     * @var  bool
      */
-    protected static $registered = false;
+    protected static bool $registered = false;
     /**
      * root content
-     *
-     * @var  vfsStreamDirectory|null
      */
-    protected static $root;
+    protected static vfsStreamDirectory|null $root = null;
     /**
      * disk space quota
-     *
-     * @var  Quota
      */
-    private static $quota;
+    private static Quota $quota;
     /**
      * file mode: read only, write only, all
-     *
-     * @var  int
      */
-    protected $mode;
+    protected int $mode;
     /**
      * shortcut to file container
-     *
-     * @var  OpenedFile|null
      */
-    protected $content;
+    protected OpenedFile|null $content = null;
     /**
      * shortcut to directory container
-     *
-     * @var  vfsStreamDirectory|null
      */
-    protected $dir;
+    protected vfsStreamDirectory|null $dir = null;
     /**
      * shortcut to directory container iterator
-     *
-     * @var  vfsStreamContainerIterator|null
      */
-    protected $dirIterator;
+    protected vfsStreamContainerIterator|null $dirIterator = null;
 
     /**
      * method to register the stream wrapper
@@ -397,10 +383,8 @@ class vfsStreamWrapper
      * @param string      $path    the path to open
      * @param string|null $mode    mode for opening
      * @param int|null    $options options for opening
-     *
-     * @return  vfsStreamFile|false
      */
-    private function createFile(string $path, string|null $mode = null, int|null $options = null)
+    private function createFile(string $path, string|null $mode = null, int|null $options = null): vfsStreamFile|false
     {
         $names = $this->splitPath($path);
         if (empty($names['dirname']) === true) {
@@ -568,11 +552,9 @@ class vfsStreamWrapper
     /**
      * sets metadata like owner, user or permissions
      *
-     * @param mixed $var
-     *
      * @since   1.1.0
      */
-    public function stream_metadata(string $path, int $option, $var): bool
+    public function stream_metadata(string $path, int $option, mixed $var): bool
     {
         $path = $this->resolvePath(vfsStream::path($path));
 
@@ -703,7 +685,7 @@ class vfsStreamWrapper
      *
      * @return int[]|false
      */
-    public function stream_stat()
+    public function stream_stat(): array|false
     {
         $atime = $this->content->fileatime();
         $ctime = $this->content->filectime();
@@ -1015,10 +997,8 @@ class vfsStreamWrapper
 
     /**
      * reads directory contents
-     *
-     * @return  string|bool
      */
-    public function dir_readdir()
+    public function dir_readdir(): string|false
     {
         $dir = $this->dirIterator->current();
         if ($dir === null) {
@@ -1056,9 +1036,9 @@ class vfsStreamWrapper
      * @param string $path  path of url to return status for
      * @param int    $flags flags set by the stream API
      *
-     * @return  mixed[]|bool
+     * @return  mixed[]|false
      */
-    public function url_stat(string $path, int $flags)
+    public function url_stat(string $path, int $flags): array|false
     {
         /** @var vfsStreamAbstractContent|null $content */
         $content = $this->getContent($this->resolvePath(vfsStream::path($path)));

@@ -8,6 +8,10 @@
 ### BC breaks
 
   * raised minimum required PHP version to 8.5.0
+  * all properties, parameters, return values and class constants carry native type declarations; subclasses have to declare compatible types
+  * `vfsStreamFile::withContent()` and `vfsStreamFile::setContent()` throw a `TypeError` instead of an `InvalidArgumentException` when given content is neither a string nor a `bovigo\vfs\content\FileContent`
+  * `vfsStreamWrapper::stream_stat()`, `vfsStreamWrapper::url_stat()` and `vfsStreamWrapper::dir_readdir()` declare `array|false` and `string|false` as return types
+  * `vfsStream::copyFromFileSystem()` throws a `bovigo\vfs\vfsStreamException` when a file cannot be read
   * all methods of `bovigo\vfs\visitor\vfsStreamVisitor` are now declared with `self` as return type
   * `vfsStreamWrapper::setRoot()` and `vsfStreamWrapper::getRoot()` method signatures now require and return `bovigo\vfs\vfsStreamDirectory` vice `bovigo\vfs\vfsStreamContainer`.
   * `vfsStream::newFile()`, `vfsStream::newBlock()`, `bovigo\vfs\vfsStreamFile`, and `bovigo\vfs\vfsStreamBlock` will throw an exception if the filename contains a forward slash (`/`).

@@ -39,10 +39,8 @@ class vfsStreamWrapperSetOptionTestCase extends TestCase
 {
     /**
      * root directory
-     *
-     * @var  vfsStreamContainer
      */
-    protected $root;
+    protected vfsStreamContainer $root;
 
     /**
      * set up test environment

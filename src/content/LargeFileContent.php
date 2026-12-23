@@ -37,13 +37,11 @@ class LargeFileContent extends SeekableFileContent implements FileContent
      *
      * @var string[]
      */
-    private $content = [];
+    private array $content = [];
     /**
      * file size in bytes
-     *
-     * @var  int
      */
-    private $size;
+    private int $size;
 
     /**
      * constructor

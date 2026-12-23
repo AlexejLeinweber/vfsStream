@@ -31,7 +31,7 @@ class vfsStreamContainerIterator implements Iterator
      *
      * @var  vfsStreamContent[]
      */
-    protected $children;
+    protected array $children;
 
     /**
      * constructor

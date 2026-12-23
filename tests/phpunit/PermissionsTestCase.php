@@ -32,8 +32,7 @@ use function touch;
 #[Group('permissions')]
 class PermissionsTestCase extends TestCase
 {
-    /** @var vfsStreamDirectory */
-    private $root;
+    private vfsStreamDirectory $root;
 
     /**
      * set up test environment

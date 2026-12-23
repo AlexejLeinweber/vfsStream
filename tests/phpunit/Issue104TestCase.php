@@ -31,8 +31,7 @@ use function file_get_contents;
 #[Group('issue_128')]
 class Issue104TestCase extends TestCase
 {
-    /** @var string */
-    private $content;
+    private string $content;
 
     protected function setUp(): void
     {

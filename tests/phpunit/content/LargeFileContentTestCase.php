@@ -35,10 +35,8 @@ class LargeFileContentTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var LargeFileContent
      */
-    private $largeFileContent;
+    private LargeFileContent $largeFileContent;
 
     /**
      * set up test environment

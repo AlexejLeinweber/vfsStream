@@ -23,14 +23,14 @@ interface vfsStreamContent
      *
      * @see  getType()
      */
-    public const TYPE_FILE = 0100000;
+    public const int TYPE_FILE = 0100000;
 
     /**
      * stream content type: directory
      *
      * @see  getType()
      */
-    public const TYPE_DIR = 0040000;
+    public const int TYPE_DIR = 0040000;
 
     /**
      * stream content type: symbolic link
@@ -44,7 +44,7 @@ interface vfsStreamContent
      *
      * @see getType()
      */
-    public const TYPE_BLOCK = 0060000;
+    public const int TYPE_BLOCK = 0060000;
 
     /**
      * returns the file name of the content

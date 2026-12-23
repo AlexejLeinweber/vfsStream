@@ -30,10 +30,8 @@ class vfsStreamDirectoryIssue134TestCase extends TestCase
 {
     /**
      * access to root directory
-     *
-     * @var  vfsStreamDirectory
      */
-    protected $rootDirectory;
+    protected vfsStreamDirectory $rootDirectory;
 
     /**
      * set up test environment

@@ -31,10 +31,8 @@ class QuotaTestCase extends TestCase
 {
     /**
      * instance to test
-     *
-     * @var Quota
      */
-    private $quota;
+    private Quota $quota;
 
     /**
      * set up test environment

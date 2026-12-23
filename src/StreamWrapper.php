@@ -113,8 +113,6 @@ class StreamWrapper
      * registered with this class, a VfsStreamException will be thrown.
      *
      * @throws VfsStreamException
-     *
-     * @since  1.6.0
      */
     public static function unregister(): void
     {
@@ -158,8 +156,6 @@ class StreamWrapper
 
     /**
      * sets quota for disk space
-     *
-     * @since  1.1.0
      */
     public static function setQuota(Quota $quota): void
     {
@@ -243,8 +239,6 @@ class StreamWrapper
      * truncates a file to a given length
      *
      * @param int $size length to truncate file to
-     *
-     * @since   1.1.0
      */
     public function stream_truncate(int $size): bool
     {
@@ -253,8 +247,6 @@ class StreamWrapper
 
     /**
      * sets metadata like owner, user or permissions
-     *
-     * @since   1.1.0
      */
     public function stream_metadata(string $path, int $option, mixed $var): bool
     {
@@ -310,8 +302,6 @@ class StreamWrapper
      * underlaying resource to return.
      *
      * @see     https://github.com/mikey179/vfsStream/issues/3
-     *
-     * @since   0.9.0
      */
     public function stream_cast(int $cast_as): bool
     {
@@ -324,8 +314,6 @@ class StreamWrapper
      * @see     https://github.com/mikey179/vfsStream/issues/6
      * @see     https://github.com/mikey179/vfsStream/issues/31
      * @see     https://github.com/mikey179/vfsStream/issues/40
-     *
-     * @since   0.10.0
      */
     public function stream_lock(int $operation): bool
     {

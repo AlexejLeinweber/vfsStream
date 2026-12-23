@@ -13,8 +13,6 @@ namespace Alein\VfsStream\Content;
 
 /**
  * Interface for actual file contents.
- *
- * @since  1.3.0
  */
 interface FileContent
 {

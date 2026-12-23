@@ -121,7 +121,6 @@ class PermissionsTestCase extends TestCase
     /**
      * @test
      * @group  issue_107
-     * @since  1.5.0
      */
     #[Test]
     #[Group('issue_107')]
@@ -138,7 +137,6 @@ class PermissionsTestCase extends TestCase
     /**
      * @test
      * @group  issue_107
-     * @since  1.5.0
      */
     #[Test]
     #[Group('issue_107')]

@@ -66,8 +66,6 @@ class File extends BaseNode
 
     /**
      * returns default permissions for concrete implementation
-     *
-     * @since   0.8.0
      */
     protected function getDefaultPermissions(): int
     {
@@ -128,8 +126,6 @@ class File extends BaseNode
 
     /**
      * simply open the file
-     *
-     * @since  0.9
      */
     public function open(): void
     {
@@ -139,8 +135,6 @@ class File extends BaseNode
 
     /**
      * open file and set pointer to end of file
-     *
-     * @since  0.9
      */
     public function openForAppend(): void
     {
@@ -150,8 +144,6 @@ class File extends BaseNode
 
     /**
      * open file and truncate content
-     *
-     * @since  0.9
      */
     public function openWithTruncate(): void
     {
@@ -206,8 +198,6 @@ class File extends BaseNode
      * Truncates a file to a given length
      *
      * @param int $size length to truncate file to
-     *
-     * @since   1.1.0
      */
     public function truncate(int $size): bool
     {
@@ -258,8 +248,6 @@ class File extends BaseNode
      * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
-     *
-     * @since   0.10.0
      */
     public function lock($resource, int $operation): bool
     {
@@ -338,8 +326,6 @@ class File extends BaseNode
      * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
-     *
-     * @since   0.10.0
      */
     public function isLocked($resource = null): bool
     {
@@ -353,8 +339,6 @@ class File extends BaseNode
      * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
-     *
-     * @since   0.10.0
      */
     public function hasSharedLock($resource = null): bool
     {
@@ -389,8 +373,6 @@ class File extends BaseNode
      * @see     https://github.com/mikey179/vfsStream/issues/40
      *
      * @param resource|StreamWrapper $resource
-     *
-     * @since   0.10.0
      */
     public function hasExclusiveLock($resource = null): bool
     {

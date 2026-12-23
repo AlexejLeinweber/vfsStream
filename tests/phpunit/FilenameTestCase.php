@@ -31,7 +31,6 @@ use const DIRECTORY_SEPARATOR;
  *
  * @group  issue_104
  * @group  issue_128
- * @since  1.6.2
  */
 #[Group('issue_104')]
 #[Group('issue_128')]

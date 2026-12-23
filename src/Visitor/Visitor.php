@@ -20,8 +20,6 @@ use Alein\VfsStream\Node;
  * Interface for a visitor to work on a vfsStream content structure.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
- *
- * @since  0.10.0
  */
 interface Visitor
 {

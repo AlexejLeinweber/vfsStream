@@ -17,8 +17,6 @@ use function substr;
 
 /**
  * Default implementation for file contents based on simple strings.
- *
- * @since  1.3.0
  */
 class StringBasedFileContent extends SeekableFileContent implements FileContent
 {

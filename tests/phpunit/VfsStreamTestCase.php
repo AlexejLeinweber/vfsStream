@@ -138,7 +138,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  setup
-     * @since  0.7.0
      */
     #[Test]
     #[Group('setup')]
@@ -151,7 +150,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  setup
-     * @since  0.7.0
      */
     #[Test]
     #[Group('setup')]
@@ -164,7 +162,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  setup
-     * @since  0.7.0
      */
     #[Test]
     #[Group('setup')]
@@ -177,7 +174,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  setup
-     * @since  0.7.0
      */
     #[Test]
     #[Group('setup')]
@@ -190,7 +186,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  setup
-     * @since  0.7.0
      */
     #[Test]
     #[Group('setup')]
@@ -204,7 +199,6 @@ class VfsStreamTestCase extends TestCase
      * @test
      * @group  issue_14
      * @group  issue_20
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_14')]
@@ -219,7 +213,6 @@ class VfsStreamTestCase extends TestCase
      * @test
      * @group  issue_14
      * @group  issue_20
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_14')]
@@ -240,7 +233,6 @@ class VfsStreamTestCase extends TestCase
      * @test
      * @group  issue_14
      * @group  issue_20
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_14')]
@@ -257,7 +249,6 @@ class VfsStreamTestCase extends TestCase
      * @test
      * @group  issue_14
      * @group  issue_20
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_14')]
@@ -314,7 +305,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -330,7 +320,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -350,7 +339,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -365,7 +353,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -399,7 +386,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -432,7 +418,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -450,7 +435,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -466,7 +450,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group issue_20
-     * @since 0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -485,7 +468,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_20
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_20')]
@@ -502,7 +484,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_10
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_10')]
@@ -516,7 +497,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_10
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_10')]
@@ -545,7 +525,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_10
-     * @since  0.10.0
      */
     #[Test]
     #[Group('issue_10')]
@@ -568,7 +547,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_4
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_4')]
@@ -582,7 +560,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_4
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_4')]
@@ -599,7 +576,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_4
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_4')]
@@ -617,7 +593,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_4
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_4')]
@@ -634,7 +609,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_4
-     * @since  0.11.0
      */
     #[Test]
     #[Group('issue_4')]
@@ -663,7 +637,6 @@ class VfsStreamTestCase extends TestCase
      * @test
      * @group  issue_4
      * @group  issue_29
-     * @since  0.11.2
      */
     #[Test]
     #[Group('issue_4')]
@@ -692,7 +665,6 @@ class VfsStreamTestCase extends TestCase
      *
      * @test
      * @group  issue_91
-     * @since  1.5.0
      */
     #[Test]
     #[Group('issue_91')]
@@ -714,7 +686,6 @@ class VfsStreamTestCase extends TestCase
     /**
      * @test
      * @group  issue_121
-     * @since  1.6.1
      */
     #[Test]
     #[Group('issue_121')]

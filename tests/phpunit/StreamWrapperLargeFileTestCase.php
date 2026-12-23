@@ -34,7 +34,6 @@ use const SEEK_SET;
 /**
  * Test for large file mocks.
  *
- * @since       1.3.0
  * @group       issue_79
  */
 #[Group('issue_79')]

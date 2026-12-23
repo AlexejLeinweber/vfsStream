@@ -27,7 +27,6 @@ use function mkdir;
 /**
  * Test that using windows directory separator works correct.
  *
- * @since  0.9.0
  * @group  issue_8
  */
 #[Group('issue_8')]

@@ -25,7 +25,6 @@ use function file_get_contents;
 /**
  * @group  issue_104
  * @group  issue_128
- * @since  1.5.0
  */
 #[Group('issue_104')]
 #[Group('issue_128')]

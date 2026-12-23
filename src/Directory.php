@@ -49,8 +49,6 @@ class Directory extends BaseNode implements Container
 
     /**
      * returns default permissions for concrete implementation
-     *
-     * @since   0.8.0
      */
     protected function getDefaultPermissions(): int
     {
@@ -89,8 +87,6 @@ class Directory extends BaseNode implements Container
      * sets parent path
      *
      * @internal  only to be set by parent
-     *
-     * @since   1.2.0
      */
     public function setParentPath(string $parentPath): void
     {
@@ -196,8 +192,6 @@ class Directory extends BaseNode implements Container
 
     /**
      * checks whether directory contains any children
-     *
-     * @since   0.10.0
      */
     public function hasChildren(): bool
     {

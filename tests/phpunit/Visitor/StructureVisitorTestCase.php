@@ -25,7 +25,6 @@ use function bovigo\assert\predicate\equals;
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
  *
- * @since  0.10.0
  * @group  issue_10
  */
 #[Group('issue_10')]

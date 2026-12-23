@@ -31,7 +31,6 @@ use function stream_set_write_buffer;
  *
  * @see    https://github.com/mikey179/vfsStream/issues/15
  *
- * @since  0.10.0
  * @group  issue_15
  */
 #[Group('issue_15')]

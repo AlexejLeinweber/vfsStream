@@ -29,7 +29,6 @@ use const SEEK_SET;
 /**
  * Test for Alein\VfsStream\Content\StringBasedFileContent.
  *
- * @since  1.3.0
  * @group  issue_79
  */
 #[Group('issue_79')]
@@ -184,7 +183,6 @@ class StringBasedFileContentTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]
@@ -197,7 +195,6 @@ class StringBasedFileContentTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]
@@ -210,7 +207,6 @@ class StringBasedFileContentTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]
@@ -226,7 +222,6 @@ class StringBasedFileContentTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]

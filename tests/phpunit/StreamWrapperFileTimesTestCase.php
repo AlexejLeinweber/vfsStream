@@ -35,8 +35,6 @@ use function unlink;
 
 /**
  * Test for Alein\VfsStream\StreamWrapper.
- *
- * @since  0.9.0
  */
 class StreamWrapperFileTimesTestCase extends TestCase
 {

@@ -30,7 +30,6 @@ use const PATH_SEPARATOR;
 /**
  * Test for Alein\VfsStream\VfsStream.
  *
- * @since  0.9.0
  * @group  issue_5
  */
 #[Group('issue_5')]

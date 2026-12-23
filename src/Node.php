@@ -135,8 +135,6 @@ interface Node
      * sets parent path
      *
      * @internal  only to be set by parent
-     *
-     * @since   1.2.0
      */
     public function setParentPath(string $parentPath): void;
 
@@ -144,22 +142,16 @@ interface Node
      * removes parent path
      *
      * @internal  only to be set by parent
-     *
-     * @since   2.0.0
      */
     public function removeParentPath(): void;
 
     /**
      * returns path to this content
-     *
-     * @since   1.2.0
      */
     public function path(): string;
 
     /**
      * returns complete vfsStream url for this content
-     *
-     * @since   1.2.0
      */
     public function url(): string;
 }

@@ -25,7 +25,6 @@ use const GLOB_MARK;
 /**
  * Test for Alein\VfsStream\VfsStream.
  *
- * @since       0.9.0
  * @group       issue_2
  */
 #[Group('issue_2')]

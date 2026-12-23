@@ -114,20 +114,14 @@ class DirectoryTestCase extends TestCase
             ->throws(VfsStreamException::class);
     }
 
-    /**
-     * @test
-     * @since  0.10.0
-     */
+    /** @test */
     #[Test]
     public function hasNoChildrenByDefault(): void
     {
         assertFalse($this->dir->hasChildren());
     }
 
-    /**
-     * @test
-     * @since  0.10.0
-     */
+    /** @test */
     #[Test]
     public function hasChildrenReturnsTrueIfAtLeastOneChildPresent(): void
     {

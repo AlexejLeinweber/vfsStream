@@ -25,7 +25,6 @@ use const E_WARNING;
 /**
  * Test for Alein\VfsStream\StreamWrapper.
  *
- * @since  0.9.0
  * @group  issue_3
  */
 #[Group('issue_3')]

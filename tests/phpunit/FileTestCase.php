@@ -275,10 +275,7 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(7));
     }
 
-    /**
-     * @test
-     * @since 1.6.5
-     */
+    /** @test */
     #[Test]
     public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
     {
@@ -318,10 +315,7 @@ class FileTestCase extends TestCase
         assertThat($this->file->getBytesRead(), equals(7));
     }
 
-    /**
-     * @test
-     * @since 1.6.5
-     */
+    /** @test */
     #[Test]
     public function seekFileBeforeBeginningDoesNotChangeOffset(): void
     {
@@ -446,7 +440,6 @@ class FileTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]
@@ -460,7 +453,6 @@ class FileTestCase extends TestCase
     /**
      * @test
      * @group  issue_33
-     * @since  1.1.0
      */
     #[Test]
     #[Group('issue_33')]
@@ -477,7 +469,6 @@ class FileTestCase extends TestCase
     /**
      * @test
      * @group  issue_79
-     * @since  1.3.0
      */
     #[Test]
     #[Group('issue_79')]
@@ -493,7 +484,6 @@ class FileTestCase extends TestCase
     /**
      * @test
      * @group  issue_79
-     * @since  1.3.0
      */
     #[Test]
     #[Group('issue_79')]

@@ -15,8 +15,6 @@ namespace Alein\VfsStream;
  * Represents a quota for disk space.
  *
  * @internal
- *
- * @since     1.1.0
  */
 final class Quota
 {

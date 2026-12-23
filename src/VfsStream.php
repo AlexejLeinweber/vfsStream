@@ -129,8 +129,6 @@ class VfsStream
      * If no value is given only the current umask setting is returned.
      *
      * @param int|null $umask new umask setting
-     *
-     * @since 0.8.0
      */
     public static function umask(int|null $umask = null): int
     {
@@ -189,8 +187,6 @@ class VfsStream
      * @param string               $rootDirName name of root directory
      * @param int|null             $permissions file permissions of root directory
      * @param array<string, mixed> $structure   directory structure to add under root directory
-     *
-     * @since   0.7.0
      */
     public static function setup(
         string $rootDirName = 'root',
@@ -245,8 +241,6 @@ class VfsStream
      * @param Directory|null       $baseDir   base directory to add structure to
      *
      * @throws InvalidArgumentException
-     *
-     * @since   0.10.0
      */
     public static function create(array $structure, Directory|null $baseDir = null): Directory
     {
@@ -310,8 +304,6 @@ class VfsStream
      * @param int            $maxFileSize maximum file size of files to copy content from
      *
      * @throws InvalidArgumentException
-     *
-     * @since   0.11.0
      */
     public static function copyFromFileSystem(
         string $path,
@@ -487,8 +479,6 @@ class VfsStream
      * @param Node|null $content directory structure to inspect
      *
      * @throws InvalidArgumentException
-     *
-     * @since   0.10.0
      */
     public static function inspect(Visitor $visitor, Node|null $content = null): Visitor
     {
@@ -506,8 +496,6 @@ class VfsStream
 
     /**
      * sets quota to given amount of bytes
-     *
-     * @since  1.1.0
      */
     public static function setQuota(int $bytes): void
     {
@@ -516,8 +504,6 @@ class VfsStream
 
     /**
      * checks if vfsStream lists dotfiles in directory listings
-     *
-     * @since   1.3.0
      */
     public static function useDotfiles(): bool
     {
@@ -526,8 +512,6 @@ class VfsStream
 
     /**
      * disable dotfiles in directory listings
-     *
-     * @since  1.3.0
      */
     public static function disableDotfiles(): void
     {
@@ -536,8 +520,6 @@ class VfsStream
 
     /**
      * enable dotfiles in directory listings
-     *
-     * @since  1.3.0
      */
     public static function enableDotfiles(): void
     {

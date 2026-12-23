@@ -124,7 +124,6 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     /**
      * @test
      * @group  issue_9
-     * @since  0.9.0
      */
     #[Test]
     #[Group('issue_9')]
@@ -245,7 +244,6 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     /**
      * @test
      * @group  issue_131
-     * @since  1.6.3
      */
     #[Test]
     #[Group('issue_131')]
@@ -449,7 +447,6 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
 
     /**
      * @test
-     * @since  0.11.0
      * @group  issue_23
      */
     #[Test]
@@ -467,7 +464,6 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
 
     /**
      * @test
-     * @since  0.11.0
      * @group  issue_23
      */
     #[Test]

@@ -26,7 +26,6 @@ use function mkdir;
  *
  * @group  permissions
  * @group  umask
- * @since  0.8.0
  */
 #[Group('permissions')]
 #[Group('umask')]

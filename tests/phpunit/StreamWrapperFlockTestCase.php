@@ -34,7 +34,6 @@ use const LOCK_UN;
  *
  * @see         https://github.com/mikey179/vfsStream/issues/6
  *
- * @since       0.10.0
  * @group       issue_6
  */
 #[Group('issue_6')]

@@ -86,8 +86,6 @@ abstract class BaseNode implements Node
 
     /**
      * returns default permissions for concrete implementation
-     *
-     * @since   0.8.0
      */
     abstract protected function getDefaultPermissions(): int;
 
@@ -153,8 +151,6 @@ abstract class BaseNode implements Node
 
     /**
      * sets last access time of the stream content
-     *
-     * @since   0.9
      */
     public function lastAccessed(int $fileatime): Node
     {
@@ -165,8 +161,6 @@ abstract class BaseNode implements Node
 
     /**
      * returns the last access time of the stream content
-     *
-     * @since   0.9
      */
     public function fileatime(): int
     {
@@ -175,8 +169,6 @@ abstract class BaseNode implements Node
 
     /**
      * sets the last attribute modification time of the stream content
-     *
-     * @since   0.9
      */
     public function lastAttributeModified(int $filectime): Node
     {
@@ -187,8 +179,6 @@ abstract class BaseNode implements Node
 
     /**
      * returns the last attribute modification time of the stream content
-     *
-     * @since   0.9
      */
     public function filectime(): int
     {
@@ -342,8 +332,6 @@ abstract class BaseNode implements Node
      * sets parent path
      *
      * @internal  only to be set by parent
-     *
-     * @since   1.2.0
      */
     public function setParentPath(string $parentPath): void
     {
@@ -354,8 +342,6 @@ abstract class BaseNode implements Node
      * removes parent path
      *
      * @internal  only to be set by parent
-     *
-     * @since   2.0.0
      */
     public function removeParentPath(): void
     {
@@ -364,8 +350,6 @@ abstract class BaseNode implements Node
 
     /**
      * returns path to this content
-     *
-     * @since   1.2.0
      */
     public function path(): string
     {
@@ -378,8 +362,6 @@ abstract class BaseNode implements Node
 
     /**
      * returns complete vfsStream url for this content
-     *
-     * @since   1.2.0
      */
     public function url(): string
     {

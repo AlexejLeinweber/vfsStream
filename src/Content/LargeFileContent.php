@@ -26,8 +26,6 @@ use function substr;
  * Please note that accessing the whole content via content() will deliver a
  * string with the length of the originally defined size. It is not advisable to
  * do so with large sizes, except you have enough memory and time. :-)
- *
- * @since  1.3.0
  */
 final class LargeFileContent extends SeekableFileContent implements FileContent
 {

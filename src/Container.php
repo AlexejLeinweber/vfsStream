@@ -42,8 +42,6 @@ interface Container extends IteratorAggregate
 
     /**
      * checks whether directory contains any children
-     *
-     * @since   0.10.0
      */
     public function hasChildren(): bool;
 

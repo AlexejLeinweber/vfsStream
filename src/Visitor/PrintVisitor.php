@@ -27,8 +27,6 @@ use const STDOUT;
  * Visitor which traverses a content structure recursively to print it to an output stream.
  *
  * @see    https://github.com/mikey179/vfsStream/issues/10
- *
- * @since  0.10.0
  */
 class PrintVisitor extends BaseVisitor
 {

@@ -15,6 +15,7 @@ use bovigo\callmap\ClassProxy;
 use bovigo\callmap\NewInstance;
 use bovigo\vfs\content\FileContent;
 use bovigo\vfs\content\StringBasedFileContent;
+use bovigo\vfs\ContentType;
 use bovigo\vfs\OpenedFile;
 use bovigo\vfs\vfsStreamFile;
 use bovigo\vfs\vfsStreamWrapper;
@@ -439,7 +440,7 @@ class OpenedFileTestCase extends TestCase
 
     public function testGetTypeResponse(): void
     {
-        $type = rand(1, 10);
+        $type = ContentType::Block;
         $this->base->returns(['getType' => $type]);
 
         $actual = $this->fixture->getType();

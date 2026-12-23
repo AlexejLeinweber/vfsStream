@@ -18,33 +18,14 @@ use function class_alias;
  */
 interface vfsStreamContent
 {
-    /**
-     * stream content type: file
-     *
-     * @see  getType()
-     */
-    public const int TYPE_FILE = 0100000;
+    /** @deprecated use ContentType::File instead */
+    public const ContentType TYPE_FILE = ContentType::File;
 
-    /**
-     * stream content type: directory
-     *
-     * @see  getType()
-     */
-    public const int TYPE_DIR = 0040000;
+    /** @deprecated use ContentType::Directory instead */
+    public const ContentType TYPE_DIR = ContentType::Directory;
 
-    /**
-     * stream content type: symbolic link
-     *
-     * @see  getType();
-     */
-    // const TYPE_LINK = 0120000;
-
-    /**
-     * stream content type: block
-     *
-     * @see getType()
-     */
-    public const int TYPE_BLOCK = 0060000;
+    /** @deprecated use ContentType::Block instead */
+    public const ContentType TYPE_BLOCK = ContentType::Block;
 
     /**
      * returns the file name of the content
@@ -64,7 +45,7 @@ interface vfsStreamContent
     /**
      * returns the type of the container
      */
-    public function getType(): int;
+    public function getType(): ContentType;
 
     /**
      * returns size of content

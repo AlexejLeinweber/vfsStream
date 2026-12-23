@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace bovigo\vfs\tests\visitor;
 
 use bovigo\callmap\NewInstance;
+use bovigo\vfs\ContentType;
 use bovigo\vfs\vfsStreamBlock;
 use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamDirectory;
@@ -55,7 +56,7 @@ class vfsStreamAbstractVisitorTestCase extends TestCase
     {
         $content = NewInstance::of(vfsStreamContent::class)->returns([
             'getName' => 'foo.txt',
-            'getType' => -1,
+            'getType' => ContentType::File,
         ]);
         expect(function () use ($content): void {
             $this->abstractVisitor->visit($content);

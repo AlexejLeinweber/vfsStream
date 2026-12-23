@@ -53,46 +53,30 @@ use const STREAM_URL_STAT_QUIET;
  */
 class vfsStreamWrapper
 {
-    /**
-     * open file for reading
-     */
-    public const string READ = 'r';
+    /** @deprecated use OpenMode::Read instead */
+    public const string READ = OpenMode::Read->value;
 
-    /**
-     * truncate file
-     */
-    public const string TRUNCATE = 'w';
+    /** @deprecated use OpenMode::Truncate instead */
+    public const string TRUNCATE = OpenMode::Truncate->value;
 
-    /**
-     * set file pointer to end, append new data
-     */
-    public const string APPEND = 'a';
+    /** @deprecated use OpenMode::Append instead */
+    public const string APPEND = OpenMode::Append->value;
 
-    /**
-     * set file pointer to start, overwrite existing data
-     */
-    public const string WRITE = 'x';
+    /** @deprecated use OpenMode::Write instead */
+    public const string WRITE = OpenMode::Write->value;
 
-    /**
-     * set file pointer to start, overwrite existing data; or create file if
-     * does not exist
-     */
-    public const string WRITE_NEW = 'c';
+    /** @deprecated use OpenMode::WriteNew instead */
+    public const string WRITE_NEW = OpenMode::WriteNew->value;
 
-    /**
-     * file mode: read only
-     */
-    public const int READONLY = 0;
+    /** @deprecated use AccessMode::ReadOnly instead */
+    public const int READONLY = AccessMode::ReadOnly->value;
 
-    /**
-     * file mode: write only
-     */
-    public const int WRITEONLY = 1;
+    /** @deprecated use AccessMode::WriteOnly instead */
+    public const int WRITEONLY = AccessMode::WriteOnly->value;
 
-    /**
-     * file mode: read and write
-     */
-    public const int ALL = 2;
+    /** @deprecated use AccessMode::ReadWrite instead */
+    public const int ALL = AccessMode::ReadWrite->value;
+
     /**
      * The current context or null if none passed.
      *
@@ -250,7 +234,7 @@ class vfsStreamWrapper
     /**
      * returns content for given path but only when it is of given type
      */
-    protected function getContentOfType(string $path, int $type): vfsStreamContent|null
+    protected function getContentOfType(string $path, ContentType $type): vfsStreamContent|null
     {
         $content = $this->getContent($path);
         if ($content !== null && $content->getType() === $type) {
@@ -327,10 +311,10 @@ class vfsStreamWrapper
         $this->content = null;
 
         /** @var vfsStreamFile|null $content */
-        $content = $this->getContentOfType($path, vfsStreamContent::TYPE_FILE);
+        $content = $this->getContentOfType($path, ContentType::File);
         if ($content !== null) {
             $this->content = new OpenedFile($content);
-            if ($mode === self::WRITE) {
+            if ($mode === OpenMode::Write->value) {
                 if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                     trigger_error(
                         'File ' . $path . ' already exists, can not open with mode x',
@@ -342,15 +326,15 @@ class vfsStreamWrapper
             }
 
             if (
-                ($mode === self::TRUNCATE || $mode === self::APPEND) &&
+                ($mode === OpenMode::Truncate->value || $mode === OpenMode::Append->value) &&
                 $this->content->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false
             ) {
                 return false;
             }
 
-            if ($mode === self::TRUNCATE) {
+            if ($mode === OpenMode::Truncate->value) {
                 $this->content->openWithTruncate();
-            } elseif ($mode === self::APPEND) {
+            } elseif ($mode === OpenMode::Append->value) {
                 $this->content->openForAppend();
             } else {
                 if (! $this->content->isReadable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup())) {
@@ -396,7 +380,7 @@ class vfsStreamWrapper
         }
 
         /** @var vfsStreamDirectory|null $dir */
-        $dir = $this->getContentOfType($names['dirname'], vfsStreamContent::TYPE_DIR);
+        $dir = $this->getContentOfType($names['dirname'], ContentType::Directory);
         if ($dir === null) {
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error('Directory ' . $names['dirname'] . ' does not exist', E_USER_WARNING);
@@ -417,7 +401,7 @@ class vfsStreamWrapper
             return false;
         }
 
-        if ($mode === self::READ) {
+        if ($mode === OpenMode::Read->value) {
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
                     'Can not open non-existing file ' . $path . ' for reading',
@@ -454,14 +438,14 @@ class vfsStreamWrapper
     protected function calculateMode(string $mode, bool $extended): int
     {
         if ($extended === true) {
-            return self::ALL;
+            return AccessMode::ReadWrite->value;
         }
 
-        if ($mode === self::READ) {
-            return self::READONLY;
+        if ($mode === OpenMode::Read->value) {
+            return AccessMode::ReadOnly->value;
         }
 
-        return self::WRITEONLY;
+        return AccessMode::WriteOnly->value;
     }
 
     /**
@@ -481,7 +465,7 @@ class vfsStreamWrapper
      */
     public function stream_read(int $count): string
     {
-        if ($this->mode === self::WRITEONLY) {
+        if ($this->mode === AccessMode::WriteOnly->value) {
             return '';
         }
 
@@ -499,7 +483,7 @@ class vfsStreamWrapper
      */
     public function stream_write(string $data): int
     {
-        if ($this->mode === self::READONLY) {
+        if ($this->mode === AccessMode::ReadOnly->value) {
             return 0;
         }
 
@@ -523,7 +507,7 @@ class vfsStreamWrapper
      */
     public function stream_truncate(int $size): bool
     {
-        if ($this->mode === self::READONLY) {
+        if ($this->mode === AccessMode::ReadOnly->value) {
             return false;
         }
 
@@ -531,7 +515,7 @@ class vfsStreamWrapper
             return false;
         }
 
-        if ($this->content->getType() !== vfsStreamContent::TYPE_FILE) {
+        if ($this->content->getType() !== ContentType::File) {
             return false;
         }
 
@@ -698,7 +682,7 @@ class vfsStreamWrapper
         $fileStat = [
             'dev' => 0,
             'ino' => spl_object_id($this->content->getBaseFile()),
-            'mode' => $this->content->getType() | $this->content->getPermissions(),
+            'mode' => $this->content->getType()->value | $this->content->getPermissions(),
             'nlink' => 0,
             'uid' => $this->content->getUser(),
             'gid' => $this->content->getGroup(),
@@ -785,7 +769,7 @@ class vfsStreamWrapper
             return false;
         }
 
-        if ($content->getType() !== vfsStreamContent::TYPE_FILE) {
+        if ($content->getType() !== ContentType::File) {
             trigger_error('unlink(' . $path . '): Operation not permitted', E_USER_WARNING);
 
             return false;
@@ -852,7 +836,7 @@ class vfsStreamWrapper
             return false;
         }
 
-        if ($dstParentContent->getType() !== vfsStreamContent::TYPE_DIR) {
+        if ($dstParentContent->getType() !== ContentType::Directory) {
             trigger_error('Target is not a directory', E_USER_WARNING);
 
             return false;
@@ -940,7 +924,7 @@ class vfsStreamWrapper
         $path = $this->resolvePath(vfsStream::path($path));
 
         /** @var vfsStreamDirectory|null $child */
-        $child = $this->getContentOfType($path, vfsStreamContent::TYPE_DIR);
+        $child = $this->getContentOfType($path, ContentType::Directory);
         if ($child === null) {
             return false;
         }
@@ -961,7 +945,7 @@ class vfsStreamWrapper
         $names = $this->splitPath($path);
 
         /** @var vfsStreamDirectory $dir */
-        $dir = $this->getContentOfType($names['dirname'], vfsStreamContent::TYPE_DIR);
+        $dir = $this->getContentOfType($names['dirname'], ContentType::Directory);
         if ($dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false) {
             return false;
         }
@@ -980,7 +964,7 @@ class vfsStreamWrapper
         $this->dir = null;
 
         /** @var vfsStreamDirectory|null $dir */
-        $dir = $this->getContentOfType($path, vfsStreamContent::TYPE_DIR);
+        $dir = $this->getContentOfType($path, ContentType::Directory);
         if ($dir === null) {
             return false;
         }
@@ -1061,7 +1045,7 @@ class vfsStreamWrapper
         $fileStat = [
             'dev' => 0,
             'ino' => spl_object_id($content),
-            'mode' => $content->getType() | $content->getPermissions(),
+            'mode' => $content->getType()->value | $content->getPermissions(),
             'nlink' => 0,
             'uid' => $content->getUser(),
             'gid' => $content->getGroup(),

@@ -30,7 +30,7 @@ abstract class vfsStreamAbstractContent implements vfsStreamContent
     /**
      * type of the container
      */
-    protected int $type;
+    protected ContentType $type;
     /**
      * timestamp of last access
      */
@@ -129,7 +129,7 @@ abstract class vfsStreamAbstractContent implements vfsStreamContent
     /**
      * returns the type of the container
      */
-    public function getType(): int
+    public function getType(): ContentType
     {
         return $this->type;
     }

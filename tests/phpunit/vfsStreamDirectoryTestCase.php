@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace bovigo\vfs\tests;
 
 use bovigo\callmap\NewInstance;
+use bovigo\vfs\ContentType;
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamDirectory;
@@ -61,7 +62,7 @@ class vfsStreamDirectoryTestCase extends TestCase
     #[Test]
     public function isOfTypeDir(): void
     {
-        assertThat($this->dir->getType(), equals(vfsStreamContent::TYPE_DIR));
+        assertThat($this->dir->getType(), equals(ContentType::Directory));
     }
 
     /** @test */
@@ -162,7 +163,7 @@ class vfsStreamDirectoryTestCase extends TestCase
     private function createChild(): vfsStreamContent
     {
         return NewInstance::of(vfsStreamContent::class)->returns([
-            'getType' => vfsStreamContent::TYPE_FILE,
+            'getType' => ContentType::File,
             'appliesTo' => static function ($name) {
                 return $name === 'bar';
             },

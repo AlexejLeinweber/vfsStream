@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace bovigo\vfs\tests;
 
+use bovigo\vfs\ContentType;
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamBlock;
-use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +34,7 @@ class vfsStreamBlockTestCase extends TestCase
     #[Test]
     public function isOfTypeBlock(): void
     {
-        assertThat((new vfsStreamBlock('foo'))->getType(), equals(vfsStreamContent::TYPE_BLOCK));
+        assertThat((new vfsStreamBlock('foo'))->getType(), equals(ContentType::Block));
     }
 
     /** @test */

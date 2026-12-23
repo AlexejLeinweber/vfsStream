@@ -59,7 +59,7 @@ class vfsStreamFile extends vfsStreamAbstractContent
     public function __construct(string $name, int|null $permissions = null)
     {
         $this->content = new StringBasedFileContent('');
-        $this->type = vfsStreamContent::TYPE_FILE;
+        $this->type = ContentType::File;
 
         parent::__construct($name, $permissions);
     }

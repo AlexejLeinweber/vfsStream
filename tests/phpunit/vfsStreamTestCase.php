@@ -13,6 +13,7 @@ namespace bovigo\vfs\tests;
 
 use bovigo\callmap\NewInstance;
 use bovigo\vfs\content\LargeFileContent;
+use bovigo\vfs\ContentType;
 use bovigo\vfs\vfsStream;
 use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamDirectory;
@@ -678,11 +679,11 @@ class vfsStreamTestCase extends TestCase
         vfsStream::copyFromFileSystem($copyDir);
         assertThat(
             $root->getChild('withSubfolders')->getPermissions(),
-            equals(fileperms($copyDir . '/withSubfolders') - vfsStreamContent::TYPE_DIR),
+            equals(fileperms($copyDir . '/withSubfolders') - ContentType::Directory->value),
         );
         assertThat(
             $root->getChild('withSubfolders/aFile.txt')->getPermissions(),
-            equals(fileperms($copyDir . '/withSubfolders/aFile.txt') - vfsStreamContent::TYPE_FILE),
+            equals(fileperms($copyDir . '/withSubfolders/aFile.txt') - ContentType::File->value),
         );
     }
 

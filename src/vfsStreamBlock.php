@@ -33,7 +33,7 @@ final class vfsStreamBlock extends vfsStreamFile
 
         parent::__construct($name, $permissions);
 
-        $this->type = vfsStreamContent::TYPE_BLOCK;
+        $this->type = ContentType::Block;
     }
 }
 

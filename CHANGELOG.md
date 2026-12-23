@@ -4,6 +4,8 @@
   * Add inode support
   * Namespace changed from `org\bovigo\vfs` to `bovigo\vfs`
     - The old namespace will still work, but has been deprecated. It will be removed in version 3.
+  * Add enums `bovigo\vfs\ContentType`, `bovigo\vfs\OpenMode` and `bovigo\vfs\AccessMode`
+  * Deprecated `vfsStreamContent::TYPE_*` in favour of `ContentType` and the mode constants of `vfsStreamWrapper` in favour of `OpenMode` and `AccessMode`
 
 ### BC breaks
 
@@ -12,6 +14,7 @@
   * `vfsStreamFile::withContent()` and `vfsStreamFile::setContent()` throw a `TypeError` instead of an `InvalidArgumentException` when given content is neither a string nor a `bovigo\vfs\content\FileContent`
   * `vfsStreamWrapper::stream_stat()`, `vfsStreamWrapper::url_stat()` and `vfsStreamWrapper::dir_readdir()` declare `array|false` and `string|false` as return types
   * `vfsStream::copyFromFileSystem()` throws a `bovigo\vfs\vfsStreamException` when a file cannot be read
+  * `vfsStreamContent::getType()` returns a `bovigo\vfs\ContentType`; the deprecated `vfsStreamContent::TYPE_*` constants hold its cases, so comparisons keep working, but arithmetic needs `->value`
   * `Quota`, `DotDirectory`, `vfsStreamBlock`, `vfsStreamErroneousFile`, `vfsStreamContainerIterator` and `content\LargeFileContent` are final
   * all methods of `bovigo\vfs\visitor\vfsStreamVisitor` are now declared with `self` as return type
   * `vfsStreamWrapper::setRoot()` and `vsfStreamWrapper::getRoot()` method signatures now require and return `bovigo\vfs\vfsStreamDirectory` vice `bovigo\vfs\vfsStreamContainer`.

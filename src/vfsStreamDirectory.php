@@ -43,7 +43,7 @@ class vfsStreamDirectory extends vfsStreamAbstractContent implements vfsStreamCo
      */
     public function __construct(string $name, int|null $permissions = null)
     {
-        $this->type = vfsStreamContent::TYPE_DIR;
+        $this->type = ContentType::Directory;
 
         parent::__construct($name, $permissions);
     }

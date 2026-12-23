@@ -168,7 +168,7 @@ final class OpenedFile
     /**
      * returns the type of the container
      */
-    public function getType(): int
+    public function getType(): ContentType
     {
         return $this->base->getType();
     }

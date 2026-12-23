@@ -14,8 +14,8 @@ namespace bovigo\vfs\tests;
 use bovigo\callmap\NewInstance;
 use bovigo\vfs\content\FileContent;
 use bovigo\vfs\content\StringBasedFileContent;
+use bovigo\vfs\ContentType;
 use bovigo\vfs\vfsStream;
-use bovigo\vfs\vfsStreamContent;
 use bovigo\vfs\vfsStreamException;
 use bovigo\vfs\vfsStreamFile;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -68,7 +68,7 @@ class vfsStreamFileTestCase extends TestCase
     #[Test]
     public function isOfTypeFile(): void
     {
-        assertThat($this->file->getType(), equals(vfsStreamContent::TYPE_FILE));
+        assertThat($this->file->getType(), equals(ContentType::File));
     }
 
     /** @test */

@@ -50,8 +50,7 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "php-coveralls": "php-coveralls"
+        "test": "phpunit"
     },
     "config": {
       "allow-plugins": {

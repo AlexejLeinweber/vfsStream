@@ -74,11 +74,3 @@ jobs:
 
     - name: Run test suite
       run: composer run-script test -- --coverage-text
-
-    - name: Notify Coveralls
-      if: github.event_name == 'push' && matrix.php-versions == '8.6' && runner.os == 'Linux' && matrix.dependencies == 'install'
-      env:
-        COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
-      run: |
-        composer require php-coveralls/php-coveralls
-        composer run-script php-coveralls -- --verbose

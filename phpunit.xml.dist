@@ -26,14 +26,9 @@
   </testsuites>
   <coverage>
     <report>
-      <clover outputFile="docs/phpunit/clover.xml"/>
       <html outputDirectory="docs/coverage" lowUpperBound="35" highLowerBound="70"/>
     </report>
   </coverage>
-  <logging>
-    <junit outputFile="docs/phpunit/junit.xml"/>
-    <testdoxHtml outputFile="docs/phpunit/testdox.html"/>
-  </logging>
   <php>
     <ini name="memory_limit" value="-1"/>
     <ini name="error_reporting" value="30719"/> <!-- E_ALL | E_STRICT -->

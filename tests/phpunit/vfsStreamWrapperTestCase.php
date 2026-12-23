@@ -65,7 +65,6 @@ use function unlink;
 use const E_USER_WARNING;
 use const E_WARNING;
 use const PHP_OS;
-use const PHP_VERSION_ID;
 
 /**
  * Test for bovigo\vfs\vfsStreamWrapper.
@@ -470,15 +469,8 @@ class vfsStreamWrapperTestCase extends vfsStreamWrapperBaseTestCase
     public function directoriesAreSometimesExecutable(): void
     {
         $this->root->chmod(0766);
-        // Inconsistent behavior has been fixed in 7.3
-        // see https://github.com/php/php-src/commit/94b4abdbc4d
-        if (PHP_VERSION_ID >= 70300) {
-            assertTrue(is_executable($this->root->url()));
-            assertTrue(is_executable($this->root->url() . '/.'));
-        } else {
-            assertFalse(is_executable($this->root->url()));
-            assertFalse(is_executable($this->root->url() . '/.'));
-        }
+        assertTrue(is_executable($this->root->url()));
+        assertTrue(is_executable($this->root->url() . '/.'));
     }
 
     /**

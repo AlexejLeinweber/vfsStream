@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Configuration for PHPUnit >= 10, i.e. the PHP >= 8.2 legs of the CI matrix and
-  local development. PHPUnit 9 (PHP <= 8.1) cannot read the <source> element,
-  which replaced <coverage><include> as the place the code coverage filter is
-  configured, so those runs use phpunit9.xml.dist instead. Keep the two files in
-  sync: they are meant to differ only in schema version and coverage filter.
--->
 <phpunit
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"

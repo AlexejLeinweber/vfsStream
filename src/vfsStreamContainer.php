@@ -17,6 +17,8 @@ use function class_alias;
 
 /**
  * Interface for stream contents that are able to store other stream contents.
+ *
+ * @extends IteratorAggregate<string, vfsStreamContent>
  */
 interface vfsStreamContainer extends IteratorAggregate
 {

@@ -125,10 +125,7 @@ abstract class SeekableFileContent implements FileContent
      */
     public function readUntilEnd(): string
     {
-        /** @var string|false $data */
-        $data = substr($this->content(), $this->offset);
-
-        return $data === false ? '' : $data;
+        return substr($this->content(), $this->offset);
     }
 }
 

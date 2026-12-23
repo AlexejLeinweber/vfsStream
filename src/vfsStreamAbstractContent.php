@@ -216,6 +216,8 @@ abstract class vfsStreamAbstractContent implements vfsStreamContent
 
     /**
      * adds content to given container
+     *
+     * @return static
      */
     public function at(vfsStreamContainer $container): vfsStreamContent
     {

@@ -191,9 +191,9 @@ class vfsStream
      * @see     https://github.com/mikey179/vfsStream/issues/14
      * @see     https://github.com/mikey179/vfsStream/issues/20
      *
-     * @param string                      $rootDirName name of root directory
-     * @param int|null                    $permissions file permissions of root directory
-     * @param array<string, string|array> $structure   directory structure to add under root directory
+     * @param string               $rootDirName name of root directory
+     * @param int|null             $permissions file permissions of root directory
+     * @param array<string, mixed> $structure   directory structure to add under root directory
      *
      * @since   0.7.0
      */
@@ -246,8 +246,8 @@ class vfsStream
      * @see     https://github.com/mikey179/vfsStream/issues/14
      * @see     https://github.com/mikey179/vfsStream/issues/20
      *
-     * @param array<string, string|array> $structure directory structure to add under root directory
-     * @param vfsStreamDirectory|null     $baseDir   base directory to add structure to
+     * @param array<string, mixed>    $structure directory structure to add under root directory
+     * @param vfsStreamDirectory|null $baseDir   base directory to add structure to
      *
      * @throws InvalidArgumentException
      *
@@ -338,13 +338,16 @@ class vfsStream
                 case 'file':
                     if ($fileinfo->getSize() <= $maxFileSize) {
                         $content = file_get_contents($fileinfo->getPathname());
+                        if ($content === false) {
+                            throw new vfsStreamException('Could not read ' . $fileinfo->getPathname());
+                        }
                     } else {
                         $content = new LargeFileContent($fileinfo->getSize());
                     }
 
                     self::newFile(
                         $fileinfo->getFilename(),
-                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                        (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                     )
                         ->withContent($content)
                         ->at($baseDir);
@@ -356,7 +359,7 @@ class vfsStream
                             $fileinfo->getPathname(),
                             self::newDirectory(
                                 $fileinfo->getFilename(),
-                                octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                                (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                             )->at($baseDir),
                             $maxFileSize,
                         );
@@ -367,7 +370,7 @@ class vfsStream
                 case 'block':
                     self::newBlock(
                         $fileinfo->getFilename(),
-                        octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                        (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                     )->at($baseDir);
                     break;
             }
@@ -437,7 +440,7 @@ class vfsStream
         $ownName = substr($name, 0, $firstSlash);
         $subDirs = substr($name, $firstSlash + 1);
         $directory = new vfsStreamDirectory($ownName, $permissions);
-        if (is_string($subDirs) && strlen($subDirs) > 0) {
+        if (strlen($subDirs) > 0) {
             self::newDirectory($subDirs, $permissions)->at($directory);
         }
 

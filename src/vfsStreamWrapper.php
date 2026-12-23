@@ -771,8 +771,7 @@ class vfsStreamWrapper
      * @see     https://github.com/mikey179/vfsStream/issues/15
      * @see     http://www.php.net/manual/streamwrapper.stream-set-option.php
      */
-    //phpcs:ignore SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingAnyTypeHint
-    public function stream_set_option(int $option, $arg1, $arg2): bool
+    public function stream_set_option(int $option, mixed $arg1, mixed $arg2): bool
     {
         switch ($option) {
             case STREAM_OPTION_BLOCKING:
@@ -933,8 +932,7 @@ class vfsStreamWrapper
         }
 
         if (
-            $dir === null
-            || $dir->getType() !== vfsStreamContent::TYPE_DIR
+            ! $dir instanceof vfsStreamDirectory
             || $dir->isWritable(vfsStream::getCurrentUser(), vfsStream::getCurrentGroup()) === false
         ) {
             return false;

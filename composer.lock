@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "414c47fe42e6135b50977550885eb0d4",
+  "content-hash": "536b3d5516c2a8af6bdb82581a5fd13c",
   "packages": [],
   "packages-dev": [
     {
@@ -544,20 +544,15 @@
     },
     {
       "name": "phpstan/phpstan",
-      "version": "0.12.100",
-      "source": {
-        "type": "git",
-        "url": "https://github.com/phpstan/phpstan.git",
-        "reference": "48236ddf823547081b2b153d1cd2994b784328c3"
-      },
+      "version": "2.4.1",
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/phpstan/phpstan/zipball/48236ddf823547081b2b153d1cd2994b784328c3",
-        "reference": "48236ddf823547081b2b153d1cd2994b784328c3",
+        "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944",
+        "reference": "bbf7021779e4d878e07921175373886dc8464944",
         "shasum": ""
       },
       "require": {
-        "php": "^7.1|^8.0"
+        "php": "^7.4|^8.0"
       },
       "conflict": {
         "phpstan/phpstan-shim": "*"
@@ -567,11 +562,6 @@
         "phpstan.phar"
       ],
       "type": "library",
-      "extra": {
-        "branch-alias": {
-          "dev-master": "0.12-dev"
-        }
-      },
       "autoload": {
         "files": [
           "bootstrap.php"
@@ -581,10 +571,28 @@
       "license": [
         "MIT"
       ],
+      "authors": [
+        {
+          "name": "Ondřej Mirtes"
+        },
+        {
+          "name": "Markus Staab"
+        },
+        {
+          "name": "Vincent Langlet"
+        }
+      ],
       "description": "PHPStan - PHP Static Analysis Tool",
+      "keywords": [
+        "dev",
+        "static analysis"
+      ],
       "support": {
+        "docs": "https://phpstan.org/user-guide/getting-started",
+        "forum": "https://github.com/phpstan/phpstan/discussions",
         "issues": "https://github.com/phpstan/phpstan/issues",
-        "source": "https://github.com/phpstan/phpstan/tree/0.12.100"
+        "security": "https://github.com/phpstan/phpstan/security/policy",
+        "source": "https://github.com/phpstan/phpstan-src"
       },
       "funding": [
         {
@@ -594,37 +602,33 @@
         {
           "url": "https://github.com/phpstan",
           "type": "github"
-        },
-        {
-          "url": "https://tidelift.com/funding/github/packagist/phpstan/phpstan",
-          "type": "tidelift"
         }
       ],
-      "time": "2022-11-01T09:52:08+00:00"
+      "time": "2026-12-21T22:18:31+00:00"
     },
     {
       "name": "phpstan/phpstan-deprecation-rules",
-      "version": "0.12.6",
+      "version": "2.0.7",
       "source": {
         "type": "git",
         "url": "https://github.com/phpstan/phpstan-deprecation-rules.git",
-        "reference": "46dbd43c2db973d2876d6653e53f5c2cc3a01fbb"
+        "reference": "b0e238c8d05d309ef15064d83ee10426a33857a4"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/phpstan/phpstan-deprecation-rules/zipball/46dbd43c2db973d2876d6653e53f5c2cc3a01fbb",
-        "reference": "46dbd43c2db973d2876d6653e53f5c2cc3a01fbb",
+        "url": "https://api.github.com/repos/phpstan/phpstan-deprecation-rules/zipball/b0e238c8d05d309ef15064d83ee10426a33857a4",
+        "reference": "b0e238c8d05d309ef15064d83ee10426a33857a4",
         "shasum": ""
       },
       "require": {
-        "php": "^7.1 || ^8.0",
-        "phpstan/phpstan": "^0.12.60"
+        "php": "^7.4 || ^8.0",
+        "phpstan/phpstan": "^2.3.8"
       },
       "require-dev": {
-        "phing/phing": "^2.16.3",
         "php-parallel-lint/php-parallel-lint": "^1.2",
-        "phpstan/phpstan-phpunit": "^0.12",
-        "phpunit/phpunit": "^7.5.20"
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^9.6",
+        "shipmonk/name-collision-detector": "^2.1"
       },
       "type": "phpstan-extension",
       "extra": {
@@ -632,9 +636,6 @@
           "includes": [
             "rules.neon"
           ]
-        },
-        "branch-alias": {
-          "dev-master": "0.12-dev"
         }
       },
       "autoload": {
@@ -647,37 +648,44 @@
         "MIT"
       ],
       "description": "PHPStan rules for detecting usage of deprecated classes, methods, properties, constants and traits.",
+      "keywords": [
+        "static analysis"
+      ],
       "support": {
         "issues": "https://github.com/phpstan/phpstan-deprecation-rules/issues",
-        "source": "https://github.com/phpstan/phpstan-deprecation-rules/tree/0.12.6"
+        "source": "https://github.com/phpstan/phpstan-deprecation-rules/tree/2.0.7"
       },
-      "time": "2020-12-13T10:20:54+00:00"
+      "time": "2026-12-03T16:53:51+00:00"
     },
     {
       "name": "phpstan/phpstan-phpunit",
-      "version": "0.12.22",
+      "version": "2.1.11",
       "source": {
         "type": "git",
         "url": "https://github.com/phpstan/phpstan-phpunit.git",
-        "reference": "7c01ef93bf128b4ac8bdad38c54b2a4fd6b0b3cc"
+        "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/7c01ef93bf128b4ac8bdad38c54b2a4fd6b0b3cc",
-        "reference": "7c01ef93bf128b4ac8bdad38c54b2a4fd6b0b3cc",
+        "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/86f22d8de00a3b8ce9e9b8a263679d454376fafc",
+        "reference": "86f22d8de00a3b8ce9e9b8a263679d454376fafc",
         "shasum": ""
       },
       "require": {
-        "php": "^7.1 || ^8.0",
-        "phpstan/phpstan": "^0.12.92"
+        "phar-io/version": "^3.2",
+        "php": "^7.4 || ^8.0",
+        "phpstan/phpstan": "^2.4.0"
       },
       "conflict": {
         "phpunit/phpunit": "<7.0"
       },
       "require-dev": {
+        "nikic/php-parser": "^5.9",
         "php-parallel-lint/php-parallel-lint": "^1.2",
-        "phpstan/phpstan-strict-rules": "^0.12.6",
-        "phpunit/phpunit": "^9.5"
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^9.6",
+        "shipmonk/name-collision-detector": "^2.1"
       },
       "type": "phpstan-extension",
       "extra": {
@@ -686,9 +694,6 @@
             "extension.neon",
             "rules.neon"
           ]
-        },
-        "branch-alias": {
-          "dev-master": "0.12-dev"
         }
       },
       "autoload": {
@@ -701,11 +706,14 @@
         "MIT"
       ],
       "description": "PHPUnit extensions and rules for PHPStan",
+      "keywords": [
+        "static analysis"
+      ],
       "support": {
         "issues": "https://github.com/phpstan/phpstan-phpunit/issues",
-        "source": "https://github.com/phpstan/phpstan-phpunit/tree/0.12.22"
+        "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.11"
       },
-      "time": "2021-08-12T10:53:43+00:00"
+      "time": "2026-12-11T07:42:07+00:00"
     },
     {
       "name": "phpunit/php-code-coverage",

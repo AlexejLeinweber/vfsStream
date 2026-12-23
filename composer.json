@@ -25,9 +25,9 @@
         "bovigo/callmap": "^8.0",
         "bovigo/assert": "^8.0",
         "phpunit/phpunit": "^11.5.44",
-        "phpstan/phpstan": "^0.12.94",
-        "phpstan/phpstan-phpunit": "^0.12.21",
-        "phpstan/phpstan-deprecation-rules": "^0.12.6",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
     },
     "autoload": {

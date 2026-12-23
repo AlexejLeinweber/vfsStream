@@ -24,7 +24,7 @@ class DotDirectory extends vfsStreamDirectory
     /**
      * returns iterator for the children
      *
-     * @return Iterator<mixed[]>
+     * @return Iterator<string, vfsStreamContent>
      */
     public function getIterator(): Iterator
     {

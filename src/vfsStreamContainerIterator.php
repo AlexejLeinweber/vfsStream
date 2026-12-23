@@ -21,6 +21,8 @@ use function reset;
 
 /**
  * Iterator for children of a directory container.
+ *
+ * @implements Iterator<string, vfsStreamContent>
  */
 class vfsStreamContainerIterator implements Iterator
 {

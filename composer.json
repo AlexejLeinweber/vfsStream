@@ -1,5 +1,5 @@
 {
-    "name": "alexejleinweber/vfsstream",
+    "name": "alein/vfsstream",
     "type": "library",
     "homepage": "https://github.com/AlexejLeinweber/vfsStream",
     "description": "Virtual file system to mock the real file system in unit tests.",

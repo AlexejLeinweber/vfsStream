@@ -10,7 +10,7 @@ vfsStream was created by [Frank Kleine](http://frankkleine.de/) and developed by
 
 ### Documentation
 
-The [wiki of the original project](https://github.com/bovigo/vfsStream/wiki) and the [vfsStream examples](https://github.com/bovigo/vfs-stream-examples) still describe the API.
+The [wiki of the original project](https://github.com/bovigo/vfsStream/wiki) still describes the API.
 
 ### License
 

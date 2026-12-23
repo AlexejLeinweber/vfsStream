@@ -1,20 +1,23 @@
 {
-    "name": "mikey179/vfsstream",
+    "name": "alexejleinweber/vfsstream",
     "type": "library",
-    "homepage": "http://vfs.bovigo.org/",
+    "homepage": "https://github.com/AlexejLeinweber/vfsStream",
     "description": "Virtual file system to mock the real file system in unit tests.",
     "license": "BSD-3-Clause",
     "authors": [
         {
             "name": "Frank Kleine",
             "homepage": "http://frankkleine.de/",
-            "role": "Developer"
+            "role": "Original author"
+        },
+        {
+            "name": "Alexej Leinweber",
+            "role": "Maintainer"
         }
     ],
     "support": {
-        "issues": "https://github.com/bovigo/vfsStream/issues",
-        "source": "https://github.com/bovigo/vfsStream/tree/master",
-        "wiki": "https://github.com/bovigo/vfsStream/wiki"
+        "issues": "https://github.com/AlexejLeinweber/vfsStream/issues",
+        "source": "https://github.com/AlexejLeinweber/vfsStream/tree/master"
     },
     "require": {
         "php": "^8.5"

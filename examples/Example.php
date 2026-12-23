@@ -1,54 +1,37 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * This file is part of vfsStream.
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
- *
- * @package  Alein\VfsStream
  */
-namespace Alein\VfsStream\example;
+
+namespace Alein\VfsStream\Examples;
+
+use function file_exists;
+use function mkdir;
+
+use const DIRECTORY_SEPARATOR;
+
 /**
- * Example class.
+ * Creates a working directory named after its id.
  */
 class Example
 {
-    /**
-     * id of the example
-     *
-     * @type  string
-     */
-    protected $id;
-    /**
-     * a directory where we do something..
-     *
-     * @type  string
-     */
-    protected $directory;
-
-    /**
-     * constructor
-     *
-     * @param  string  $id
-     */
-    public function __construct($id)
+    public function __construct(private readonly string $id)
     {
-        $this->id = $id;
     }
 
-    /**
-     * sets the directory
-     *
-     * @param  string  $directory
-     */
-    public function setDirectory($directory)
+    public function setDirectory(string $directory): void
     {
-        $this->directory = $directory . DIRECTORY_SEPARATOR . $this->id;
-        if (file_exists($this->directory) === false) {
-            mkdir($this->directory, 0700, true);
+        $path = $directory . DIRECTORY_SEPARATOR . $this->id;
+        if (file_exists($path)) {
+            return;
         }
-    }
 
-    // more source code here...
+        mkdir($path, 0700, true);
+    }
 }
-?>

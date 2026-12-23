@@ -1,50 +1,33 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * This file is part of vfsStream.
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
- *
- * @package  Alein\VfsStream
  */
-namespace Alein\VfsStream\example;
+
+namespace Alein\VfsStream\Examples;
+
+use function file_put_contents;
+
 /**
- * Example class to demonstrate testing of failure behaviour with vfsStream.
+ * Reports whether writing its file succeeded.
  */
 class FailureExample
 {
-    /**
-     * filename to write data
-     *
-     * @type  string
-     */
-    protected $filename;
-
-    /**
-     * constructor
-     *
-     * @param  string  $id
-     */
-    public function __construct($filename)
+    public function __construct(private readonly string $filename)
     {
-        $this->filename = $filename;
     }
 
-    /**
-     * sets the directory
-     *
-     * @param  string  $directory
-     */
-    public function writeData($data)
+    public function writeData(string $data): string
     {
-        $bytes = @file_put_contents($this->filename, $data);
-        if (false === $bytes) {
+        if (@file_put_contents($this->filename, $data) === false) {
             return 'could not write data';
         }
 
         return 'ok';
     }
-
-    // more source code here...
 }
-?>

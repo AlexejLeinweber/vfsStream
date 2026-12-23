@@ -4,6 +4,7 @@
 
     <file>src</file>
     <file>tests/phpunit</file>
+    <file>examples</file>
     <arg value="p"/>
     <rule ref="Doctrine">
         <exclude name="Squiz.NamingConventions.ValidVariableName.NotCamelCaps" />

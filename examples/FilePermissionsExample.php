@@ -1,29 +1,27 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * This file is part of vfsStream.
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
- *
- * @package  Alein\VfsStream
  */
-namespace Alein\VfsStream\example;
+
+namespace Alein\VfsStream\Examples;
+
+use function file_put_contents;
+use function serialize;
+
 /**
- * Example showing correct file permission support introduced with 0.7.0.
+ * Writes a configuration to a file.
  */
 class FilePermissionsExample
 {
-    /**
-     * reads configuration from given config file
-     *
-     * @param  mixed   $config
-     * @param  string  $configFile
-     */
-    public function writeConfig($config, $configFile)
+    /** @param array<string, mixed> $config */
+    public function writeConfig(array $config, string $configFile): bool
     {
-        @file_put_contents($configFile, serialize($config));
+        return @file_put_contents($configFile, serialize($config)) !== false;
     }
-
-    // more methods here
 }
-?>

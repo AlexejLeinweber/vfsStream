@@ -22,6 +22,9 @@
       <!-- abstract helper shared by the wrapper tests, not a runnable test case -->
       <exclude>tests/phpunit/StreamWrapperBaseTestCase.php</exclude>
     </testsuite>
+    <testsuite name="examples">
+      <directory suffix="TestCase.php">examples</directory>
+    </testsuite>
   </testsuites>
   <php>
     <ini name="memory_limit" value="-1"/>

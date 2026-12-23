@@ -106,7 +106,7 @@ class StreamWrapper
     public static function unregister(): void
     {
         if (! self::$registered) {
-            if (in_array(VfsStream::SCHEME, stream_get_wrappers())) {
+            if (in_array(VfsStream::SCHEME, stream_get_wrappers(), true)) {
                 throw new VfsStreamException(
                     'The URL wrapper for the protocol ' . VfsStream::SCHEME .
                     ' was not registered with this version of vfsStream.',

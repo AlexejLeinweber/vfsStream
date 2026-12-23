@@ -14,6 +14,8 @@ namespace Alein\VfsStream\Tests;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\Node;
 use Alein\VfsStream\VfsStream;
+use Iterator;
+use OutOfBoundsException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -81,7 +83,36 @@ class ContainerIteratorTestCase extends TestCase
         }
 
         self::assertFalse($dirIterator->valid());
-        self::assertNull($dirIterator->key());
-        self::assertNull($dirIterator->current());
+    }
+
+    #[Test]
+    public function currentFailsBehindLastChild(): void
+    {
+        $dirIterator = $this->exhaustedIterator();
+
+        $this->expectException(OutOfBoundsException::class);
+
+        $dirIterator->current();
+    }
+
+    #[Test]
+    public function keyFailsBehindLastChild(): void
+    {
+        $dirIterator = $this->exhaustedIterator();
+
+        $this->expectException(OutOfBoundsException::class);
+
+        $dirIterator->key();
+    }
+
+    /** @return Iterator<string, Node> */
+    private function exhaustedIterator(): Iterator
+    {
+        $dirIterator = $this->dir->getIterator();
+        while ($dirIterator->valid()) {
+            $dirIterator->next();
+        }
+
+        return $dirIterator;
     }
 }

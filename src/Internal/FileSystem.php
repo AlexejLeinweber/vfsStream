@@ -174,7 +174,7 @@ final class FileSystem
     public function createFile(string $path, OpenMode|null $mode, int $options): File|null
     {
         $names = Path::split($path);
-        if (empty($names['dirname'])) {
+        if ($names['dirname'] === '') {
             $this->reportError($options, 'File ' . $names['basename'] . ' does not exist');
 
             return null;

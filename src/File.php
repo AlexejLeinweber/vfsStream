@@ -252,7 +252,7 @@ class File extends BaseNode
             return isset($this->sharedLock[$this->getResourceId($resource)]);
         }
 
-        return ! empty($this->sharedLock);
+        return $this->sharedLock !== [];
     }
 
     /** @param resource|StreamWrapper $resource */

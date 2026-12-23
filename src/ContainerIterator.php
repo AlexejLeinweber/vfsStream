@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Alein\VfsStream;
 
 use Iterator;
+use OutOfBoundsException;
 
 use function array_unshift;
 use function current;
@@ -36,24 +37,21 @@ final class ContainerIterator implements Iterator
         reset($this->children);
     }
 
-    public function current(): Node|null
+    /** @throws OutOfBoundsException behind the last child. */
+    public function current(): Node
     {
         $child = current($this->children);
         if ($child === false) {
-            return null;
+            throw new OutOfBoundsException('The iterator is behind the last child.');
         }
 
         return $child;
     }
 
-    public function key(): string|null
+    /** @throws OutOfBoundsException behind the last child. */
+    public function key(): string
     {
-        $child = current($this->children);
-        if ($child === false) {
-            return null;
-        }
-
-        return $child->getName();
+        return $this->current()->getName();
     }
 
     public function next(): void

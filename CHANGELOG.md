@@ -51,3 +51,5 @@ BC breaks:
   * removed the protected property `StructureVisitor::$current`
   * `Quota`, `DotDirectory`, `Block`, `ErroneousFile`, `ContainerIterator` and `Content\LargeFileContent` are final
   * `File::getResourceId()` throws a `Alein\VfsStream\VfsStreamException` for a resource not opened through vfsStream
+  * `ContainerIterator::current()` and `ContainerIterator::key()` throw an `OutOfBoundsException` behind the last child instead of returning `null`
+  * `Block` accepts `0` as name

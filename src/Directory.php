@@ -157,7 +157,7 @@ class Directory extends BaseNode implements Container
         return array_values($this->children);
     }
 
-    /** @return  ContainerIterator */
+    /** @return Iterator<string, Node> */
     public function getIterator(): Iterator
     {
         return new ContainerIterator($this->children);

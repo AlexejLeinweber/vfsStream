@@ -16,7 +16,7 @@ final class Block extends File
 {
     public function __construct(string $name, int|null $permissions = null)
     {
-        if (empty($name)) {
+        if ($name === '') {
             throw new VfsStreamException('Name of Block device was empty');
         }
 

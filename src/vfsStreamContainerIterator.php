@@ -24,7 +24,7 @@ use function reset;
  *
  * @implements Iterator<string, vfsStreamContent>
  */
-class vfsStreamContainerIterator implements Iterator
+final class vfsStreamContainerIterator implements Iterator
 {
     /**
      * list of children from container to iterate over

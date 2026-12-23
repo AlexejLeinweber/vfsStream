@@ -18,7 +18,7 @@ use function class_alias;
  *
  * @api
  */
-class vfsStreamBlock extends vfsStreamFile
+final class vfsStreamBlock extends vfsStreamFile
 {
     /**
      * constructor

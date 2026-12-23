@@ -19,7 +19,7 @@ use function class_alias;
 /**
  * Directory container.
  */
-class DotDirectory extends vfsStreamDirectory
+final class DotDirectory extends vfsStreamDirectory
 {
     /**
      * returns iterator for the children

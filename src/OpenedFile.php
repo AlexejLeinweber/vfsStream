@@ -25,7 +25,7 @@ final class OpenedFile
 {
     private int $position = 0;
 
-    public function __construct(private vfsStreamFile $base)
+    public function __construct(private readonly vfsStreamFile $base)
     {
     }
 

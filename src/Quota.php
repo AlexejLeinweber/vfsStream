@@ -20,7 +20,7 @@ use function class_alias;
  *
  * @since     1.1.0
  */
-class Quota
+final class Quota
 {
     /**
      * unlimited quota
@@ -31,7 +31,7 @@ class Quota
      *
      * A value of -1 is treated as unlimited.
      */
-    private int $amount;
+    private readonly int $amount;
 
     /**
      * constructor

@@ -23,13 +23,13 @@ use const SEEK_SET;
  *
  * @api
  */
-class vfsStreamErroneousFile extends vfsStreamFile
+final class vfsStreamErroneousFile extends vfsStreamFile
 {
     /**
      * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
      * @param int|null $permissions   optional
      */
-    public function __construct(string $name, private array $errorMessages, int|null $permissions = null)
+    public function __construct(string $name, private readonly array $errorMessages, int|null $permissions = null)
     {
         parent::__construct($name, $permissions);
     }

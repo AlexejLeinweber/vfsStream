@@ -30,7 +30,7 @@ use function substr;
  *
  * @since  1.3.0
  */
-class LargeFileContent extends SeekableFileContent implements FileContent
+final class LargeFileContent extends SeekableFileContent implements FileContent
 {
     /**
      * byte array of written content

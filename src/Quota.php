@@ -48,11 +48,6 @@ final class Quota
             return 0;
         }
 
-        $spaceLeft = $this->amount - $usedSpace;
-        if (0 >= $spaceLeft) {
-            return 0;
-        }
-
-        return $spaceLeft;
+        return $this->amount - $usedSpace;
     }
 }

@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Internal;
 
 use Alein\VfsStream\AccessMode;
-use Alein\VfsStream\ContentType;
 use Alein\VfsStream\OpenedFile;
 use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
@@ -69,7 +68,6 @@ final class FileStream
         if (
             ! $this->mode->allowsWriting()
             || ! $this->file->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-            || $this->file->getType() !== ContentType::File
         ) {
             return false;
         }

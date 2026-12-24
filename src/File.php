@@ -252,7 +252,7 @@ class File extends BaseNode
     /** @param resource|StreamWrapper $owner */
     public function getResourceId($owner): string
     {
-        $wrapper = is_resource($owner) ? stream_get_meta_data($owner)['wrapper_data'] : $owner;
+        $wrapper = is_resource($owner) ? stream_get_meta_data($owner)['wrapper_data'] ?? null : $owner;
         if (! is_object($wrapper)) {
             throw new VfsStreamException('Locks can only be held by streams opened through vfsStream.');
         }

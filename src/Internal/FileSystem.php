@@ -417,7 +417,7 @@ final class FileSystem
         $node = $this->find($path);
         if ($node === null) {
             if (($flags & STREAM_URL_STAT_QUIET) !== STREAM_URL_STAT_QUIET) {
-                trigger_error(' No such file or directory: ' . $url, E_USER_WARNING);
+                trigger_error('No such file or directory: ' . $url, E_USER_WARNING);
             }
 
             return false;

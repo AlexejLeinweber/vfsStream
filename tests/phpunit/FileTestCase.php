@@ -15,6 +15,7 @@ use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
+use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,19 +24,56 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
+use function fopen;
 use function uniqid;
 
+use const LOCK_EX;
+use const LOCK_NB;
 use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
 
 class FileTestCase extends TestCase
 {
+    use CapturesErrors;
+
     protected File $file;
 
     protected function setUp(): void
     {
         $this->file = VfsStream::newFile('foo');
+    }
+
+    #[Test]
+    public function lockIgnoresNonBlockingFlag(): void
+    {
+        $owner = new StreamWrapper();
+
+        self::assertTrue($this->file->lock($owner, LOCK_EX | LOCK_NB));
+        self::assertTrue($this->file->hasExclusiveLock($owner));
+    }
+
+    #[Test]
+    public function streamNotOpenedThroughVfsStreamCanNotHoldLock(): void
+    {
+        $this->expectException(VfsStreamException::class);
+
+        $this->file->getResourceId(fopen('php://memory', 'rb'));
+    }
+
+    #[Test]
+    public function streamNotOpenedThroughVfsStreamIsRejectedWithoutWarning(): void
+    {
+        $stream = fopen('php://memory', 'rb');
+
+        $error = self::captureLastError(function () use ($stream): void {
+            try {
+                $this->file->getResourceId($stream);
+            } catch (VfsStreamException) {
+            }
+        });
+
+        self::assertNull($error);
     }
 
     #[Test]

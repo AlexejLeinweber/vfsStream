@@ -416,6 +416,48 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     }
 
     #[Test]
+    public function statOfMissingPathTriggersWarning(): void
+    {
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse((new StreamWrapper())->url_stat(VfsStream::url('root/doesNotExist'), 0));
+            },
+            E_USER_WARNING,
+            'No such file or directory: vfs://root/doesNotExist',
+        );
+    }
+
+    #[Test]
+    public function chmodOfMissingPathFails(): void
+    {
+        self::assertFalse(chmod(VfsStream::url('root/doesNotExist'), 0777));
+    }
+
+    #[Test]
+    public function chownWithUserNameFails(): void
+    {
+        self::assertFalse(chown($this->fileInRoot->url(), 'someone'));
+        self::assertSame(VfsStream::getCurrentUser(), $this->fileInRoot->getOwner());
+    }
+
+    #[Test]
+    public function renameIntoNonWritableDirectoryTriggersWarningAndDoesNotMoveFile(): void
+    {
+        $this->subdir->chmod(0555);
+        $targetURL = VfsStream::url('root/subdir/moved');
+
+        self::assertErrorTriggered(
+            function () use ($targetURL): void {
+                self::assertFalse(rename($this->fileInRoot->url(), $targetURL));
+            },
+            E_USER_WARNING,
+            'Permission denied',
+        );
+        self::assertFileDoesNotExist($targetURL);
+        self::assertTrue(is_file($this->fileInRoot->url()));
+    }
+
+    #[Test]
     public function renameFileIntoFileTriggersWarningAndDoesNotChangeFiles(): void
     {
         // root/file2 is a file, so it can not be turned into a directory
@@ -616,6 +658,25 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         self::assertTrue(ftruncate($handle, 0));
         self::assertSame('', file_get_contents($this->fileInSubdir->url()));
         fclose($handle);
+    }
+
+    #[Test]
+    public function truncateOfStreamOpenedForReadingFails(): void
+    {
+        $handle = fopen($this->fileInSubdir->url(), 'rb');
+        self::assertFalse(ftruncate($handle, 0));
+        fclose($handle);
+        self::assertSame('file 1', file_get_contents($this->fileInSubdir->url()));
+    }
+
+    #[Test]
+    public function truncateOfFileThatBecameReadOnlyFails(): void
+    {
+        $handle = fopen($this->fileInSubdir->url(), 'r+');
+        $this->fileInSubdir->chmod(0444);
+        self::assertFalse(ftruncate($handle, 0));
+        fclose($handle);
+        self::assertSame('file 1', file_get_contents($this->fileInSubdir->url()));
     }
 
     #[Test]

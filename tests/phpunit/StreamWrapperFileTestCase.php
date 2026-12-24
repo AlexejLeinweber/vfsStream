@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
+use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 use DOMDocument;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,12 +31,16 @@ use function is_file;
 use function rename;
 use function unlink;
 
+use const E_USER_WARNING;
 use const SEEK_CUR;
 use const SEEK_END;
 use const SEEK_SET;
+use const STREAM_REPORT_ERRORS;
 
 class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
 {
+    use CapturesErrors;
+
     #[Test]
     public function file_get_contentsReturnsFileContents(): void
     {
@@ -230,6 +235,32 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotOpenWithIllegalMode(): void
     {
         self::assertFalse(@fopen($this->fileInRoot->url(), 'invalid'));
+    }
+
+    #[Test]
+    public function openWithIllegalModeReportsErrorWhenRequested(): void
+    {
+        self::assertErrorTriggered(
+            function (): void {
+                $opened = (new StreamWrapper())->stream_open($this->fileInRoot->url(), 'invalid', STREAM_REPORT_ERRORS);
+                self::assertFalse($opened);
+            },
+            E_USER_WARNING,
+            'Illegal mode invalid, use r, w, a, x or c, flavoured with t, b and/or +',
+        );
+    }
+
+    #[Test]
+    public function createFileInMissingDirectoryReportsErrorWhenRequested(): void
+    {
+        self::assertErrorTriggered(
+            static function (): void {
+                $url = VfsStream::url('root/missing/new.txt');
+                self::assertFalse((new StreamWrapper())->stream_open($url, 'w', STREAM_REPORT_ERRORS));
+            },
+            E_USER_WARNING,
+            'Directory root/missing does not exist',
+        );
     }
 
     #[Test]

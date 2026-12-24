@@ -130,7 +130,7 @@ class StreamWrapper
             if (($options & STREAM_REPORT_ERRORS) === STREAM_REPORT_ERRORS) {
                 trigger_error(
                     'Illegal mode ' . str_replace(['t', 'b', '+'], '', $mode)
-                    . ', use r, w, a, x  or c, flavoured with t, b and/or +',
+                    . ', use r, w, a, x or c, flavoured with t, b and/or +',
                     E_USER_WARNING,
                 );
             }

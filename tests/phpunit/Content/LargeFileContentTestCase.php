@@ -30,6 +30,15 @@ class LargeFileContentTestCase extends TestCase
     }
 
     #[Test]
+    public function readAtEndReturnsOnlyRemainingBytes(): void
+    {
+        $this->largeFileContent->seek(98, SEEK_SET);
+
+        self::assertSame('  ', $this->largeFileContent->read(5));
+        self::assertTrue($this->largeFileContent->eof());
+    }
+
+    #[Test]
     public function hasSizeOriginallyGiven(): void
     {
         self::assertSame(100, $this->largeFileContent->size());

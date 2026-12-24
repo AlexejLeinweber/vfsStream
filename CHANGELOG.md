@@ -3,6 +3,12 @@ Changelog
 
 This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) from its unreleased development state after version 1.6.11. The changes below are relative to 1.6.11, the last release of the original; for earlier versions see the [changelog of the original](https://github.com/bovigo/vfsStream/blob/master/CHANGELOG.md).
 
+Unreleased
+----------
+
+  * `File::getResourceId()` no longer triggers an "Undefined array key" warning for a stream not opened through vfsStream before throwing its exception
+  * the warnings of `stat()` for a missing path and of `fopen()` for an illegal mode no longer contain stray spaces
+
 1.0.0-alpha1 (2026-12-24)
 -------------------------
 

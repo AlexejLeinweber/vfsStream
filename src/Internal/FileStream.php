@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Internal;
 
 use Alein\VfsStream\AccessMode;
-use Alein\VfsStream\OpenedFile;
 use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 

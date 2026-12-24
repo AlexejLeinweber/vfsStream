@@ -9,12 +9,12 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\Tests;
+namespace Alein\VfsStream\Tests\Internal;
 
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
-use Alein\VfsStream\OpenedFile;
+use Alein\VfsStream\Internal\OpenedFile;
 use Alein\VfsStream\StreamWrapper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;

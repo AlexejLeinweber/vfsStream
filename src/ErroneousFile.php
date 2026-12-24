@@ -20,8 +20,6 @@ use const SEEK_SET;
  * File to trigger errors on specific actions.
  *
  * Allows for throwing an error during fopen, fwrite, etc.
- *
- * @api
  */
 final class ErroneousFile extends File
 {

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream;
+namespace Alein\VfsStream\Internal;
 
 use const PHP_INT_MAX;
 

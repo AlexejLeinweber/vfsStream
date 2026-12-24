@@ -9,9 +9,9 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream\Tests;
+namespace Alein\VfsStream\Tests\Internal;
 
-use Alein\VfsStream\Quota;
+use Alein\VfsStream\Internal\Quota;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

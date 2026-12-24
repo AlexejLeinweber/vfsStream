@@ -27,7 +27,6 @@ class StructureVisitor extends BaseVisitor
      */
     protected array $structure = [];
 
-    /** @api */
     public function __construct()
     {
         $this->reset();
@@ -64,11 +63,7 @@ class StructureVisitor extends BaseVisitor
         return $this;
     }
 
-    /**
-     * @return array<string, string|mixed[]>
-     *
-     * @api
-     */
+    /** @return array<string, string|mixed[]> */
     public function getStructure(): array
     {
         return $this->structure;

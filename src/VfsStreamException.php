@@ -13,7 +13,6 @@ namespace Alein\VfsStream;
 
 use Exception;
 
-/** @api */
 class VfsStreamException extends Exception
 {
     // intentionally empty

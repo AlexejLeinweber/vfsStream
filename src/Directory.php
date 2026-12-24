@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
+use Alein\VfsStream\Internal\ContainerIterator;
 use Iterator;
 
 use function array_values;
@@ -19,7 +20,6 @@ use function strlen;
 use function substr;
 use function time;
 
-/** @api */
 class Directory extends BaseNode implements Container
 {
     /** @var  Node[] */

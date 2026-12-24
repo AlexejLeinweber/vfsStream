@@ -16,9 +16,7 @@ use Alein\VfsStream\ContentType;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
 use Alein\VfsStream\Node;
-use Alein\VfsStream\OpenedFile;
 use Alein\VfsStream\OpenMode;
-use Alein\VfsStream\Quota;
 use Alein\VfsStream\VfsStream;
 use Closure;
 

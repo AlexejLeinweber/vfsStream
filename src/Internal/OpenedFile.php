@@ -9,7 +9,11 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream;
+namespace Alein\VfsStream\Internal;
+
+use Alein\VfsStream\ContentType;
+use Alein\VfsStream\File;
+use Alein\VfsStream\StreamWrapper;
 
 use const SEEK_SET;
 

@@ -9,11 +9,14 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream;
+namespace Alein\VfsStream\Internal;
 
+use Alein\VfsStream\Directory;
+use Alein\VfsStream\Node;
 use ArrayIterator;
 use Iterator;
 
+/** @internal */
 final class DotDirectory extends Directory
 {
     /** @return Iterator<string, Node> */

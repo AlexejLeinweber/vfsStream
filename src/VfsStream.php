@@ -13,6 +13,7 @@ namespace Alein\VfsStream;
 
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\LargeFileContent;
+use Alein\VfsStream\Internal\Quota;
 use Alein\VfsStream\Visitor\Visitor;
 use DirectoryIterator;
 use InvalidArgumentException;
@@ -37,7 +38,6 @@ use function strpos;
 use function substr;
 use function trim;
 
-/** @api */
 class VfsStream
 {
     public const string SCHEME = 'vfs';

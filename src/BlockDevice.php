@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
-/** @api */
 final class BlockDevice extends File
 {
     public function __construct(string $name, int|null $permissions = null)

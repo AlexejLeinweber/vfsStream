@@ -29,7 +29,6 @@ use const LOCK_SH;
 use const SEEK_END;
 use const SEEK_SET;
 
-/** @api */
 class File extends BaseNode
 {
     private FileContent $content;
@@ -126,7 +125,7 @@ class File extends BaseNode
     /**
      * Using this method changes the time when the file was last accessed.
      *
-     * @internal  since 1.3.0
+     * @internal
      */
     public function readUntilEnd(): string
     {

@@ -16,6 +16,11 @@ Unreleased
   * `Directory::removeChild()` with a path such as `sub/file.php` removes only that nested child instead of the whole directory `sub`
   * `Directory::getChild()` searches a matching subdirectory once instead of twice per level, which made lookups exponentially slower with the depth of the path
 
+BC breaks:
+
+  * `Quota`, `OpenedFile`, `DotDirectory` and `ContainerIterator` moved to the namespace `Alein\VfsStream\Internal`; like everything in it they are internal and may change without notice
+  * `StreamWrapper::setQuota()` is internal, use `VfsStream::setQuota()` instead
+
 1.0.0-alpha1 (2026-12-24)
 -------------------------
 

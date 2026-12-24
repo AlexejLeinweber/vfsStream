@@ -14,6 +14,7 @@ namespace Alein\VfsStream;
 use Alein\VfsStream\Internal\FileStream;
 use Alein\VfsStream\Internal\FileSystem;
 use Alein\VfsStream\Internal\Path;
+use Alein\VfsStream\Internal\Quota;
 use Iterator;
 
 use function in_array;
@@ -113,6 +114,7 @@ class StreamWrapper
         return self::fileSystem()->root();
     }
 
+    /** @internal use VfsStream::setQuota() */
     public static function setQuota(Quota $quota): void
     {
         self::fileSystem()->setQuota($quota);

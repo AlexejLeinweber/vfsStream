@@ -9,8 +9,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Alein\VfsStream;
+namespace Alein\VfsStream\Internal;
 
+use Alein\VfsStream\Node;
+use Alein\VfsStream\VfsStream;
 use Iterator;
 use OutOfBoundsException;
 
@@ -19,7 +21,11 @@ use function current;
 use function next;
 use function reset;
 
-/** @implements Iterator<string, Node> */
+/**
+ * @internal
+ *
+ * @implements Iterator<string, Node>
+ */
 final class ContainerIterator implements Iterator
 {
     /** @param  Node[] $children */

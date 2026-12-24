@@ -36,8 +36,6 @@ class PrintVisitor extends BaseVisitor
      * @param   resource $out optional
      *
      * @throws InvalidArgumentException
-     *
-     * @api
      */
     public function __construct(protected $out = STDOUT)
     {

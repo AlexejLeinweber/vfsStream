@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use function fclose;
 use function fopen;
 use function stream_set_blocking;
+use function stream_set_read_buffer;
 use function stream_set_timeout;
 use function stream_set_write_buffer;
 
@@ -33,18 +34,26 @@ class StreamWrapperSetOptionTestCase extends TestCase
     }
 
     #[Test]
-    public function setBlockingDoesNotWork(): void
+    public function setBlockingSucceeds(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        self::assertFalse(stream_set_blocking($fp, true));
+        self::assertTrue(stream_set_blocking($fp, true));
         fclose($fp);
     }
 
     #[Test]
-    public function removeBlockingDoesNotWork(): void
+    public function removeBlockingSucceeds(): void
     {
         $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
-        self::assertFalse(stream_set_blocking($fp, false));
+        self::assertTrue(stream_set_blocking($fp, false));
+        fclose($fp);
+    }
+
+    #[Test]
+    public function setReadBufferSucceeds(): void
+    {
+        $fp = fopen(VfsStream::url('root/foo.txt'), 'rb');
+        self::assertSame(0, stream_set_read_buffer($fp, 0));
         fclose($fp);
     }
 

@@ -52,6 +52,24 @@ final class ExampleTest extends TestCase
 
 More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
+### Known limitations
+
+Some functions of PHP do not support stream wrappers at all and therefore fail for `vfs://` URLs:
+
+* `chdir()`, `realpath()`, `SplFileInfo::getRealPath()`, `tempnam()`, `disk_free_space()`
+* `link()`, `symlink()`, `readlink()`, `linkinfo()`
+* `glob()` and `GlobIterator`
+* `fsync()`, `fdatasync()` and `stream_select()`
+* `ZipArchive`, which can not write its temporary file to a `vfs://` URL
+
+Others work only partly:
+
+* `file_put_contents()` with `LOCK_EX` is rejected by PHP for any URL but `file://`; with `FILE_APPEND | LOCK_EX` it works.
+* `stream_resolve_include_path()` resolves a `vfs://` URL only relative to the include path, not as an absolute URL.
+* `error_log()` ignores a `vfs://` URL set as ini value `error_log`; `error_log($message, 3, $url)` works.
+* `is_readable()`, `is_writable()` and `is_executable()` are evaluated by PHP against the user of the PHP process, so they ignore `VfsStream::setCurrentUser()` and `VfsStream::setCurrentGroup()`.
+* `VfsStream::setup()` resets the file system: an object that opens a `vfs://` URL in its destructor fails if it is destroyed after the next test has set up its file system. Destroy such objects in the test or in `tearDown()`.
+
 ### License
 
 vfsStream is released under the BSD 3-Clause License, see [LICENSE](LICENSE). The original copyright notice of Frank Kleine is retained.

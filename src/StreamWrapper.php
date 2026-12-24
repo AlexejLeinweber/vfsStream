@@ -29,6 +29,8 @@ use const E_USER_WARNING;
 use const LOCK_NB;
 use const LOCK_UN;
 use const STREAM_MKDIR_RECURSIVE;
+use const STREAM_OPTION_BLOCKING;
+use const STREAM_OPTION_READ_BUFFER;
 use const STREAM_REPORT_ERRORS;
 
 /**
@@ -224,13 +226,14 @@ class StreamWrapper
     }
 
     /**
-     * sets options on the stream; none of them is supported
+     * Answers like a stream of a native file: setting blocking mode and read buffer succeeds, as there is
+     * nothing to wait for and PHP buffers reads itself, while timeout and write buffer are not supported.
      *
      * @see     http://www.php.net/manual/streamwrapper.stream-set-option.php
      */
     public function stream_set_option(int $option, mixed $arg1, mixed $arg2): bool
     {
-        return false;
+        return $option === STREAM_OPTION_BLOCKING || $option === STREAM_OPTION_READ_BUFFER;
     }
 
     public function unlink(string $path): bool

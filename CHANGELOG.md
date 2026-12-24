@@ -32,6 +32,8 @@ Unreleased
   * writing to a file, truncating it and opening it with mode `w` update `filectime()`
   * `stat()` reports a link count of 1 for files and 2 for directories instead of 0
   * `fwrite()` on a stream opened for reading and `fread()` on a stream opened for writing return `false` instead of `0` and `''`
+  * `stream_set_blocking()` and `stream_set_read_buffer()` succeed like for a native file; `stream_set_timeout()` and `stream_set_write_buffer()` still fail, as they do for a native file
+  * `touch()`, writing to a file and changing times, owner, group or content through the API clear PHP's stat cache, so `filemtime()` and the other stat functions return the new value without calling `clearstatcache()`
 
 BC breaks:
 

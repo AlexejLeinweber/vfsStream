@@ -16,6 +16,7 @@ namespace Alein\VfsStream;
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
 
+use function clearstatcache;
 use function is_object;
 use function is_resource;
 use function is_string;
@@ -87,6 +88,7 @@ class File extends BaseNode
     public function setContent(string|FileContent $content): File
     {
         $this->content = is_string($content) ? new StringBasedFileContent($content) : $content;
+        clearstatcache();
 
         return $this;
     }

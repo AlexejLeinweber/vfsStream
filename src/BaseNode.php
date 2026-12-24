@@ -70,6 +70,7 @@ abstract class BaseNode implements Node
         $time = time();
         $this->lastAttributeModified = $time;
         $this->lastModified = $time;
+        clearstatcache();
     }
 
     public function matchesPath(string $path): bool
@@ -86,6 +87,7 @@ abstract class BaseNode implements Node
     public function setLastModified(int $filemtime): Node
     {
         $this->lastModified = $filemtime;
+        clearstatcache();
 
         return $this;
     }
@@ -98,6 +100,7 @@ abstract class BaseNode implements Node
     public function setLastAccessed(int $fileatime): Node
     {
         $this->lastAccessed = $fileatime;
+        clearstatcache();
 
         return $this;
     }
@@ -110,6 +113,7 @@ abstract class BaseNode implements Node
     public function setLastAttributeModified(int $filectime): Node
     {
         $this->lastAttributeModified = $filectime;
+        clearstatcache();
 
         return $this;
     }
@@ -188,6 +192,7 @@ abstract class BaseNode implements Node
     {
         $this->user = $user;
         $this->lastAttributeModified = time();
+        clearstatcache();
 
         return $this;
     }
@@ -206,6 +211,7 @@ abstract class BaseNode implements Node
     {
         $this->group = $group;
         $this->lastAttributeModified = time();
+        clearstatcache();
 
         return $this;
     }

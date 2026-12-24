@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Tests;
 
 use Alein\VfsStream\BaseNode;
+use Alein\VfsStream\ContentType;
 use Alein\VfsStream\Node;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
@@ -654,6 +655,11 @@ class BaseNodeTestCase extends TestCase
     private static function createNode(string $name, int|null $permissions = null): BaseNode
     {
         return new class ($name, $permissions) extends BaseNode {
+            public function getType(): ContentType
+            {
+                return ContentType::File;
+            }
+
             public function size(): int
             {
                 return 0;

@@ -21,7 +21,10 @@ final class Block extends File
         }
 
         parent::__construct($name, $permissions);
+    }
 
-        $this->type = ContentType::Block;
+    public function getType(): ContentType
+    {
+        return ContentType::Block;
     }
 }

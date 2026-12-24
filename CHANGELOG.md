@@ -49,6 +49,7 @@ BC breaks:
   * `Node::getType()` returns a `Alein\VfsStream\ContentType`; the deprecated `Node::TYPE_*` constants hold its cases, so comparisons keep working, but arithmetic needs `->value`
   * removed the protected members of `StreamWrapper`; its logic moved to internal classes
   * removed the protected property `StructureVisitor::$current`
+  * removed the protected property `BaseNode::$type`; `File`, `Block` and `Directory` implement `getType()`, other subclasses of `BaseNode` have to implement it themselves
   * `Quota`, `DotDirectory`, `Block`, `ErroneousFile`, `ContainerIterator` and `Content\LargeFileContent` are final
   * `File::getResourceId()` throws a `Alein\VfsStream\VfsStreamException` for a resource not opened through vfsStream
   * `ContainerIterator::current()` and `ContainerIterator::key()` throw an `OutOfBoundsException` behind the last child instead of returning `null`

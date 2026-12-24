@@ -25,12 +25,9 @@ class Directory extends BaseNode implements Container
     /** @var  Node[] */
     protected array $children = [];
 
-    /** @throws  VfsStreamException */
-    public function __construct(string $name, int|null $permissions = null)
+    public function getType(): ContentType
     {
-        $this->type = ContentType::Directory;
-
-        parent::__construct($name, $permissions);
+        return ContentType::Directory;
     }
 
     protected function getDefaultPermissions(): int

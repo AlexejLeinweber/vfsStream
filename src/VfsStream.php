@@ -267,13 +267,18 @@ class VfsStream
         foreach ($dir as $fileinfo) {
             switch (filetype($fileinfo->getPathname())) {
                 case 'file':
-                    if ($fileinfo->getSize() <= $maxFileSize) {
+                    $size = $fileinfo->getSize();
+                    if ($size === false) {
+                        throw new VfsStreamException('Could not determine the size of ' . $fileinfo->getPathname());
+                    }
+
+                    if ($size <= $maxFileSize) {
                         $content = file_get_contents($fileinfo->getPathname());
                         if ($content === false) {
                             throw new VfsStreamException('Could not read ' . $fileinfo->getPathname());
                         }
                     } else {
-                        $content = new LargeFileContent($fileinfo->getSize());
+                        $content = new LargeFileContent($size);
                     }
 
                     self::newFile(

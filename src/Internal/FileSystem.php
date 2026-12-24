@@ -252,6 +252,8 @@ final class FileSystem
 
     /**
      * executes given permission change when the current user is allowed to
+     *
+     * @param Closure(): Node $change
      */
     private function changePermissions(string $path, Node $content, Closure $change): bool
     {

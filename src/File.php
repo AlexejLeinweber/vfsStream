@@ -47,9 +47,13 @@ class File extends BaseNode
     public function __construct(string $name, int|null $permissions = null)
     {
         $this->content = new StringBasedFileContent('');
-        $this->type = ContentType::File;
 
         parent::__construct($name, $permissions);
+    }
+
+    public function getType(): ContentType
+    {
+        return ContentType::File;
     }
 
     protected function getDefaultPermissions(): int

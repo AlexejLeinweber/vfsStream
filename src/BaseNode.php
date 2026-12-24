@@ -19,7 +19,6 @@ use function time;
 
 abstract class BaseNode implements Node
 {
-    protected ContentType $type;
     protected int $lastAccessed;
     protected int $lastAttributeModified;
     protected int $lastModified;
@@ -72,11 +71,6 @@ abstract class BaseNode implements Node
         $segment_name = $this->name . '/';
 
         return strncmp($segment_name, $name, strlen($segment_name)) === 0;
-    }
-
-    public function getType(): ContentType
-    {
-        return $this->type;
     }
 
     /**

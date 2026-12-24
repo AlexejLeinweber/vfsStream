@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify-lockfile:
+    name: Verify actions lockfile
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify actions lockfile
+        uses: github/gh-actions-lock@verify/v0.5.1
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP 8.6
+        uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: cs2pr
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --error-format=github --no-progress
+
+      - name: Run PHP CodeSniffer
+        if: ${{ !cancelled() }}
+        # bash as explicit shell enables pipefail, so a failing phpcs fails the step
+        shell: bash
+        run: vendor/bin/phpcs --report=checkstyle -q | cs2pr
+
+  tests:
+    name: PHP ${{ matrix.php-versions }} w/ ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-versions:
+          - '8.5'
+          - '8.6'
+        dependencies: ['install', 'update --prefer-lowest', 'update']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP ${{ matrix.php-versions }}
+        uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: ${{ matrix.php-versions }}
+          coverage: none
+
+      - name: Setup Problem Matchers for PHP
+        run: echo "::add-matcher::${{ runner.tool_cache }}/php.json"
+
+      - name: Setup Problem Matchers for PHPUnit
+        run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer ${{ matrix.dependencies }} --prefer-dist --no-progress
+
+      - name: Run test suite
+        run: composer run-script test
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    env:
+      MIN_LINE_COVERAGE: 95
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: '8.5'
+          coverage: pcov
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dependencies
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run test suite with coverage
+        run: composer run-script test -- --coverage-text --coverage-clover coverage.xml
+
+      - name: Check line coverage
+        run: |
+          php -r '
+            $metrics = simplexml_load_file("coverage.xml")->project->metrics;
+            $coverage = 100 * (int) $metrics["coveredstatements"] / (int) $metrics["statements"];
+            $minimum = (float) getenv("MIN_LINE_COVERAGE");
+            printf("Line coverage %.2f%%, minimum %.2f%%\n", $coverage, $minimum);
+            exit($coverage < $minimum ? 1 : 0);
+          '

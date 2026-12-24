@@ -638,9 +638,9 @@ class BaseNodeTestCase extends TestCase
         $content = $this->createContent(0600);
         $content->rename('bar');
         self::assertSame('bar', $content->getName());
-        self::assertFalse($content->appliesTo('foo'));
-        self::assertFalse($content->appliesTo('foo/bar'));
-        self::assertTrue($content->appliesTo('bar'));
+        self::assertFalse($content->matchesPath('foo'));
+        self::assertFalse($content->matchesPath('foo/bar'));
+        self::assertTrue($content->matchesPath('bar'));
     }
 
     #[Test]

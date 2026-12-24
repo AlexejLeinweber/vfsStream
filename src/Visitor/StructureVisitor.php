@@ -50,15 +50,15 @@ class StructureVisitor extends BaseVisitor
     }
 
     /** @return  StructureVisitor */
-    public function visitDirectory(Directory $dir): Visitor
+    public function visitDirectory(Directory $directory): Visitor
     {
         $parent = $this->structure;
         $this->structure = [];
-        foreach ($dir as $child) {
+        foreach ($directory as $child) {
             $this->visit($child);
         }
 
-        $parent[$dir->getName()] = $this->structure;
+        $parent[$directory->getName()] = $this->structure;
         $this->structure = $parent;
 
         return $this;

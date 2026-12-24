@@ -119,10 +119,10 @@ final class OpenedFile
         return $this->base->size();
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function lock($resource, int $operation): bool
+    /** @param resource|StreamWrapper $owner */
+    public function lock($owner, int $operation): bool
     {
-        return $this->base->lock($resource, $operation);
+        return $this->base->lock($owner, $operation);
     }
 
     public function getType(): ContentType

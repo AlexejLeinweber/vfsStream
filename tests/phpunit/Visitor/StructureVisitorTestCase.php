@@ -31,7 +31,7 @@ class StructureVisitorTestCase extends TestCase
         self::assertSame(
             ['foo.txt' => 'test'],
             $this->structureVisitor->visitFile(
-                VfsStream::newFile('foo.txt')->withContent('test'),
+                VfsStream::newFile('foo.txt')->setContent('test'),
             )->getStructure(),
         );
     }
@@ -42,7 +42,7 @@ class StructureVisitorTestCase extends TestCase
         self::assertSame(
             ['[foo]' => 'test'],
             $this->structureVisitor->visitBlockDevice(
-                VfsStream::newBlock('foo')->withContent('test'),
+                VfsStream::newBlock('foo')->setContent('test'),
             )->getStructure(),
         );
     }

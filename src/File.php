@@ -61,26 +61,16 @@ class File extends BaseNode
         return 0666;
     }
 
-    public function appliesTo(string $name): bool
+    public function matchesPath(string $path): bool
     {
-        return $this->name === $name;
-    }
-
-    /**
-     * alias for withContent()
-     *
-     * @see     withContent()
-     */
-    public function setContent(string|FileContent $content): File
-    {
-        return $this->withContent($content);
+        return $this->name === $path;
     }
 
     /**
      * Setting content with this method does not change the time when the file
      * was last modified.
      */
-    public function withContent(string|FileContent $content): File
+    public function setContent(string|FileContent $content): File
     {
         $this->content = is_string($content) ? new StringBasedFileContent($content) : $content;
 
@@ -186,28 +176,28 @@ class File extends BaseNode
         return $this->content->size();
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function lock($resource, int $operation): bool
+    /** @param resource|StreamWrapper $owner */
+    public function lock($owner, int $operation): bool
     {
         if ((LOCK_NB & $operation) === LOCK_NB) {
             $operation -= LOCK_NB;
         }
 
         // call to lock file on the same file handler firstly releases the lock
-        $this->unlock($resource);
+        $this->unlock($owner);
 
         if ($operation === LOCK_EX) {
             if ($this->isLocked()) {
                 return false;
             }
 
-            $this->setExclusiveLock($resource);
+            $this->setExclusiveLock($owner);
         } elseif ($operation === LOCK_SH) {
             if ($this->hasExclusiveLock()) {
                 return false;
             }
 
-            $this->addSharedLock($resource);
+            $this->addSharedLock($owner);
         }
 
         return true;
@@ -216,65 +206,65 @@ class File extends BaseNode
     /**
      * Removes lock from file acquired by given resource
      *
-     * @param resource|StreamWrapper $resource
+     * @param resource|StreamWrapper $owner
      */
-    public function unlock($resource): void
+    public function unlock($owner): void
     {
-        if ($this->hasExclusiveLock($resource)) {
+        if ($this->hasExclusiveLock($owner)) {
             $this->exclusiveLock = null;
         }
 
-        if (! $this->hasSharedLock($resource)) {
+        if (! $this->hasSharedLock($owner)) {
             return;
         }
 
-        unset($this->sharedLock[$this->getResourceId($resource)]);
+        unset($this->sharedLock[$this->getResourceId($owner)]);
     }
 
-    /** @param resource|StreamWrapper $resource */
-    protected function setExclusiveLock($resource): void
+    /** @param resource|StreamWrapper $owner */
+    protected function setExclusiveLock($owner): void
     {
-        $this->exclusiveLock = $this->getResourceId($resource);
+        $this->exclusiveLock = $this->getResourceId($owner);
     }
 
-    /** @param resource|StreamWrapper $resource */
-    protected function addSharedLock($resource): void
+    /** @param resource|StreamWrapper $owner */
+    protected function addSharedLock($owner): void
     {
-        $this->sharedLock[$this->getResourceId($resource)] = true;
+        $this->sharedLock[$this->getResourceId($owner)] = true;
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function isLocked($resource = null): bool
+    /** @param resource|StreamWrapper $owner */
+    public function isLocked($owner = null): bool
     {
-        return $this->hasSharedLock($resource) || $this->hasExclusiveLock($resource);
+        return $this->hasSharedLock($owner) || $this->hasExclusiveLock($owner);
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function hasSharedLock($resource = null): bool
+    /** @param resource|StreamWrapper $owner */
+    public function hasSharedLock($owner = null): bool
     {
-        if ($resource !== null) {
-            return isset($this->sharedLock[$this->getResourceId($resource)]);
+        if ($owner !== null) {
+            return isset($this->sharedLock[$this->getResourceId($owner)]);
         }
 
         return $this->sharedLock !== [];
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function getResourceId($resource): string
+    /** @param resource|StreamWrapper $owner */
+    public function getResourceId($owner): string
     {
-        $owner = is_resource($resource) ? stream_get_meta_data($resource)['wrapper_data'] : $resource;
-        if (! is_object($owner)) {
+        $wrapper = is_resource($owner) ? stream_get_meta_data($owner)['wrapper_data'] : $owner;
+        if (! is_object($wrapper)) {
             throw new VfsStreamException('Locks can only be held by streams opened through vfsStream.');
         }
 
-        return (string) spl_object_id($owner);
+        return (string) spl_object_id($wrapper);
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function hasExclusiveLock($resource = null): bool
+    /** @param resource|StreamWrapper $owner */
+    public function hasExclusiveLock($owner = null): bool
     {
-        if ($resource !== null) {
-            return $this->exclusiveLock === $this->getResourceId($resource);
+        if ($owner !== null) {
+            return $this->exclusiveLock === $this->getResourceId($owner);
         }
 
         return $this->exclusiveLock !== null;

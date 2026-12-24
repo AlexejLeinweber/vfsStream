@@ -25,7 +25,7 @@ final class ContainerIterator implements Iterator
     /** @param  Node[] $children */
     public function __construct(protected array $children)
     {
-        if (VfsStream::useDotfiles()) {
+        if (VfsStream::dotfilesEnabled()) {
             array_unshift($this->children, new DotDirectory('.'), new DotDirectory('..'));
         }
 

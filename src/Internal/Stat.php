@@ -29,23 +29,23 @@ final class Stat
      *
      * @return array<int|string, int>|false
      */
-    public static function of(BaseNode $content): array|false
+    public static function of(BaseNode $node): array|false
     {
-        $atime = $content->fileatime();
-        $ctime = $content->filectime();
-        $mtime = $content->filemtime();
-        $size = $content->size();
+        $atime = $node->fileatime();
+        $ctime = $node->filectime();
+        $mtime = $node->filemtime();
+        $size = $node->size();
         if ($atime === -1 || $ctime === -1 || $mtime === -1 || $size === -1) {
             return false;
         }
 
         $fileStat = [
             'dev' => 0,
-            'ino' => spl_object_id($content),
-            'mode' => $content->getType()->value | $content->getPermissions(),
+            'ino' => spl_object_id($node),
+            'mode' => $node->getType()->value | $node->getPermissions(),
             'nlink' => 0,
-            'uid' => $content->getUser(),
-            'gid' => $content->getGroup(),
+            'uid' => $node->getUser(),
+            'gid' => $node->getGroup(),
             'rdev' => 0,
             'size' => $size,
             'atime' => $atime,

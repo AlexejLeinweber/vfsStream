@@ -218,12 +218,12 @@ class VfsStream
                 $matches = null;
                 preg_match('/^\[(.*)\]$/', $name, $matches);
                 if ($matches !== []) {
-                    self::newBlock($matches[1])->withContent($data)->at($baseDir);
+                    self::newBlock($matches[1])->setContent($data)->at($baseDir);
                 } else {
-                    self::newFile($name)->withContent($data)->at($baseDir);
+                    self::newFile($name)->setContent($data)->at($baseDir);
                 }
             } elseif ($data instanceof FileContent) {
-                self::newFile($name)->withContent($data)->at($baseDir);
+                self::newFile($name)->setContent($data)->at($baseDir);
             } elseif ($data instanceof File) {
                 $baseDir->addChild($data);
             }
@@ -285,7 +285,7 @@ class VfsStream
                         $fileinfo->getFilename(),
                         (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
                     )
-                        ->withContent($content)
+                        ->setContent($content)
                         ->at($baseDir);
                     break;
 
@@ -398,14 +398,14 @@ class VfsStream
      * Returns given visitor for method chaining comfort.
      *
      * @param Visitor   $visitor the visitor who inspects
-     * @param Node|null $content directory structure to inspect
+     * @param Node|null $node    directory structure to inspect
      *
      * @throws InvalidArgumentException
      */
-    public static function inspect(Visitor $visitor, Node|null $content = null): Visitor
+    public static function inspect(Visitor $visitor, Node|null $node = null): Visitor
     {
-        if ($content !== null) {
-            return $visitor->visit($content);
+        if ($node !== null) {
+            return $visitor->visit($node);
         }
 
         $root = StreamWrapper::getRoot();
@@ -424,7 +424,7 @@ class VfsStream
         StreamWrapper::setQuota(new Quota($bytes));
     }
 
-    public static function useDotfiles(): bool
+    public static function dotfilesEnabled(): bool
     {
         return self::$dotFiles;
     }

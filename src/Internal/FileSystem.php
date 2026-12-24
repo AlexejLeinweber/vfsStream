@@ -87,7 +87,7 @@ final class FileSystem
 
     public function spaceLeft(): int
     {
-        return $this->quota->spaceLeft($this->root?->sizeSummarized() ?? 0);
+        return $this->quota->spaceLeft($this->root?->totalSize() ?? 0);
     }
 
     public function find(string $path): Node|null
@@ -109,9 +109,9 @@ final class FileSystem
 
     public function findFile(string $path): File|null
     {
-        $content = $this->find($path);
-        if ($content instanceof File && $content->getType() === ContentType::File) {
-            return $content;
+        $node = $this->find($path);
+        if ($node instanceof File && $node->getType() === ContentType::File) {
+            return $node;
         }
 
         return null;
@@ -119,9 +119,9 @@ final class FileSystem
 
     public function findDirectory(string $path): Directory|null
     {
-        $content = $this->find($path);
-        if ($content instanceof Directory && $content->getType() === ContentType::Directory) {
-            return $content;
+        $node = $this->find($path);
+        if ($node instanceof Directory && $node->getType() === ContentType::Directory) {
+            return $node;
         }
 
         return null;
@@ -216,36 +216,36 @@ final class FileSystem
      */
     public function changeMetadata(string $path, int $option, mixed $value): bool
     {
-        $content = $this->find($path);
+        $node = $this->find($path);
         if ($option === STREAM_META_TOUCH) {
-            return $this->touch($path, $content, $value);
+            return $this->touch($path, $node, $value);
         }
 
-        if ($content === null || ! is_int($value)) {
+        if ($node === null || ! is_int($value)) {
             return false;
         }
 
         return match ($option) {
-            STREAM_META_OWNER => $this->changePermissions($path, $content, static fn () => $content->chown($value)),
-            STREAM_META_GROUP => $this->changePermissions($path, $content, static fn () => $content->chgrp($value)),
-            STREAM_META_ACCESS => $this->changePermissions($path, $content, static fn () => $content->chmod($value)),
+            STREAM_META_OWNER => $this->changePermissions($path, $node, static fn () => $node->chown($value)),
+            STREAM_META_GROUP => $this->changePermissions($path, $node, static fn () => $node->chgrp($value)),
+            STREAM_META_ACCESS => $this->changePermissions($path, $node, static fn () => $node->chmod($value)),
             default => false,
         };
     }
 
     /** @param mixed $times modification and access time, the current time for those not given */
-    private function touch(string $path, Node|null $content, mixed $times): bool
+    private function touch(string $path, Node|null $node, mixed $times): bool
     {
-        $content ??= $this->createFile($path, null, STREAM_REPORT_ERRORS);
-        if (! $content instanceof BaseNode) {
+        $node ??= $this->createFile($path, null, STREAM_REPORT_ERRORS);
+        if (! $node instanceof BaseNode) {
             return false;
         }
 
         $modified = is_array($times) ? $times[0] ?? null : null;
         $accessed = is_array($times) ? $times[1] ?? null : null;
         $currentTime = time();
-        $content->lastModified(is_int($modified) ? $modified : $currentTime);
-        $content->lastAccessed(is_int($accessed) ? $accessed : $currentTime);
+        $node->setLastModified(is_int($modified) ? $modified : $currentTime);
+        $node->setLastAccessed(is_int($accessed) ? $accessed : $currentTime);
 
         return true;
     }
@@ -255,9 +255,9 @@ final class FileSystem
      *
      * @param Closure(): Node $change
      */
-    private function changePermissions(string $path, Node $content, Closure $change): bool
+    private function changePermissions(string $path, Node $node, Closure $change): bool
     {
-        if (! $content->isOwnedByUser(VfsStream::getCurrentUser())) {
+        if (! $node->isOwnedByUser(VfsStream::getCurrentUser())) {
             return false;
         }
 
@@ -276,14 +276,14 @@ final class FileSystem
     /** @param string $url URL the path was resolved from, used in warnings */
     public function unlink(string $path, string $url): bool
     {
-        $content = $this->find($path);
-        if ($content === null) {
+        $node = $this->find($path);
+        if ($node === null) {
             trigger_error('unlink(' . $url . '): No such file or directory', E_USER_WARNING);
 
             return false;
         }
 
-        if ($content->getType() !== ContentType::File) {
+        if ($node->getType() !== ContentType::File) {
             trigger_error('unlink(' . $url . '): Operation not permitted', E_USER_WARNING);
 
             return false;
@@ -414,8 +414,8 @@ final class FileSystem
      */
     public function stat(string $path, string $url, int $flags): array|false
     {
-        $content = $this->find($path);
-        if ($content === null) {
+        $node = $this->find($path);
+        if ($node === null) {
             if (($flags & STREAM_URL_STAT_QUIET) !== STREAM_URL_STAT_QUIET) {
                 trigger_error(' No such file or directory: ' . $url, E_USER_WARNING);
             }
@@ -423,7 +423,7 @@ final class FileSystem
             return false;
         }
 
-        return $content instanceof BaseNode ? Stat::of($content) : false;
+        return $node instanceof BaseNode ? Stat::of($node) : false;
     }
 
     private function isRoot(string $path): bool

@@ -37,9 +37,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     protected function setUp(): void
     {
         $this->root = VfsStream::setup()
-             ->lastModified(50)
-             ->lastAccessed(50)
-             ->lastAttributeModified(50);
+             ->setLastModified(50)
+             ->setLastAccessed(50)
+             ->setLastAttributeModified(50);
     }
 
     #[Test]
@@ -47,7 +47,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100);
+             ->setLastModified(100);
         self::assertSame($file->filemtime(), filemtime($file->url()));
     }
 
@@ -56,7 +56,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastAccessed(100);
+             ->setLastAccessed(100);
         self::assertSame($file->fileatime(), fileatime($file->url()));
     }
 
@@ -65,7 +65,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastAttributeModified(100);
+             ->setLastAttributeModified(100);
         self::assertSame($file->filectime(), filectime($file->url()));
     }
 
@@ -74,9 +74,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100)
-             ->lastAccessed(100)
-             ->lastAttributeModified(100);
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
         fclose(fopen($file->url(), 'rb'));
         self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
         self::assertSame(100, filemtime($file->url()));
@@ -88,9 +88,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100)
-             ->lastAccessed(100)
-             ->lastAttributeModified(100);
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
         file_get_contents($file->url());
         self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
         self::assertSame(100, filemtime($file->url()));
@@ -102,9 +102,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100)
-             ->lastAccessed(100)
-             ->lastAttributeModified(100);
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
         fclose(fopen($file->url(), 'wb'));
         self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
         self::assertEqualsWithDelta(time(), filemtime($file->url()), 2);
@@ -116,9 +116,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100)
-             ->lastAccessed(100)
-             ->lastAttributeModified(100);
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
         $fp = fopen($file->url(), 'rb');
         $openTime = time();
         sleep(2);
@@ -134,9 +134,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('foo.txt')
              ->at($this->root)
-             ->lastModified(100)
-             ->lastAccessed(100)
-             ->lastAttributeModified(100);
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
         $fp = fopen($file->url(), 'wb');
         $openTime = time();
         sleep(2);
@@ -172,12 +172,12 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $file = VfsStream::newFile('baz.txt')
             ->at($this->root)
-            ->lastModified(100)
-            ->lastAccessed(100)
-            ->lastAttributeModified(100);
-        $this->root->lastModified(100)
-            ->lastAccessed(100)
-            ->lastAttributeModified(100);
+            ->setLastModified(100)
+            ->setLastAccessed(100)
+            ->setLastAttributeModified(100);
+        $this->root->setLastModified(100)
+            ->setLastAccessed(100)
+            ->setLastAttributeModified(100);
         unlink($file->url());
         self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
         self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
@@ -189,18 +189,18 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $target = VfsStream::newDirectory('target')
             ->at($this->root)
-            ->lastModified(200)
-            ->lastAccessed(200)
-            ->lastAttributeModified(200);
+            ->setLastModified(200)
+            ->setLastAccessed(200)
+            ->setLastAttributeModified(200);
         $source = VfsStream::newDirectory('bar')->at($this->root);
         $file = VfsStream::newFile('baz.txt')
             ->at($source)
-            ->lastModified(300)
-            ->lastAccessed(300)
-            ->lastAttributeModified(300);
-        $source->lastModified(100)
-            ->lastAccessed(100)
-            ->lastAttributeModified(100);
+            ->setLastModified(300)
+            ->setLastAccessed(300)
+            ->setLastAttributeModified(300);
+        $source->setLastModified(100)
+            ->setLastAccessed(100)
+            ->setLastAttributeModified(100);
         rename($file->url(), VfsStream::url('root/target/baz.txt'));
         self::assertEqualsWithDelta(time(), $source->filemtime(), 1);
         self::assertEqualsWithDelta(time(), $source->filectime(), 1);
@@ -216,9 +216,9 @@ class StreamWrapperFileTimesTestCase extends TestCase
         VfsStream::newDirectory('target')->at($this->root);
         $file = VfsStream::newFile('baz.txt')
             ->at($this->root)
-            ->lastModified(300)
-            ->lastAccessed(300)
-            ->lastAttributeModified(300);
+            ->setLastModified(300)
+            ->setLastAccessed(300)
+            ->setLastAttributeModified(300);
         $target = VfsStream::url('root/target/baz.txt');
         rename($file->url(), $target);
         self::assertSame(300, filemtime($target));

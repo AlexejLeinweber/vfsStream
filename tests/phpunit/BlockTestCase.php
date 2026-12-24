@@ -31,19 +31,19 @@ class BlockTestCase extends TestCase
     #[Test]
     public function appliesForSelf(): void
     {
-        self::assertTrue((new Block('foo'))->appliesTo('foo'));
+        self::assertTrue((new Block('foo'))->matchesPath('foo'));
     }
 
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
-        self::assertFalse((new Block('foo'))->appliesTo('foo/bar'));
+        self::assertFalse((new Block('foo'))->matchesPath('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        self::assertFalse((new Block('foo'))->appliesTo('bar'));
+        self::assertFalse((new Block('foo'))->matchesPath('bar'));
     }
 
     #[Test]

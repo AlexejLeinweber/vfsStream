@@ -105,9 +105,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function filemtime(): void
     {
-        $this->root->lastModified(100)
-            ->lastAccessed(100)
-            ->lastAttributeModified(100);
+        $this->root->setLastModified(100)
+            ->setLastAccessed(100)
+            ->setLastAttributeModified(100);
         self::assertSame(100, filemtime($this->root->url()));
         self::assertSame(100, filemtime($this->root->url() . '/.'));
     }
@@ -483,9 +483,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function statReturnsFullDataForFiles(): void
     {
-        $this->fileInRoot->lastModified(400)
-            ->lastAccessed(400)
-            ->lastAttributeModified(400);
+        $this->fileInRoot->setLastModified(400)
+            ->setLastAccessed(400)
+            ->setLastAttributeModified(400);
         self::assertSame(
             [
                 0 => 0,
@@ -522,9 +522,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function statReturnsFullDataForDirectories(): void
     {
-        $this->root->lastModified(100)
-            ->lastAccessed(100)
-            ->lastAttributeModified(100);
+        $this->root->setLastModified(100)
+            ->setLastAccessed(100)
+            ->setLastAttributeModified(100);
         self::assertSame(
             [
                 0 => 0,
@@ -561,9 +561,9 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function statReturnsFullDataForDirectoriesWithDot(): void
     {
-        $this->root->lastModified(100)
-          ->lastAccessed(100)
-          ->lastAttributeModified(100);
+        $this->root->setLastModified(100)
+          ->setLastAccessed(100)
+          ->setLastAttributeModified(100);
         self::assertSame(
             [
                 0 => 0,

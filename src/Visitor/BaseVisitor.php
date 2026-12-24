@@ -23,19 +23,19 @@ use InvalidArgumentException;
 abstract class BaseVisitor implements Visitor
 {
     /** @throws InvalidArgumentException */
-    public function visit(Node $content): Visitor
+    public function visit(Node $node): Visitor
     {
-        if ($content instanceof Block) {
-            $this->visitBlockDevice($content);
-        } elseif ($content instanceof File) {
-            $this->visitFile($content);
-        } elseif ($content instanceof Directory) {
-            if (! $content->isDot()) {
-                $this->visitDirectory($content);
+        if ($node instanceof Block) {
+            $this->visitBlockDevice($node);
+        } elseif ($node instanceof File) {
+            $this->visitFile($node);
+        } elseif ($node instanceof Directory) {
+            if (! $node->isDot()) {
+                $this->visitDirectory($node);
             }
         } else {
             throw new InvalidArgumentException(
-                'Unknown content type ' . $content->getType()->name . ' for ' . $content->getName(),
+                'Unknown content type ' . $node->getType()->name . ' for ' . $node->getName(),
             );
         }
 

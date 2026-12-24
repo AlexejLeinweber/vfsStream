@@ -154,8 +154,8 @@ final class ErroneousFile extends File
         return parent::size();
     }
 
-    /** @param resource|StreamWrapper $resource */
-    public function lock($resource, int $operation): bool
+    /** @param resource|StreamWrapper $owner */
+    public function lock($owner, int $operation): bool
     {
         if (isset($this->errorMessages['lock'])) {
             trigger_error($this->errorMessages['lock'], E_USER_WARNING);
@@ -163,7 +163,7 @@ final class ErroneousFile extends File
             return false;
         }
 
-        return parent::lock($resource, $operation);
+        return parent::lock($owner, $operation);
     }
 
     public function filemtime(): int

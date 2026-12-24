@@ -62,21 +62,18 @@ abstract class BaseNode implements Node
         $this->name = $newName;
     }
 
-    public function appliesTo(string $name): bool
+    public function matchesPath(string $path): bool
     {
-        if ($name === $this->name) {
+        if ($path === $this->name) {
             return true;
         }
 
-        $segment_name = $this->name . '/';
+        $prefix = $this->name . '/';
 
-        return strncmp($segment_name, $name, strlen($segment_name)) === 0;
+        return strncmp($prefix, $path, strlen($prefix)) === 0;
     }
 
-    /**
-     * sets the last modification time of the stream content
-     */
-    public function lastModified(int $filemtime): Node
+    public function setLastModified(int $filemtime): Node
     {
         $this->lastModified = $filemtime;
 
@@ -88,10 +85,7 @@ abstract class BaseNode implements Node
         return $this->lastModified;
     }
 
-    /**
-     * sets last access time of the stream content
-     */
-    public function lastAccessed(int $fileatime): Node
+    public function setLastAccessed(int $fileatime): Node
     {
         $this->lastAccessed = $fileatime;
 
@@ -103,10 +97,7 @@ abstract class BaseNode implements Node
         return $this->lastAccessed;
     }
 
-    /**
-     * sets the last attribute modification time of the stream content
-     */
-    public function lastAttributeModified(int $filectime): Node
+    public function setLastAttributeModified(int $filectime): Node
     {
         $this->lastAttributeModified = $filectime;
 

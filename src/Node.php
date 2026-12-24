@@ -26,16 +26,16 @@ interface Node
 
     public function rename(string $newName): void;
 
-    public function appliesTo(string $name): bool;
+    /**
+     * whether the path names this node or something below it
+     */
+    public function matchesPath(string $path): bool;
 
     public function getType(): ContentType;
 
     public function size(): int;
 
-    /**
-     * sets the last modification time of the stream content
-     */
-    public function lastModified(int $filemtime): self;
+    public function setLastModified(int $filemtime): self;
 
     public function filemtime(): int;
 

@@ -28,10 +28,10 @@ abstract class StreamWrapperBaseTestCase extends TestCase
         $this->root = VfsStream::setup();
         $this->subdir = VfsStream::newDirectory('subdir')->at($this->root);
         $this->fileInSubdir = VfsStream::newFile('file1')
-            ->withContent('file 1')
+            ->setContent('file 1')
             ->at($this->subdir);
         $this->fileInRoot = VfsStream::newFile('file2')
-            ->withContent('file 2')
+            ->setContent('file 2')
             ->at($this->root);
     }
 }

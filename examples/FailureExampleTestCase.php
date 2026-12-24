@@ -43,7 +43,7 @@ class FailureExampleTestCase extends TestCase
     public function returnsErrorMessageIfWritingToFileFails(): void
     {
         VfsStream::newFile('test.txt', 0000)
-            ->withContent('notoverwritten')
+            ->setContent('notoverwritten')
             ->at($this->root);
         $example = new FailureExample(VfsStream::url('exampleDir/test.txt'));
 

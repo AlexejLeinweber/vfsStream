@@ -37,19 +37,19 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
     {
     }
 
-    public static function withKilobytes(int $kilobyte): self
+    public static function withKilobytes(int $kilobytes): self
     {
-        return new self($kilobyte * 1024);
+        return new self($kilobytes * 1024);
     }
 
-    public static function withMegabytes(int $megabyte): self
+    public static function withMegabytes(int $megabytes): self
     {
-        return self::withKilobytes($megabyte * 1024);
+        return self::withKilobytes($megabytes * 1024);
     }
 
-    public static function withGigabytes(int $gigabyte): self
+    public static function withGigabytes(int $gigabytes): self
     {
-        return self::withMegabytes($gigabyte * 1024);
+        return self::withMegabytes($gigabytes * 1024);
     }
 
     public function content(): string

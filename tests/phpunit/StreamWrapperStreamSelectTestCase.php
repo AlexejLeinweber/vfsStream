@@ -29,7 +29,7 @@ class StreamWrapperStreamSelectTestCase extends TestCase
     public function selectStreamDoesNotWork(): void
     {
         $root = VfsStream::setup();
-        $file = VfsStream::newFile('foo.txt')->at($root)->withContent('testContent');
+        $file = VfsStream::newFile('foo.txt')->at($root)->setContent('testContent');
         $read = [fopen(VfsStream::url('root/foo.txt'), 'rb')];
         $write = [];
         $except = [];

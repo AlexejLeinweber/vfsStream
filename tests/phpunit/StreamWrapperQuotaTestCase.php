@@ -65,7 +65,7 @@ class StreamWrapperQuotaTestCase extends TestCase
     public function considersAllFilesForQuota(): void
     {
         VfsStream::newFile('foo.txt')
-             ->withContent('foo')
+             ->setContent('foo')
              ->at(VfsStream::newDirectory('bar')->at($this->root));
         self::assertErrorTriggered(
             static function (): void {
@@ -112,7 +112,7 @@ class StreamWrapperQuotaTestCase extends TestCase
     public function truncateConsidersAllFilesForQuota(): void
     {
         VfsStream::newFile('bar.txt')
-                 ->withContent('bar')
+                 ->setContent('bar')
                  ->at(VfsStream::newDirectory('bar')
                                ->at($this->root));
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');
@@ -126,7 +126,7 @@ class StreamWrapperQuotaTestCase extends TestCase
     public function canNotTruncateToGreaterLengthWhenDiscQuotaReached(): void
     {
         VfsStream::newFile('bar.txt')
-                 ->withContent('1234567890')
+                 ->setContent('1234567890')
                  ->at(VfsStream::newDirectory('bar')
                                ->at($this->root));
         $fp = fopen(VfsStream::url('root/file.txt'), 'w+');

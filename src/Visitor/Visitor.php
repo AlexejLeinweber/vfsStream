@@ -18,11 +18,11 @@ use Alein\VfsStream\Node;
 
 interface Visitor
 {
-    public function visit(Node $content): self;
+    public function visit(Node $node): self;
 
     public function visitFile(File $file): self;
 
-    public function visitDirectory(Directory $dir): self;
+    public function visitDirectory(Directory $directory): self;
 
     public function visitBlockDevice(Block $block): self;
 }

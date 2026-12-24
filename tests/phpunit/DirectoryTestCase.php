@@ -47,19 +47,19 @@ class DirectoryTestCase extends TestCase
     #[Test]
     public function appliesForSelf(): void
     {
-        self::assertTrue($this->dir->appliesTo('foo'));
+        self::assertTrue($this->dir->matchesPath('foo'));
     }
 
     #[Test]
     public function appliesForSubDirectories(): void
     {
-        self::assertTrue($this->dir->appliesTo('foo/bar'));
+        self::assertTrue($this->dir->matchesPath('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        self::assertFalse($this->dir->appliesTo('bar'));
+        self::assertFalse($this->dir->matchesPath('bar'));
     }
 
     #[Test]
@@ -73,9 +73,9 @@ class DirectoryTestCase extends TestCase
     {
         $this->dir->rename('bar');
         self::assertSame('bar', $this->dir->getName());
-        self::assertFalse($this->dir->appliesTo('foo'));
-        self::assertFalse($this->dir->appliesTo('foo/bar'));
-        self::assertTrue($this->dir->appliesTo('bar'));
+        self::assertFalse($this->dir->matchesPath('foo'));
+        self::assertFalse($this->dir->matchesPath('foo/bar'));
+        self::assertTrue($this->dir->matchesPath('bar'));
     }
 
     #[Test]
@@ -96,7 +96,7 @@ class DirectoryTestCase extends TestCase
     public function hasChildrenReturnsTrueIfAtLeastOneChildPresent(): void
     {
         $content = self::createStub(Node::class);
-        $content->method('appliesTo')->willReturn(false);
+        $content->method('matchesPath')->willReturn(false);
         $content->method('getName')->willReturn('baz');
         $this->dir->addChild($content);
         self::assertTrue($this->dir->hasChildren());
@@ -124,7 +124,7 @@ class DirectoryTestCase extends TestCase
     {
         $child = self::createStub(Node::class);
         $child->method('getType')->willReturn(ContentType::File);
-        $child->method('appliesTo')->willReturnCallback(static fn (string $name): bool => $name === 'bar');
+        $child->method('matchesPath')->willReturnCallback(static fn (string $name): bool => $name === 'bar');
         $child->method('getName')->willReturn('bar');
         $child->method('size')->willReturn(5);
 
@@ -170,14 +170,14 @@ class DirectoryTestCase extends TestCase
     #[Test]
     public function summarizedSizeIs0WhenNoChildrenAdded(): void
     {
-        self::assertSame(0, $this->dir->sizeSummarized());
+        self::assertSame(0, $this->dir->totalSize());
     }
 
     #[Test]
     public function summarizedSizeContainsSizeOfChildren(): void
     {
         $this->dir->addChild($this->createChild());
-        self::assertSame(5, $this->dir->sizeSummarized());
+        self::assertSame(5, $this->dir->totalSize());
     }
 
     #[Test]
@@ -186,7 +186,7 @@ class DirectoryTestCase extends TestCase
         $subdir = VfsStream::newDirectory('subdir');
         $subdir->addChild($this->createChild());
         $this->dir->addChild($subdir);
-        self::assertSame(5, $this->dir->sizeSummarized());
+        self::assertSame(5, $this->dir->totalSize());
     }
 
     #[Test]

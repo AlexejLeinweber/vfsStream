@@ -37,7 +37,7 @@ class Directory extends BaseNode implements Container
 
     /**
      * The size of a directory is always 0 bytes. To calculate the summarized
-     * size of all children in the directory use sizeSummarized().
+     * size of all children in the directory use totalSize().
      */
     public function size(): int
     {
@@ -45,14 +45,14 @@ class Directory extends BaseNode implements Container
     }
 
     /**
-     * returns summarized size of directory and its children
+     * size of all files below this directory
      */
-    public function sizeSummarized(): int
+    public function totalSize(): int
     {
         $size = 0;
         foreach ($this->children as $child) {
             if ($child instanceof self) {
-                $size += $child->sizeSummarized();
+                $size += $child->totalSize();
             } else {
                 $size += $child->size();
             }
@@ -75,16 +75,16 @@ class Directory extends BaseNode implements Container
     {
         $child->setParentPath($this->path());
         $this->children[$child->getName()] = $child;
-        $this->updateModifications();
+        $this->touchModificationTimes();
     }
 
     public function removeChild(string $name): bool
     {
         foreach ($this->children as $key => $child) {
-            if ($child->appliesTo($name)) {
+            if ($child->matchesPath($name)) {
                 $child->removeParentPath();
                 unset($this->children[$key]);
-                $this->updateModifications();
+                $this->touchModificationTimes();
 
                 return true;
             }
@@ -93,7 +93,7 @@ class Directory extends BaseNode implements Container
         return false;
     }
 
-    protected function updateModifications(): void
+    protected function touchModificationTimes(): void
     {
         $time = time();
         $this->lastAttributeModified = $time;
@@ -107,7 +107,7 @@ class Directory extends BaseNode implements Container
 
     public function getChild(string $name): Node|null
     {
-        $childName = $this->getRealChildName($name);
+        $childName = $this->relativePath($name);
         foreach ($this->children as $child) {
             if ($child->getName() === $childName) {
                 return $child;
@@ -117,7 +117,7 @@ class Directory extends BaseNode implements Container
                 continue;
             }
 
-            if ($child->appliesTo($childName) && $child->hasChild($childName)) {
+            if ($child->matchesPath($childName) && $child->hasChild($childName)) {
                 return $child->getChild($childName);
             }
         }
@@ -125,22 +125,16 @@ class Directory extends BaseNode implements Container
         return null;
     }
 
-    protected function getRealChildName(string $name): string
+    /**
+     * strips this directory's name from the start of the path, if present
+     */
+    protected function relativePath(string $path): string
     {
-        if ($this->appliesTo($name) === true) {
-            return self::getChildName($name, $this->name);
+        if ($path === $this->name || ! $this->matchesPath($path)) {
+            return $path;
         }
 
-        return $name;
-    }
-
-    protected static function getChildName(string $name, string $ownName): string
-    {
-        if ($name === $ownName) {
-            return $name;
-        }
-
-        return substr($name, strlen($ownName) + 1);
+        return substr($path, strlen($this->name) + 1);
     }
 
     public function hasChildren(): bool

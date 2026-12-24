@@ -52,7 +52,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     #[Group('permissions')]
     public function file_get_contentsReturnsFalseForNonReadableFile(): void
     {
-        VfsStream::newFile('new.txt', 0000)->at($this->root)->withContent('content');
+        VfsStream::newFile('new.txt', 0000)->at($this->root)->setContent('content');
         self::assertFalse(@file_get_contents(VfsStream::url('root/new.txt')));
     }
 

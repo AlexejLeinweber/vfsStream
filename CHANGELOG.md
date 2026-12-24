@@ -54,3 +54,11 @@ BC breaks:
   * `File::getResourceId()` throws a `Alein\VfsStream\VfsStreamException` for a resource not opened through vfsStream
   * `ContainerIterator::current()` and `ContainerIterator::key()` throw an `OutOfBoundsException` behind the last child instead of returning `null`
   * `Block` accepts `0` as name
+  * methods whose names did not say what they do were renamed:
+    - `lastModified()`, `lastAccessed()`, `lastAttributeModified()` => `setLastModified()`, `setLastAccessed()`, `setLastAttributeModified()`
+    - `File::withContent()` => `File::setContent()`, which was its alias before
+    - `Node::appliesTo()` => `Node::matchesPath()`
+    - `VfsStream::useDotfiles()` => `VfsStream::dotfilesEnabled()`
+    - `Directory::sizeSummarized()` => `Directory::totalSize()`
+  * the protected methods `Directory::updateModifications()`, `Directory::getRealChildName()` and `Directory::getChildName()` are replaced by `touchModificationTimes()` and `relativePath()`
+  * parameters were renamed, which matters for named arguments: nodes are `$node` instead of `$content`, directories `$directory` instead of `$dir`, lock holders `$owner` instead of `$resource`, and the sizes of `LargeFileContent::withKilobytes()` and its siblings `$kilobytes`, `$megabytes`, `$gigabytes`

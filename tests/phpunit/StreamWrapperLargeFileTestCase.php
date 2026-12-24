@@ -36,7 +36,7 @@ class StreamWrapperLargeFileTestCase extends TestCase
     {
         $root = VfsStream::setup();
         $this->largeFile = VfsStream::newFile('large.txt')
-            ->withContent(LargeFileContent::withGigabytes(100))
+            ->setContent(LargeFileContent::withGigabytes(100))
             ->at($root);
     }
 

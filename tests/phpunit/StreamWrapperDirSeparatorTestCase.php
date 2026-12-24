@@ -39,7 +39,7 @@ class StreamWrapperDirSeparatorTestCase extends TestCase
         VfsStream::create($structure, $this->root);
         VfsStream::newFile('baz.txt')
                  ->at($this->root->getChild('foo')->getChild('bar'))
-                 ->withContent('test');
+                 ->setContent('test');
         self::assertSame('test', file_get_contents('vfs://root/foo\bar\baz.txt'));
     }
 

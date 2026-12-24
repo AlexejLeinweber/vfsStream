@@ -55,19 +55,19 @@ class FileTestCase extends TestCase
     #[Test]
     public function appliesForSelf(): void
     {
-        self::assertTrue($this->file->appliesTo('foo'));
+        self::assertTrue($this->file->matchesPath('foo'));
     }
 
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
-        self::assertFalse($this->file->appliesTo('foo/bar'));
+        self::assertFalse($this->file->matchesPath('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        self::assertFalse($this->file->appliesTo('bar'));
+        self::assertFalse($this->file->matchesPath('bar'));
     }
 
     #[Test]
@@ -81,9 +81,9 @@ class FileTestCase extends TestCase
     {
         $this->file->rename('bar');
         self::assertSame('bar', $this->file->getName());
-        self::assertFalse($this->file->appliesTo('foo'));
-        self::assertFalse($this->file->appliesTo('foo/bar'));
-        self::assertTrue($this->file->appliesTo('bar'));
+        self::assertFalse($this->file->matchesPath('foo'));
+        self::assertFalse($this->file->matchesPath('foo/bar'));
+        self::assertTrue($this->file->matchesPath('bar'));
     }
 
     #[Test]
@@ -375,19 +375,19 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
-    public function withContentAcceptsAnyFileContentInstance(): void
+    public function setContentAcceptsAnyFileContentInstance(): void
     {
         $fileContent = self::createStub(FileContent::class);
         $fileContent->method('content')->willReturn('foobarbaz');
-        self::assertSame('foobarbaz', $this->file->withContent($fileContent)->getContent());
+        self::assertSame('foobarbaz', $this->file->setContent($fileContent)->getContent());
     }
 
     #[Test]
-    public function withContentThrowsTypeErrorWhenContentIsNoStringAndNoFileContent(): void
+    public function setContentThrowsTypeErrorWhenContentIsNoStringAndNoFileContent(): void
     {
         $this->expectException(TypeError::class);
 
-        $this->file->withContent(313);
+        $this->file->setContent(313);
     }
 
     #[Test]

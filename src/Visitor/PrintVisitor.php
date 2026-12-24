@@ -64,11 +64,11 @@ class PrintVisitor extends BaseVisitor
     }
 
     /** @return  PrintVisitor */
-    public function visitDirectory(Directory $dir): Visitor
+    public function visitDirectory(Directory $directory): Visitor
     {
-        $this->printContent($dir->getName());
+        $this->printContent($directory->getName());
         $this->depth++;
-        foreach ($dir as $child) {
+        foreach ($directory as $child) {
             $this->visit($child);
         }
 

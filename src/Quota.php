@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
+use const PHP_INT_MAX;
+
 /** @internal */
 final class Quota
 {
@@ -39,7 +41,7 @@ final class Quota
     public function spaceLeft(int $usedSpace): int
     {
         if ($this->amount === self::UNLIMITED) {
-            return $usedSpace;
+            return PHP_INT_MAX;
         }
 
         if ($usedSpace >= $this->amount) {

@@ -15,6 +15,8 @@ use Alein\VfsStream\Quota;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use const PHP_INT_MAX;
+
 class QuotaTestCase extends TestCase
 {
     private Quota $quota;
@@ -39,7 +41,7 @@ class QuotaTestCase extends TestCase
     #[Test]
     public function unlimitedQuotaHasAlwaysSpaceLeft(): void
     {
-        self::assertSame(303, Quota::unlimited()->spaceLeft(303));
+        self::assertSame(PHP_INT_MAX, Quota::unlimited()->spaceLeft(303));
     }
 
     #[Test]

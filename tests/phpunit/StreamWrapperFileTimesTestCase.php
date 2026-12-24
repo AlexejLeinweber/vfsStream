@@ -162,7 +162,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
     {
         $url = VfsStream::url('root/foo.txt');
         file_put_contents($url, 'test');
-        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $this->root->filectime(), 1);
         self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
         self::assertSame(50, $this->root->fileatime());
     }
@@ -179,7 +179,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
             ->setLastAccessed(100)
             ->setLastAttributeModified(100);
         unlink($file->url());
-        self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
+        self::assertEqualsWithDelta(time(), $this->root->filectime(), 1);
         self::assertEqualsWithDelta(time(), $this->root->filemtime(), 1);
         self::assertSame(100, $this->root->fileatime());
     }

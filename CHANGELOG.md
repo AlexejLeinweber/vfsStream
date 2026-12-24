@@ -3,8 +3,8 @@ Changelog
 
 This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) from its unreleased development state after version 1.6.11. The changes below are relative to 1.6.11, the last release of the original; for earlier versions see the [changelog of the original](https://github.com/bovigo/vfsStream/blob/master/CHANGELOG.md).
 
-Unreleased
-----------
+1.0.0-alpha2 (2026-12-24)
+-------------------------
 
   * Add `VfsStream::setCurrentUser()` and `VfsStream::setCurrentGroup()` to check permissions for another user or group than the one of the PHP process
   * `VfsStream::inspect()` always returns the given visitor and declares it as its return type, so `VfsStream::inspect(new StructureVisitor())->getStructure()` passes static analysis

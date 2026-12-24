@@ -406,13 +406,84 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     }
 
     #[Test]
-    public function renameDirectoryOverwritingExistingFile(): void
+    public function renameDirectoryOntoFileTriggersWarningAndKeepsBoth(): void
     {
-        // move root/subdir to root/file2
-        $oldURL = $this->subdir->url();
-        self::assertTrue(rename($oldURL, $this->fileInRoot->url()));
-        self::assertTrue(is_file(VfsStream::url('root/file2/file1')));
-        self::assertDirectoryDoesNotExist($oldURL);
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rename($this->subdir->url(), $this->fileInRoot->url()));
+            },
+            E_USER_WARNING,
+            'Not a directory',
+        );
+        self::assertSame('file 2', file_get_contents($this->fileInRoot->url()));
+        self::assertTrue(is_file($this->fileInSubdir->url()));
+    }
+
+    #[Test]
+    public function renameFileOntoDirectoryTriggersWarningAndKeepsBoth(): void
+    {
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rename($this->fileInRoot->url(), $this->subdir->url()));
+            },
+            E_USER_WARNING,
+            'Is a directory',
+        );
+        self::assertSame('file 2', file_get_contents($this->fileInRoot->url()));
+        self::assertTrue(is_file($this->fileInSubdir->url()));
+    }
+
+    #[Test]
+    public function renameDirectoryOntoNonEmptyDirectoryTriggersWarningAndKeepsBoth(): void
+    {
+        $source = VfsStream::newDirectory('source')->at($this->root);
+
+        self::assertErrorTriggered(
+            function () use ($source): void {
+                self::assertFalse(rename($source->url(), $this->subdir->url()));
+            },
+            E_USER_WARNING,
+            'Directory not empty',
+        );
+        self::assertDirectoryExists($source->url());
+        self::assertTrue(is_file($this->fileInSubdir->url()));
+    }
+
+    #[Test]
+    public function renameDirectoryOntoEmptyDirectoryReplacesIt(): void
+    {
+        $target = VfsStream::newDirectory('empty')->at($this->root);
+
+        self::assertTrue(rename($this->subdir->url(), $target->url()));
+        self::assertSame('file 1', file_get_contents(VfsStream::url('root/empty/file1')));
+        self::assertDirectoryDoesNotExist(VfsStream::url('root/subdir'));
+    }
+
+    #[Test]
+    public function renameFileOntoFileReplacesIt(): void
+    {
+        self::assertTrue(rename($this->fileInSubdir->url(), $this->fileInRoot->url()));
+        self::assertSame('file 1', file_get_contents(VfsStream::url('root/file2')));
+        self::assertFileDoesNotExist(VfsStream::url('root/subdir/file1'));
+    }
+
+    #[Test]
+    public function renameNonEmptyDirectoryOntoItselfKeepsIt(): void
+    {
+        self::assertTrue(rename($this->subdir->url(), $this->subdir->url()));
+        self::assertSame('file 1', file_get_contents($this->fileInSubdir->url()));
+    }
+
+    #[Test]
+    public function pathSharingOnlyAPrefixWithRootNameIsNotInsideRoot(): void
+    {
+        VfsStream::newFile('rootfile')->at($this->root);
+        VfsStream::newFile('inside')->at(VfsStream::newDirectory('rootdir')->at($this->root));
+
+        self::assertFileDoesNotExist('vfs://rootfile');
+        self::assertFileDoesNotExist('vfs://rootdir');
+        self::assertFileDoesNotExist('vfs://rootdir/inside');
+        self::assertFileExists('vfs://root/rootdir/inside');
     }
 
     #[Test]

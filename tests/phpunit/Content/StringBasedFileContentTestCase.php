@@ -171,4 +171,22 @@ class StringBasedFileContentTestCase extends TestCase
         self::assertTrue($this->stringBasedFileContent->truncate(25));
         self::assertSame(25, $this->stringBasedFileContent->size());
     }
+
+    #[Test]
+    public function writeBehindEndFillsGapWithNullBytes(): void
+    {
+        $this->stringBasedFileContent->seek(3, SEEK_END);
+        $this->stringBasedFileContent->write('x');
+
+        self::assertSame("foobarbaz\0\0\0x", $this->stringBasedFileContent->content());
+    }
+
+    #[Test]
+    public function writingNothingBehindEndDoesNotChangeContent(): void
+    {
+        $this->stringBasedFileContent->seek(3, SEEK_END);
+
+        self::assertSame(0, $this->stringBasedFileContent->write(''));
+        self::assertSame('foobarbaz', $this->stringBasedFileContent->content());
+    }
 }

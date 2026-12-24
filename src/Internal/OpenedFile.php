@@ -28,6 +28,8 @@ use const SEEK_SET;
 final class OpenedFile
 {
     private int $position = 0;
+    /** an appending handle writes to the end of the file, wherever it is positioned */
+    private bool $appending = false;
 
     public function __construct(private readonly File $base)
     {
@@ -45,6 +47,7 @@ final class OpenedFile
 
     public function openForAppend(): void
     {
+        $this->appending = true;
         $this->base->openForAppend();
         $this->savePosition();
     }
@@ -76,11 +79,16 @@ final class OpenedFile
     /** @return  int number of bytes written */
     public function write(string $data): int
     {
-        $this->restorePosition();
+        $this->base->fileContent()->seek($this->writePosition(), SEEK_SET);
         $bytes = $this->base->write($data);
         $this->savePosition();
 
         return $bytes;
+    }
+
+    public function writePosition(): int
+    {
+        return $this->appending ? $this->base->size() : $this->position;
     }
 
     public function truncate(int $size): bool

@@ -15,6 +15,11 @@ Unreleased
   * a stream reports its end only after a read found no more data, so it sees data that another handle appends after it reached the end; reading moves the position only by the bytes actually read, not beyond the end of the file
   * `Directory::removeChild()` with a path such as `sub/file.php` removes only that nested child instead of the whole directory `sub`
   * `Directory::getChild()` searches a matching subdirectory once instead of twice per level, which made lookups exponentially slower with the depth of the path
+  * a stream opened with mode `a` always writes to the end of the file, also after `fseek()` and when another handle has written in between; so far it overwrote existing data
+  * writing behind the end of a file fills the gap with null bytes instead of placing the data directly at the end; `LargeFileContent` grows to the end of the written data
+  * `rename()` no longer replaces a file with a directory, a directory with a file or a non-empty directory; it fails with a "Not a directory", "Is a directory" or "Directory not empty" warning and keeps both
+  * a path is only looked up inside the root directory if its first segment is the root's name: with a root `root`, `vfs://rootdir/file` no longer resolves to `vfs://root/rootdir/file`
+  * with a quota, `ftruncate()` of a non-empty file grows it by the space left instead of cutting it down to the space left, existing bytes can be overwritten when the quota is reached, and a gap created by writing behind the end counts against the quota
 
 BC breaks:
 

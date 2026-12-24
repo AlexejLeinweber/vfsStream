@@ -70,6 +70,10 @@ abstract class SeekableFileContent implements FileContent
     public function write(string $data): int
     {
         $dataLength = strlen($data);
+        if ($dataLength === 0) {
+            return 0;
+        }
+
         $this->doWrite($data, $this->offset, $dataLength);
         $this->offset += $dataLength;
 

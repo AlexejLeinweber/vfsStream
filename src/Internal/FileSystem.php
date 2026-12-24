@@ -98,7 +98,7 @@ final class FileSystem
             return $this->root;
         }
 
-        if (str_starts_with($path, $this->root->getName()) && $this->root->hasChild($path)) {
+        if (str_starts_with($path, $this->root->getName() . '/') && $this->root->hasChild($path)) {
             return $this->root->getChild($path);
         }
 
@@ -133,8 +133,16 @@ final class FileSystem
         $file = $this->findFile($path);
         if ($file === null) {
             $file = $this->createFile($path, $mode, $options);
+            if ($file === null) {
+                return null;
+            }
 
-            return $file === null ? null : new OpenedFile($file);
+            $openedFile = new OpenedFile($file);
+            if ($mode === OpenMode::Append) {
+                $openedFile->openForAppend();
+            }
+
+            return $openedFile;
         }
 
         if ($mode === OpenMode::Write) {
@@ -300,6 +308,10 @@ final class FileSystem
             return false;
         }
 
+        if ($from === $to) {
+            return true;
+        }
+
         if (str_starts_with($to, $from . '/')) {
             trigger_error('Invalid argument', E_USER_WARNING);
 
@@ -326,7 +338,15 @@ final class FileSystem
             return false;
         }
 
-        // the source has to be removed before it is renamed, afterwards its old path is gone
+        $replaced = $this->find($to);
+        $obstacle = $replaced === null ? null : self::replacementObstacle($source, $replaced);
+        if ($obstacle !== null) {
+            trigger_error($obstacle, E_USER_WARNING);
+
+            return false;
+        }
+
+        // the source has to be removed before it is renamed, afterward its old path is gone
         if (! $this->remove($from)) {
             trigger_error('Permission denied', E_USER_WARNING);
 
@@ -337,6 +357,20 @@ final class FileSystem
         $targetParent->addChild($source);
 
         return true;
+    }
+
+    /** @return string|null reason why the source can not take the place of the existing node */
+    private static function replacementObstacle(Node $source, Node $replaced): string|null
+    {
+        if (! $source instanceof Directory) {
+            return $replaced instanceof Directory ? 'Is a directory' : null;
+        }
+
+        if (! $replaced instanceof Directory) {
+            return 'Not a directory';
+        }
+
+        return $replaced->hasChildren() ? 'Directory not empty' : null;
     }
 
     public function mkdir(string $path, int $mode, int $options): bool

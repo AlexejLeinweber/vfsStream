@@ -165,4 +165,14 @@ class LargeFileContentTestCase extends TestCase
     {
         self::assertSame(100 * 1024 * 1024 * 1024, LargeFileContent::withGigabytes(100)->size());
     }
+
+    #[Test]
+    public function writeBehindEndIncreasesSizeUpToEndOfWrittenData(): void
+    {
+        $this->largeFileContent->seek(10, SEEK_END);
+        $this->largeFileContent->write('abc');
+
+        self::assertSame(113, $this->largeFileContent->size());
+        self::assertSame(str_repeat(' ', 110) . 'abc', $this->largeFileContent->content());
+    }
 }

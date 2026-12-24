@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Content;
 
+use function str_pad;
 use function str_repeat;
 use function strlen;
 use function substr;
@@ -41,7 +42,7 @@ class StringBasedFileContent extends SeekableFileContent implements FileContent
 
     protected function doWrite(string $data, int $offset, int $length): void
     {
-        $this->content = substr($this->content, 0, $offset)
+        $this->content = str_pad(substr($this->content, 0, $offset), $offset, "\0")
                        . $data
                        . substr($this->content, $offset + $length);
     }

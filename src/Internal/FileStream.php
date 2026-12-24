@@ -15,6 +15,7 @@ use Alein\VfsStream\AccessMode;
 use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 
+use function max;
 use function min;
 use function substr;
 
@@ -61,7 +62,8 @@ final class FileStream
         }
 
         if ($this->fileSystem->isQuotaLimited()) {
-            $data = substr($data, 0, $this->fileSystem->spaceLeft());
+            $writableBytes = $this->file->size() + $this->fileSystem->spaceLeft() - $this->file->writePosition();
+            $data = substr($data, 0, max(0, $writableBytes));
         }
 
         return $this->file->write($data);
@@ -82,7 +84,7 @@ final class FileStream
                 return false;
             }
 
-            $size = min($size, $spaceLeft);
+            $size = min($size, $this->file->size() + $spaceLeft);
         }
 
         return $this->file->truncate($size);

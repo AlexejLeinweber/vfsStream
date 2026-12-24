@@ -13,6 +13,7 @@ namespace Alein\VfsStream\Content;
 
 use function array_filter;
 use function array_keys;
+use function max;
 use function substr;
 
 /**
@@ -82,11 +83,7 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
             $this->content[$i + $offset] = substr($data, $i, 1);
         }
 
-        if ($offset >= $this->size) {
-            $this->size += $length;
-        } elseif ($offset + $length > $this->size) {
-            $this->size = $offset + $length;
-        }
+        $this->size = max($this->size, $offset + $length);
     }
 
     public function truncate(int $size): bool

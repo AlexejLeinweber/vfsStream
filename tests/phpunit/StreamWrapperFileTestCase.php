@@ -27,6 +27,7 @@ use function fopen;
 use function fread;
 use function fseek;
 use function ftell;
+use function ftruncate;
 use function fwrite;
 use function is_file;
 use function rename;
@@ -454,5 +455,57 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
 
         // libxml passes the URL to the stream wrapper with the space encoded as %20
         self::assertTrue((new DOMDocument())->load(VfsStream::url('root/foo bar/schema.xsd')));
+    }
+
+    #[Test]
+    public function appendModeWritesAtEndEvenAfterSeeking(): void
+    {
+        $url = $this->fileInRoot->url();
+        $fp = fopen($url, 'a');
+        fseek($fp, 0);
+        fwrite($fp, 'X');
+        fclose($fp);
+
+        self::assertSame('file 2X', file_get_contents($url));
+    }
+
+    #[Test]
+    public function appendModeHandlesDoNotOverwriteEachOther(): void
+    {
+        $url = VfsStream::url('root/log.txt');
+        $first = fopen($url, 'a');
+        $second = fopen($url, 'a');
+        fwrite($first, 'aaa');
+        fwrite($second, 'ccc');
+        fwrite($first, 'AAA');
+        fclose($first);
+        fclose($second);
+
+        self::assertSame('aaacccAAA', file_get_contents($url));
+    }
+
+    #[Test]
+    public function writeBehindEndFillsGapWithNullBytes(): void
+    {
+        $url = VfsStream::url('root/sparse.txt');
+        $fp = fopen($url, 'w');
+        fseek($fp, 5);
+        fwrite($fp, 'x');
+        fclose($fp);
+
+        self::assertSame("\0\0\0\0\0x", file_get_contents($url));
+    }
+
+    #[Test]
+    public function writeAfterTruncateBelowPositionFillsGapWithNullBytes(): void
+    {
+        $url = VfsStream::url('root/sparse.txt');
+        $fp = fopen($url, 'w');
+        fwrite($fp, 'abcdef');
+        ftruncate($fp, 2);
+        fwrite($fp, 'X');
+        fclose($fp);
+
+        self::assertSame("ab\0\0\0\0X", file_get_contents($url));
     }
 }

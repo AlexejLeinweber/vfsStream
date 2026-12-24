@@ -17,9 +17,12 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use function fclose;
+use function file_get_contents;
 use function file_put_contents;
 use function fopen;
+use function fseek;
 use function ftruncate;
+use function fwrite;
 
 class StreamWrapperQuotaTestCase extends TestCase
 {
@@ -134,5 +137,91 @@ class StreamWrapperQuotaTestCase extends TestCase
         fclose($fp);
         self::assertSame(0, $this->root->getChild('file.txt')->size());
         self::assertSame('', $this->root->getChild('file.txt')->content());
+    }
+
+    #[Test]
+    public function truncateOfNonEmptyFileCanGrowByRemainingQuota(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        file_put_contents($url, '12345');
+        $fp = fopen($url, 'r+');
+        self::assertTrue(ftruncate($fp, 9));
+        fclose($fp);
+
+        self::assertSame("12345\0\0\0\0", file_get_contents($url));
+    }
+
+    #[Test]
+    public function truncateOfNonEmptyFileBeyondQuotaStopsAtQuota(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        file_put_contents($url, '12345');
+        $fp = fopen($url, 'r+');
+        self::assertTrue(ftruncate($fp, 20));
+        fclose($fp);
+
+        self::assertSame(10, $this->root->getChild('file.txt')->size());
+    }
+
+    #[Test]
+    public function overwritingExistingBytesIsPossibleWhenQuotaIsReached(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        file_put_contents($url, '1234567890');
+        $fp = fopen($url, 'r+');
+        self::assertSame(2, fwrite($fp, 'ab'));
+        fclose($fp);
+
+        self::assertSame('ab34567890', file_get_contents($url));
+    }
+
+    #[Test]
+    public function writeCrossingEndOfFileGrowsOnlyByRemainingQuota(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        file_put_contents($url, '12345678');
+        $fp = fopen($url, 'r+');
+        fseek($fp, 6);
+        self::assertSame(4, @fwrite($fp, 'abcdef'));
+        fclose($fp);
+
+        self::assertSame('123456abcd', file_get_contents($url));
+    }
+
+    #[Test]
+    public function writeBehindEndCountsGapAgainstQuota(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        $fp = fopen($url, 'w');
+        fseek($fp, 8);
+        self::assertSame(2, @fwrite($fp, 'abcd'));
+        fclose($fp);
+
+        self::assertSame(10, $this->root->getChild('file.txt')->size());
+    }
+
+    #[Test]
+    public function writeBehindQuotaWritesNothing(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        $fp = fopen($url, 'w');
+        fseek($fp, 12);
+        self::assertSame(0, @fwrite($fp, 'abcd'));
+        fclose($fp);
+
+        self::assertSame(0, $this->root->getChild('file.txt')->size());
+    }
+
+    #[Test]
+    public function appendingIsLimitedByRemainingQuota(): void
+    {
+        $url = VfsStream::url('root/file.txt');
+        file_put_contents($url, '12345678');
+        $fp = fopen($url, 'a');
+        fseek($fp, 0);
+        self::assertSame(2, @fwrite($fp, 'abcd'));
+        fclose($fp);
+
+        self::assertSame('12345678ab', file_get_contents($url));
     }
 }

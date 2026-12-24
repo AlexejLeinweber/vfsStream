@@ -148,7 +148,7 @@ class Directory extends BaseNode implements Container
         return count($this->children) > 0;
     }
 
-    /** @return  Node[] */
+    /** @return list<Node> */
     public function getChildren(): array
     {
         return array_values($this->children);

@@ -29,7 +29,7 @@ use function substr;
  */
 final class LargeFileContent extends SeekableFileContent implements FileContent
 {
-    /** @var string[] */
+    /** @var array<int, string> bytes written so far, keyed by their offset */
     private array $content = [];
 
     /** @param  int $size file size in bytes */
@@ -95,9 +95,7 @@ final class LargeFileContent extends SeekableFileContent implements FileContent
         foreach (
             array_filter(
                 array_keys($this->content),
-                static function ($pos) use ($size) {
-                                    return $pos >= $size;
-                },
+                static fn (int $pos): bool => $pos >= $size,
             ) as $removePos
         ) {
             unset($this->content[$removePos]);

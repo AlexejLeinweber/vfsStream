@@ -30,6 +30,6 @@ interface Container extends IteratorAggregate
 
     public function hasChildren(): bool;
 
-    /** @return  Node[] */
+    /** @return list<Node> */
     public function getChildren(): array;
 }

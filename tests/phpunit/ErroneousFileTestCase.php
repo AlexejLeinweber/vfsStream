@@ -189,25 +189,25 @@ class ErroneousFileTestCase extends FileTestCase
         self::assertTrue($actual);
     }
 
-    public function testGetBytesReadWithErrorMessageTriggersError(): void
+    public function testPositionWithErrorMessageTriggersError(): void
     {
         $message = uniqid();
         $file = VfsStream::newErroneousFile('foo', ['tell' => $message]);
 
         self::assertErrorTriggered(
             static function () use ($file): void {
-                $file->getBytesRead();
+                $file->position();
             },
             E_USER_WARNING,
             $message,
         );
     }
 
-    public function testGetBytesReadWithErrorMessageReturnsZero(): void
+    public function testPositionWithErrorMessageReturnsZero(): void
     {
         $file = VfsStream::newErroneousFile('foo', ['tell' => uniqid()]);
 
-        $actual = @$file->getBytesRead();
+        $actual = @$file->position();
 
         self::assertSame(0, $actual);
     }

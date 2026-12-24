@@ -79,7 +79,7 @@ abstract class SeekableFileContent implements FileContent
     abstract protected function doWrite(string $data, int $offset, int $length): void;
 
     /** @internal */
-    public function bytesRead(): int
+    public function position(): int
     {
         return $this->offset;
     }

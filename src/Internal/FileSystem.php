@@ -257,7 +257,7 @@ final class FileSystem
      */
     private function changePermissions(string $path, Node $node, Closure $change): bool
     {
-        if (! $node->isOwnedByUser(VfsStream::getCurrentUser())) {
+        if (! $node->isOwnedBy(VfsStream::getCurrentUser())) {
             return false;
         }
 

@@ -58,9 +58,9 @@ interface Node
 
     public function chown(int $user): self;
 
-    public function isOwnedByUser(int $user): bool;
+    public function isOwnedBy(int $user): bool;
 
-    public function getUser(): int;
+    public function getOwner(): int;
 
     public function chgrp(int $group): self;
 

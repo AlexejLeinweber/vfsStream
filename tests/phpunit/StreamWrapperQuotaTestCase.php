@@ -37,14 +37,14 @@ class StreamWrapperQuotaTestCase extends TestCase
     public function writeLessThanQuotaWritesEverything(): void
     {
         self::assertSame(9, file_put_contents(VfsStream::url('root/file.txt'), '123456789'));
-        self::assertSame('123456789', $this->root->getChild('file.txt')->getContent());
+        self::assertSame('123456789', $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
     public function writeUpToQotaWritesEverything(): void
     {
         self::assertSame(10, file_put_contents(VfsStream::url('root/file.txt'), '1234567890'));
-        self::assertSame('1234567890', $this->root->getChild('file.txt')->getContent());
+        self::assertSame('1234567890', $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -58,7 +58,7 @@ class StreamWrapperQuotaTestCase extends TestCase
             'file_put_contents(): Only 10 of 11 bytes written, possibly out of free disk space',
         );
 
-        self::assertSame('1234567890', $this->root->getChild('file.txt')->getContent());
+        self::assertSame('1234567890', $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -75,7 +75,7 @@ class StreamWrapperQuotaTestCase extends TestCase
             'file_put_contents(): Only 7 of 11 bytes written, possibly out of free disk space',
         );
 
-        self::assertSame('1234567', $this->root->getChild('file.txt')->getContent());
+        self::assertSame('1234567', $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -85,7 +85,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         self::assertTrue(ftruncate($fp, 9));
         fclose($fp);
         self::assertSame(9, $this->root->getChild('file.txt')->size());
-        self::assertSame("\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
+        self::assertSame("\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -95,7 +95,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         self::assertTrue(ftruncate($fp, 10));
         fclose($fp);
         self::assertSame(10, $this->root->getChild('file.txt')->size());
-        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
+        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -105,7 +105,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         self::assertTrue(ftruncate($fp, 11));
         fclose($fp);
         self::assertSame(10, $this->root->getChild('file.txt')->size());
-        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
+        self::assertSame("\0\0\0\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -119,7 +119,7 @@ class StreamWrapperQuotaTestCase extends TestCase
         self::assertTrue(ftruncate($fp, 11));
         fclose($fp);
         self::assertSame(7, $this->root->getChild('file.txt')->size());
-        self::assertSame("\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->getContent());
+        self::assertSame("\0\0\0\0\0\0\0", $this->root->getChild('file.txt')->content());
     }
 
     #[Test]
@@ -133,6 +133,6 @@ class StreamWrapperQuotaTestCase extends TestCase
         self::assertFalse(ftruncate($fp, 11));
         fclose($fp);
         self::assertSame(0, $this->root->getChild('file.txt')->size());
-        self::assertSame('', $this->root->getChild('file.txt')->getContent());
+        self::assertSame('', $this->root->getChild('file.txt')->content());
     }
 }

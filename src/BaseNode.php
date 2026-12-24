@@ -182,12 +182,12 @@ abstract class BaseNode implements Node
         return $this;
     }
 
-    public function isOwnedByUser(int $user): bool
+    public function isOwnedBy(int $user): bool
     {
         return $this->user === $user;
     }
 
-    public function getUser(): int
+    public function getOwner(): int
     {
         return $this->user;
     }

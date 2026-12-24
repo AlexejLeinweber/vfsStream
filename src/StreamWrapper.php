@@ -210,7 +210,7 @@ class StreamWrapper
 
     public function stream_tell(): int
     {
-        return $this->openedFile()->tell();
+        return $this->openedFile()->position();
     }
 
     public function stream_seek(int $offset, int $whence): bool

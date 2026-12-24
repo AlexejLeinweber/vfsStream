@@ -121,7 +121,7 @@ final class ErroneousFile extends File
         return parent::eof();
     }
 
-    public function getBytesRead(): int
+    public function position(): int
     {
         if (isset($this->errorMessages['tell'])) {
             trigger_error($this->errorMessages['tell'], E_USER_WARNING);
@@ -129,7 +129,7 @@ final class ErroneousFile extends File
             return 0;
         }
 
-        return parent::getBytesRead();
+        return parent::position();
     }
 
     public function seek(int $offset, int $whence = SEEK_SET): bool

@@ -29,7 +29,7 @@ interface FileContent
     public function truncate(int $size): bool;
 
     /** @internal */
-    public function bytesRead(): int;
+    public function position(): int;
 
     /**
      * Using this method changes the time when the file was last accessed.

@@ -45,7 +45,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitFile(VfsStream::newFile('bar.txt'));
-        self::assertSame("- bar.txt\n", $output->getContent());
+        self::assertSame("- bar.txt\n", $output->content());
     }
 
     #[Test]
@@ -54,7 +54,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitBlockDevice(VfsStream::newBlock('bar'));
-        self::assertSame("- [bar]\n", $output->getContent());
+        self::assertSame("- [bar]\n", $output->content());
     }
 
     #[Test]
@@ -63,7 +63,7 @@ class PrintVisitorTestCase extends TestCase
         $output = VfsStream::newFile('foo.txt')->at(VfsStream::setup());
         $printVisitor = new PrintVisitor(fopen('vfs://root/foo.txt', 'wb'));
         $printVisitor->visitDirectory(VfsStream::newDirectory('baz'));
-        self::assertSame("- baz\n", $output->getContent());
+        self::assertSame("- baz\n", $output->content());
     }
 
     #[Test]

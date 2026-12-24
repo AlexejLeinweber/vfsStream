@@ -171,7 +171,7 @@ class VfsStreamTestCase extends TestCase
         $root = VfsStream::setup('root', null, ['test.txt' => 'some content']);
         self::assertTrue($root->hasChildren());
         self::assertTrue($root->hasChild('test.txt'));
-        self::assertSame('some content', $root->getChild('test.txt')->getContent());
+        self::assertSame('some content', $root->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -192,13 +192,13 @@ class VfsStreamTestCase extends TestCase
         $test = $root->getChild('test');
         self::assertTrue($test->hasChildren());
         self::assertTrue($test->hasChild('baz.txt'));
-        self::assertSame('world', $test->getChild('baz.txt')->getContent());
+        self::assertSame('world', $test->getChild('baz.txt')->content());
 
         self::assertTrue($test->hasChild('foo'));
         $foo = $test->getChild('foo');
         self::assertTrue($foo->hasChildren());
         self::assertTrue($foo->hasChild('test.txt'));
-        self::assertSame('hello', $foo->getChild('test.txt')->getContent());
+        self::assertSame('hello', $foo->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -212,7 +212,7 @@ class VfsStreamTestCase extends TestCase
         self::assertTrue($root->hasChild('2011'));
 
         $directory = $root->getChild('2011');
-        self::assertSame('some content', $directory->getChild('test.txt')->getContent());
+        self::assertSame('some content', $directory->getChild('test.txt')->content());
 
         self::assertTrue(file_exists('vfs://root/2011/test.txt'));
     }
@@ -264,14 +264,14 @@ class VfsStreamTestCase extends TestCase
 
         self::assertTrue($test->hasChildren());
         self::assertTrue($test->hasChild('baz.txt'));
-        self::assertSame('world', $test->getChild('baz.txt')->getContent());
+        self::assertSame('world', $test->getChild('baz.txt')->content());
 
         self::assertTrue($test->hasChild('foo'));
         $foo = $test->getChild('foo');
 
         self::assertTrue($foo->hasChildren());
         self::assertTrue($foo->hasChild('test.txt'));
-        self::assertSame('hello', $foo->getChild('test.txt')->getContent());
+        self::assertSame('hello', $foo->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -292,13 +292,13 @@ class VfsStreamTestCase extends TestCase
         $test = $root->getChild('test');
         self::assertTrue($test->hasChildren());
         self::assertTrue($test->hasChild('baz.txt'));
-        self::assertSame('world', $test->getChild('baz.txt')->getContent());
+        self::assertSame('world', $test->getChild('baz.txt')->content());
 
         self::assertTrue($test->hasChild('foo'));
         $foo = $test->getChild('foo');
         self::assertTrue($foo->hasChildren());
         self::assertTrue($foo->hasChild('test.txt'));
-        self::assertSame('hello', $foo->getChild('test.txt')->getContent());
+        self::assertSame('hello', $foo->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -310,7 +310,7 @@ class VfsStreamTestCase extends TestCase
         );
         self::assertTrue($baseDir->hasChildren());
         self::assertTrue($baseDir->hasChild('test.txt'));
-        self::assertSame('some content', $baseDir->getChild('test.txt')->getContent());
+        self::assertSame('some content', $baseDir->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -320,7 +320,7 @@ class VfsStreamTestCase extends TestCase
         VfsStream::create(['test.txt' => 'some content']);
         self::assertTrue($root->hasChildren());
         self::assertTrue($root->hasChild('test.txt'));
-        self::assertSame('some content', $root->getChild('test.txt')->getContent());
+        self::assertSame('some content', $root->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -333,7 +333,7 @@ class VfsStreamTestCase extends TestCase
         self::assertTrue($baseDir->hasChild('2011'));
 
         $directory = $baseDir->getChild('2011');
-        self::assertSame('some content', $directory->getChild('test.txt')->getContent());
+        self::assertSame('some content', $directory->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -344,7 +344,7 @@ class VfsStreamTestCase extends TestCase
         self::assertTrue($root->hasChild('2011'));
 
         $directory = $root->getChild('2011');
-        self::assertSame('some content', $directory->getChild('test.txt')->getContent());
+        self::assertSame('some content', $directory->getChild('test.txt')->content());
     }
 
     #[Test]
@@ -444,10 +444,10 @@ class VfsStreamTestCase extends TestCase
         $subfolderDir = $baseDir->getChild('withSubfolders');
         self::assertTrue($subfolderDir->hasChild('subfolder1'));
         self::assertTrue($subfolderDir->getChild('subfolder1')->hasChild('file1.txt'));
-        self::assertSame('      ', $subfolderDir->getChild('subfolder1/file1.txt')->getContent());
+        self::assertSame('      ', $subfolderDir->getChild('subfolder1/file1.txt')->content());
         self::assertTrue($subfolderDir->hasChild('subfolder2'));
         self::assertTrue($subfolderDir->hasChild('aFile.txt'));
-        self::assertSame('foo', $subfolderDir->getChild('aFile.txt')->getContent());
+        self::assertSame('foo', $subfolderDir->getChild('aFile.txt')->content());
     }
 
     #[Test]
@@ -483,7 +483,7 @@ class VfsStreamTestCase extends TestCase
         $copyDir = $this->fileSystemCopyDir();
         $root = VfsStream::setup();
         VfsStream::copyFromFileSystem($copyDir, $root, 3);
-        self::assertSame('      ', $root->getChild('withSubfolders/subfolder1/file1.txt')->getContent());
+        self::assertSame('      ', $root->getChild('withSubfolders/subfolder1/file1.txt')->content());
     }
 
     #[Test]

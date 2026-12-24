@@ -239,31 +239,31 @@ class OpenedFileTestCase extends TestCase
         self::assertSame($response, (new OpenedFile($base))->eof());
     }
 
-    public function testGetBytesReadCallsBase(): void
+    public function testPositionCallsBase(): void
     {
         $base = $this->mockBase();
-        $base->expects(self::once())->method('getBytesRead')->with()->willReturn(0);
+        $base->expects(self::once())->method('position')->with()->willReturn(0);
 
-        (new OpenedFile($base))->getBytesRead();
+        (new OpenedFile($base))->position();
     }
 
-    public function testGetBytesReadRestoresPreviousPosition(): void
+    public function testPositionRestoresPreviousPosition(): void
     {
         $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
 
         $file->read(3);
-        $file->getBytesRead();
+        $file->position();
 
         self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
     }
 
-    public function testGetBytesReadResponse(): void
+    public function testPositionResponse(): void
     {
         $bytes = rand(1, 10);
         $base = $this->stubBase();
-        $base->method('getBytesRead')->willReturn($bytes);
+        $base->method('position')->willReturn($bytes);
 
-        self::assertSame($bytes, (new OpenedFile($base))->getBytesRead());
+        self::assertSame($bytes, (new OpenedFile($base))->position());
     }
 
     public function testSeekCallsBase(): void
@@ -451,21 +451,21 @@ class OpenedFileTestCase extends TestCase
         self::assertSame($response, (new OpenedFile($base))->getPermissions());
     }
 
-    public function testGetUserCallsBase(): void
+    public function testGetOwnerCallsBase(): void
     {
         $base = $this->mockBase();
-        $base->expects(self::once())->method('getUser')->with()->willReturn(0);
+        $base->expects(self::once())->method('getOwner')->with()->willReturn(0);
 
-        (new OpenedFile($base))->getUser();
+        (new OpenedFile($base))->getOwner();
     }
 
-    public function testGetUserResponse(): void
+    public function testGetOwnerResponse(): void
     {
         $response = rand(1, 10);
         $base = $this->stubBase();
-        $base->method('getUser')->willReturn($response);
+        $base->method('getOwner')->willReturn($response);
 
-        self::assertSame($response, (new OpenedFile($base))->getUser());
+        self::assertSame($response, (new OpenedFile($base))->getOwner());
     }
 
     public function testGetGroupCallsBase(): void
@@ -545,7 +545,7 @@ class OpenedFileTestCase extends TestCase
     private function mockBase(FileContent|null $content = null): File&MockObject
     {
         $base = $this->createMock(File::class);
-        $base->method('getContentObject')->willReturn($content ?? self::createStub(FileContent::class));
+        $base->method('fileContent')->willReturn($content ?? self::createStub(FileContent::class));
 
         return $base;
     }
@@ -553,7 +553,7 @@ class OpenedFileTestCase extends TestCase
     private function stubBase(FileContent|null $content = null): File&Stub
     {
         $base = self::createStub(File::class);
-        $base->method('getContentObject')->willReturn($content ?? self::createStub(FileContent::class));
+        $base->method('fileContent')->willReturn($content ?? self::createStub(FileContent::class));
 
         return $base;
     }
@@ -561,7 +561,7 @@ class OpenedFileTestCase extends TestCase
     private function contentExpectingPositionCheck(): FileContent&MockObject
     {
         $content = $this->createMock(FileContent::class);
-        $content->expects(self::once())->method('bytesRead')->with()->willReturn(0);
+        $content->expects(self::once())->method('position')->with()->willReturn(0);
 
         return $content;
     }
@@ -569,13 +569,13 @@ class OpenedFileTestCase extends TestCase
     private function contentExpectingNoPositionCheck(): FileContent&MockObject
     {
         $content = $this->createMock(FileContent::class);
-        $content->expects(self::never())->method('bytesRead');
+        $content->expects(self::never())->method('position');
 
         return $content;
     }
 
-    /** Records every seek in $this->seeks and reports $bytesRead as position after each operation. */
-    private function contentRecordingSeeks(int $bytesRead): FileContent&Stub
+    /** Records every seek in $this->seeks and reports $position after each operation. */
+    private function contentRecordingSeeks(int $position): FileContent&Stub
     {
         $content = self::createStub(FileContent::class);
         $content->method('seek')->willReturnCallback(function (int $offset, int $whence): bool {
@@ -583,7 +583,7 @@ class OpenedFileTestCase extends TestCase
 
             return true;
         });
-        $content->method('bytesRead')->willReturn($bytesRead);
+        $content->method('position')->willReturn($position);
 
         return $content;
     }

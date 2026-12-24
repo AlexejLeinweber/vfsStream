@@ -97,14 +97,14 @@ class FileTestCase extends TestCase
     #[Test]
     public function hasNoContentByDefault(): void
     {
-        self::assertSame('', $this->file->getContent());
+        self::assertSame('', $this->file->content());
     }
 
     #[Test]
     public function contentCanBeChanged(): void
     {
         $this->file->setContent('bar');
-        self::assertSame('bar', $this->file->getContent());
+        self::assertSame('bar', $this->file->content());
     }
 
     #[Test]
@@ -129,14 +129,14 @@ class FileTestCase extends TestCase
     public function readFromEmptyFileMovesPointer(): void
     {
         $this->file->read(5);
-        self::assertSame(5, $this->file->getBytesRead());
+        self::assertSame(5, $this->file->position());
     }
 
     #[Test]
-    public function reportsAmountOfBytesReadEvenWhenEmpty(): void
+    public function positionAdvancesEvenWhenEmpty(): void
     {
         $this->file->read(5);
-        self::assertSame(5, $this->file->getBytesRead());
+        self::assertSame(5, $this->file->position());
     }
 
     #[Test]
@@ -166,15 +166,15 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         self::assertSame('foo', $this->file->read(3));
-        self::assertSame(3, $this->file->getBytesRead());
+        self::assertSame(3, $this->file->position());
         self::assertFalse($this->file->eof());
 
         self::assertSame('bar', $this->file->read(3));
-        self::assertSame(6, $this->file->getBytesRead());
+        self::assertSame(6, $this->file->position());
         self::assertFalse($this->file->eof());
 
         self::assertSame('baz', $this->file->read(3));
-        self::assertSame(9, $this->file->getBytesRead());
+        self::assertSame(9, $this->file->position());
         self::assertTrue($this->file->eof());
     }
 
@@ -225,7 +225,7 @@ class FileTestCase extends TestCase
     public function seekEmptyFile(int $offset, int $whence, int $expected): void
     {
         self::assertTrue($this->file->seek($offset, $whence));
-        self::assertSame($expected, $this->file->getBytesRead());
+        self::assertSame($expected, $this->file->position());
     }
 
     #[Test]
@@ -233,16 +233,16 @@ class FileTestCase extends TestCase
     {
         $this->file->seek(5, SEEK_SET);
         self::assertTrue($this->file->seek(0, SEEK_CUR));
-        self::assertSame(5, $this->file->getBytesRead());
+        self::assertSame(5, $this->file->position());
         self::assertTrue($this->file->seek(2, SEEK_CUR));
-        self::assertSame(7, $this->file->getBytesRead());
+        self::assertSame(7, $this->file->position());
     }
 
     #[Test]
     public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
     {
         self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        self::assertSame(0, $this->file->getBytesRead());
+        self::assertSame(0, $this->file->position());
     }
 
     #[Test]
@@ -256,7 +256,7 @@ class FileTestCase extends TestCase
 
         self::assertTrue($this->file->seek($offset, $whence));
         self::assertSame($remaining, $this->file->readUntilEnd());
-        self::assertSame($expected, $this->file->getBytesRead());
+        self::assertSame($expected, $this->file->position());
     }
 
     #[Test]
@@ -266,10 +266,10 @@ class FileTestCase extends TestCase
         $this->file->seek(5, SEEK_SET);
         self::assertTrue($this->file->seek(0, SEEK_CUR));
         self::assertSame('rbaz', $this->file->readUntilEnd());
-        self::assertSame(5, $this->file->getBytesRead());
+        self::assertSame(5, $this->file->position());
         self::assertTrue($this->file->seek(2, SEEK_CUR));
         self::assertSame('az', $this->file->readUntilEnd());
-        self::assertSame(7, $this->file->getBytesRead());
+        self::assertSame(7, $this->file->position());
     }
 
     #[Test]
@@ -277,7 +277,7 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        self::assertSame(0, $this->file->getBytesRead());
+        self::assertSame(0, $this->file->position());
     }
 
     #[Test]
@@ -291,7 +291,7 @@ class FileTestCase extends TestCase
     {
         $this->file->write('foo');
         $this->file->write('bar');
-        self::assertSame('foobar', $this->file->getContent());
+        self::assertSame('foobar', $this->file->content());
     }
 
     #[Test]
@@ -300,7 +300,7 @@ class FileTestCase extends TestCase
         $this->file->setContent('foobarbaz');
         $this->file->seek(3, SEEK_SET);
         $this->file->write('foo');
-        self::assertSame('foofoobaz', $this->file->getContent());
+        self::assertSame('foofoobaz', $this->file->content());
     }
 
     #[Test]
@@ -328,8 +328,8 @@ class FileTestCase extends TestCase
     #[Group('permissions')]
     public function currentUserIsDefaultOwner(): void
     {
-        self::assertSame(VfsStream::getCurrentUser(), $this->file->getUser());
-        self::assertTrue($this->file->isOwnedByUser(VfsStream::getCurrentUser()));
+        self::assertSame(VfsStream::getCurrentUser(), $this->file->getOwner());
+        self::assertTrue($this->file->isOwnedBy(VfsStream::getCurrentUser()));
     }
 
     #[Test]
@@ -337,8 +337,8 @@ class FileTestCase extends TestCase
     public function ownerCanBeChanged(): void
     {
         $this->file->chown(VfsStream::OWNER_USER_1);
-        self::assertSame(VfsStream::OWNER_USER_1, $this->file->getUser());
-        self::assertTrue($this->file->isOwnedByUser(VfsStream::OWNER_USER_1));
+        self::assertSame(VfsStream::OWNER_USER_1, $this->file->getOwner());
+        self::assertTrue($this->file->isOwnedBy(VfsStream::OWNER_USER_1));
     }
 
     #[Test]
@@ -363,7 +363,7 @@ class FileTestCase extends TestCase
     {
         $this->file->write('lorem ipsum');
         self::assertTrue($this->file->truncate(5));
-        self::assertSame('lorem', $this->file->getContent());
+        self::assertSame('lorem', $this->file->content());
     }
 
     #[Test]
@@ -371,7 +371,7 @@ class FileTestCase extends TestCase
     {
         $this->file->write('lorem ipsum');
         self::assertTrue($this->file->truncate(25));
-        self::assertSame("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->file->getContent());
+        self::assertSame("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->file->content());
     }
 
     #[Test]
@@ -379,7 +379,7 @@ class FileTestCase extends TestCase
     {
         $fileContent = self::createStub(FileContent::class);
         $fileContent->method('content')->willReturn('foobarbaz');
-        self::assertSame('foobarbaz', $this->file->setContent($fileContent)->getContent());
+        self::assertSame('foobarbaz', $this->file->setContent($fileContent)->content());
     }
 
     #[Test]
@@ -391,12 +391,12 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
-    public function getContentObject(): void
+    public function fileContent(): void
     {
         $content = new StringBasedFileContent(uniqid());
         $this->file->setContent($content);
 
-        $actual = $this->file->getContentObject();
+        $actual = $this->file->fileContent();
 
         self::assertSame($actual, $content);
     }

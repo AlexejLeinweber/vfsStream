@@ -93,11 +93,11 @@ final class OpenedFile
         return $this->base->eof();
     }
 
-    public function getBytesRead(): int
+    public function position(): int
     {
         $this->restorePosition();
 
-        $this->position = $this->base->getBytesRead();
+        $this->position = $this->base->position();
 
         return $this->position;
     }
@@ -165,9 +165,9 @@ final class OpenedFile
         return $this->base->isExecutable($user, $group);
     }
 
-    public function getUser(): int
+    public function getOwner(): int
     {
-        return $this->base->getUser();
+        return $this->base->getOwner();
     }
 
     public function getGroup(): int
@@ -177,11 +177,11 @@ final class OpenedFile
 
     private function restorePosition(): void
     {
-        $this->base->getContentObject()->seek($this->position, SEEK_SET);
+        $this->base->fileContent()->seek($this->position, SEEK_SET);
     }
 
     private function savePosition(): void
     {
-        $this->position = $this->base->getContentObject()->bytesRead();
+        $this->position = $this->base->fileContent()->position();
     }
 }

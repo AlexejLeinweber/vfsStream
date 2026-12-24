@@ -81,13 +81,13 @@ class File extends BaseNode
      * Getting content does not change the time when the file
      * was last accessed.
      */
-    public function getContent(): string
+    public function content(): string
     {
         return $this->content->content();
     }
 
     /** @internal */
-    public function getContentObject(): FileContent
+    public function fileContent(): FileContent
     {
         return $this->content;
     }
@@ -160,10 +160,10 @@ class File extends BaseNode
         return $this->content->eof();
     }
 
-    /** @internal  since 1.3.0 */
-    public function getBytesRead(): int
+    /** @internal */
+    public function position(): int
     {
-        return $this->content->bytesRead();
+        return $this->content->position();
     }
 
     public function seek(int $offset, int $whence = SEEK_SET): bool

@@ -91,9 +91,9 @@ final class FileStream
         return $this->file->eof();
     }
 
-    public function tell(): int
+    public function position(): int
     {
-        return $this->file->getBytesRead();
+        return $this->file->position();
     }
 
     public function seek(int $offset, int $whence): bool

@@ -60,5 +60,8 @@ BC breaks:
     - `Node::appliesTo()` => `Node::matchesPath()`
     - `VfsStream::useDotfiles()` => `VfsStream::dotfilesEnabled()`
     - `Directory::sizeSummarized()` => `Directory::totalSize()`
+    - `File::getContent()` => `File::content()`, `File::getContentObject()` => `File::fileContent()`
+    - the current position is `position()` everywhere: `FileContent::bytesRead()`, `File::getBytesRead()` and `OpenedFile::getBytesRead()` were renamed
+    - `Node::getUser()` => `Node::getOwner()`, `Node::isOwnedByUser()` => `Node::isOwnedBy()`
   * the protected methods `Directory::updateModifications()`, `Directory::getRealChildName()` and `Directory::getChildName()` are replaced by `touchModificationTimes()` and `relativePath()`
   * parameters were renamed, which matters for named arguments: nodes are `$node` instead of `$content`, directories `$directory` instead of `$dir`, lock holders `$owner` instead of `$resource`, and the sizes of `LargeFileContent::withKilobytes()` and its siblings `$kilobytes`, `$megabytes`, `$gigabytes`

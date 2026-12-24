@@ -66,7 +66,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function file_put_contentsExistingFile(): void
     {
         file_put_contents($this->fileInRoot->url(), 'baz is not bar');
-        self::assertSame('baz is not bar', $this->fileInRoot->getContent());
+        self::assertSame('baz is not bar', $this->fileInRoot->content());
     }
 
     #[Test]
@@ -75,7 +75,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $this->root->chmod(0000);
         file_put_contents($this->fileInRoot->url(), 'This does work.');
-        self::assertSame('This does work.', $this->fileInRoot->getContent());
+        self::assertSame('This does work.', $this->fileInRoot->content());
     }
 
     #[Test]
@@ -84,14 +84,14 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $this->fileInRoot->chmod(0400);
         self::assertFalse(@file_put_contents($this->fileInRoot->url(), 'This does not work.'));
-        self::assertSame('file 2', $this->fileInRoot->getContent());
+        self::assertSame('file 2', $this->fileInRoot->content());
     }
 
     #[Test]
     public function file_put_contentsNonExistingFile(): void
     {
         file_put_contents($this->root->url() . '/baznot.bar', 'baz is not bar');
-        self::assertSame('baz is not bar', $this->root->getChild('baznot.bar')->getContent());
+        self::assertSame('baz is not bar', $this->root->getChild('baznot.bar')->content());
     }
 
     #[Test]
@@ -239,7 +239,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         self::assertSame('file 2', fread($fp, 4096));
         self::assertSame(0, fwrite($fp, 'foo'));
         fclose($fp);
-        self::assertSame('file 2', $this->fileInRoot->getContent());
+        self::assertSame('file 2', $this->fileInRoot->content());
     }
 
     #[Test]
@@ -251,7 +251,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         fseek($fp, 0);
         self::assertSame('', fread($fp, 4096));
         fclose($fp);
-        self::assertSame('foo', $this->fileInRoot->getContent());
+        self::assertSame('foo', $this->fileInRoot->content());
     }
 
     #[Test]
@@ -263,7 +263,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         fseek($fp, 0);
         self::assertSame('', fread($fp, 4096));
         fclose($fp);
-        self::assertSame('file 2foo', $this->fileInRoot->getContent());
+        self::assertSame('file 2foo', $this->fileInRoot->content());
     }
 
     #[Test]

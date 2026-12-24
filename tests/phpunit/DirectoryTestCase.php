@@ -249,8 +249,8 @@ class DirectoryTestCase extends TestCase
     #[Group('permissions')]
     public function currentUserIsDefaultOwner(): void
     {
-        self::assertSame(VfsStream::getCurrentUser(), $this->dir->getUser());
-        self::assertTrue($this->dir->isOwnedByUser(VfsStream::getCurrentUser()));
+        self::assertSame(VfsStream::getCurrentUser(), $this->dir->getOwner());
+        self::assertTrue($this->dir->isOwnedBy(VfsStream::getCurrentUser()));
     }
 
     #[Test]
@@ -258,8 +258,8 @@ class DirectoryTestCase extends TestCase
     public function ownerCanBeChanged(): void
     {
         $this->dir->chown(VfsStream::OWNER_USER_1);
-        self::assertSame(VfsStream::OWNER_USER_1, $this->dir->getUser());
-        self::assertTrue($this->dir->isOwnedByUser(VfsStream::OWNER_USER_1));
+        self::assertSame(VfsStream::OWNER_USER_1, $this->dir->getOwner());
+        self::assertTrue($this->dir->isOwnedBy(VfsStream::OWNER_USER_1));
     }
 
     #[Test]

@@ -36,7 +36,7 @@ class FailureExampleTestCase extends TestCase
         $example = new FailureExample(VfsStream::url('exampleDir/test.txt'));
 
         self::assertSame('ok', $example->writeData('testdata'));
-        self::assertSame('testdata', $this->file()->getContent());
+        self::assertSame('testdata', $this->file()->content());
     }
 
     #[Test]
@@ -48,7 +48,7 @@ class FailureExampleTestCase extends TestCase
         $example = new FailureExample(VfsStream::url('exampleDir/test.txt'));
 
         self::assertSame('could not write data', $example->writeData('testdata'));
-        self::assertSame('notoverwritten', $this->file()->getContent());
+        self::assertSame('notoverwritten', $this->file()->content());
     }
 
     private function file(): File

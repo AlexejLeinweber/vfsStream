@@ -36,7 +36,7 @@ class StructureVisitor extends BaseVisitor
     /** @return  StructureVisitor */
     public function visitFile(File $file): Visitor
     {
-        $this->structure[$file->getName()] = $file->getContent();
+        $this->structure[$file->getName()] = $file->content();
 
         return $this;
     }
@@ -44,7 +44,7 @@ class StructureVisitor extends BaseVisitor
     /** @return  StructureVisitor */
     public function visitBlockDevice(Block $block): Visitor
     {
-        $this->structure['[' . $block->getName() . ']'] = $block->getContent();
+        $this->structure['[' . $block->getName() . ']'] = $block->content();
 
         return $this;
     }

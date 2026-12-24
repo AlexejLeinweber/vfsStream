@@ -44,7 +44,7 @@ final class Stat
             'ino' => spl_object_id($node),
             'mode' => $node->getType()->value | $node->getPermissions(),
             'nlink' => 0,
-            'uid' => $node->getUser(),
+            'uid' => $node->getOwner(),
             'gid' => $node->getGroup(),
             'rdev' => 0,
             'size' => $size,

@@ -8,6 +8,8 @@ Unreleased
 
   * `File::getResourceId()` no longer triggers an "Undefined array key" warning for a stream not opened through vfsStream before throwing its exception
   * the warnings of `stat()` for a missing path and of `fopen()` for an illegal mode no longer contain stray spaces
+  * `rename()` of a directory into its own subtree fails with an "Invalid argument" warning instead of detaching the directory; for the root directory it emptied the whole file system
+  * `rename()` out of a non-writable directory triggers a "Permission denied" warning instead of failing silently
 
 1.0.0-alpha1 (2026-12-24)
 -------------------------

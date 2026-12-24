@@ -458,6 +458,53 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     }
 
     #[Test]
+    public function renameDirectoryIntoItselfTriggersWarningAndKeepsDirectory(): void
+    {
+        $targetURL = VfsStream::url('root/subdir/moved');
+
+        self::assertErrorTriggered(
+            function () use ($targetURL): void {
+                self::assertFalse(rename($this->subdir->url(), $targetURL));
+            },
+            E_USER_WARNING,
+            'Invalid argument',
+        );
+        self::assertTrue(is_file($this->fileInSubdir->url()));
+        self::assertFileDoesNotExist($targetURL);
+    }
+
+    #[Test]
+    public function renameRootIntoItselfTriggersWarningAndKeepsRoot(): void
+    {
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rename($this->root->url(), VfsStream::url('root/moved')));
+            },
+            E_USER_WARNING,
+            'Invalid argument',
+        );
+        self::assertSame($this->root, StreamWrapper::getRoot());
+        self::assertTrue(is_file($this->fileInRoot->url()));
+    }
+
+    #[Test]
+    public function renameOutOfNonWritableDirectoryTriggersWarningAndDoesNotMoveFile(): void
+    {
+        $this->subdir->chmod(0555);
+        $targetURL = VfsStream::url('root/moved');
+
+        self::assertErrorTriggered(
+            function () use ($targetURL): void {
+                self::assertFalse(rename($this->fileInSubdir->url(), $targetURL));
+            },
+            E_USER_WARNING,
+            'Permission denied',
+        );
+        self::assertTrue(is_file($this->fileInSubdir->url()));
+        self::assertFileDoesNotExist($targetURL);
+    }
+
+    #[Test]
     public function renameFileIntoFileTriggersWarningAndDoesNotChangeFiles(): void
     {
         // root/file2 is a file, so it can not be turned into a directory

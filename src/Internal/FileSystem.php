@@ -302,6 +302,12 @@ final class FileSystem
             return false;
         }
 
+        if (str_starts_with($to, $from . '/')) {
+            trigger_error('Invalid argument', E_USER_WARNING);
+
+            return false;
+        }
+
         $target = Path::split($to);
         $targetParent = $this->find($target['dirname']);
         if ($targetParent === null) {
@@ -324,6 +330,8 @@ final class FileSystem
 
         // the source has to be removed before it is renamed, afterwards its old path is gone
         if (! $this->remove($from)) {
+            trigger_error('Permission denied', E_USER_WARNING);
+
             return false;
         }
 
@@ -433,13 +441,6 @@ final class FileSystem
 
     private function remove(string $path): bool
     {
-        if ($this->isRoot($path)) {
-            $this->root = null;
-            clearstatcache();
-
-            return true;
-        }
-
         $names = Path::split($path);
         $parent = $this->find($names['dirname']);
         if (

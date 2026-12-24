@@ -81,12 +81,16 @@ class Directory extends BaseNode implements Container
     public function removeChild(string $name): bool
     {
         foreach ($this->children as $key => $child) {
-            if ($child->matchesPath($name)) {
+            if ($child->getName() === $name) {
                 $child->removeParentPath();
                 unset($this->children[$key]);
                 $this->touchModificationTimes();
 
                 return true;
+            }
+
+            if ($child instanceof Container && $child->matchesPath($name)) {
+                return $child->removeChild(substr($name, strlen($child->getName()) + 1));
             }
         }
 
@@ -113,12 +117,13 @@ class Directory extends BaseNode implements Container
                 return $child;
             }
 
-            if (! $child instanceof Container) {
+            if (! $child instanceof Container || ! $child->matchesPath($childName)) {
                 continue;
             }
 
-            if ($child->matchesPath($childName) && $child->hasChild($childName)) {
-                return $child->getChild($childName);
+            $nested = $child->getChild($childName);
+            if ($nested !== null) {
+                return $nested;
             }
         }
 

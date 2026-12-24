@@ -190,6 +190,42 @@ class DirectoryTestCase extends TestCase
     }
 
     #[Test]
+    public function getChildSearchesMatchingSubdirectoryOnlyOnce(): void
+    {
+        $nested = self::createStub(Node::class);
+        $subdirectory = $this->createMock(Directory::class);
+        $subdirectory->method('getName')->willReturn('sub');
+        $subdirectory->method('matchesPath')->willReturn(true);
+        $subdirectory->expects(self::never())->method('hasChild');
+        $subdirectory->expects(self::once())->method('getChild')->with('sub/leaf')->willReturn($nested);
+        $this->dir->addChild($subdirectory);
+
+        self::assertSame($nested, $this->dir->getChild('sub/leaf'));
+    }
+
+    #[Test]
+    public function removeChildWithPathRemovesOnlyNestedChild(): void
+    {
+        $sub = VfsStream::newDirectory('sub')->at($this->dir);
+        VfsStream::newFile('file.php')->at($sub);
+        VfsStream::newFile('other.php')->at($sub);
+
+        self::assertTrue($this->dir->removeChild('sub/file.php'));
+        self::assertFalse($this->dir->hasChild('sub/file.php'));
+        self::assertTrue($this->dir->hasChild('sub/other.php'));
+    }
+
+    #[Test]
+    public function removeChildWithPathToMissingNestedChildRemovesNothing(): void
+    {
+        $sub = VfsStream::newDirectory('sub')->at($this->dir);
+        VfsStream::newFile('other.php')->at($sub);
+
+        self::assertFalse($this->dir->removeChild('sub/missing.php'));
+        self::assertTrue($this->dir->hasChild('sub/other.php'));
+    }
+
+    #[Test]
     public function childCanBeRemoved(): void
     {
         $this->dir->addChild($this->createChild());

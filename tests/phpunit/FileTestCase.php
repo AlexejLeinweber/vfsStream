@@ -164,17 +164,18 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
-    public function readFromEmptyFileMovesPointer(): void
+    public function readFromEmptyFileDoesNotMovePointer(): void
     {
         $this->file->read(5);
-        self::assertSame(5, $this->file->position());
+        self::assertSame(0, $this->file->position());
     }
 
     #[Test]
-    public function positionAdvancesEvenWhenEmpty(): void
+    public function readPastEndMovesPointerOnlyToEnd(): void
     {
+        $this->file->setContent('foo');
         $this->file->read(5);
-        self::assertSame(5, $this->file->position());
+        self::assertSame(3, $this->file->position());
     }
 
     #[Test]

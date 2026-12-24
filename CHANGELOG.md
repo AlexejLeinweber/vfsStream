@@ -10,6 +10,9 @@ Unreleased
   * the warnings of `stat()` for a missing path and of `fopen()` for an illegal mode no longer contain stray spaces
   * `rename()` of a directory into its own subtree fails with an "Invalid argument" warning instead of detaching the directory; for the root directory it emptied the whole file system
   * `rename()` out of a non-writable directory triggers a "Permission denied" warning instead of failing silently
+  * a stream reports its end only after a read found no more data, so it sees data that another handle appends after it reached the end; reading moves the position only by the bytes actually read, not beyond the end of the file
+  * `Directory::removeChild()` with a path such as `sub/file.php` removes only that nested child instead of the whole directory `sub`
+  * `Directory::getChild()` searches a matching subdirectory once instead of twice per level, which made lookups exponentially slower with the depth of the path
 
 1.0.0-alpha1 (2026-12-24)
 -------------------------

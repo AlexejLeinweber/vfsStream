@@ -27,6 +27,8 @@ use function substr;
  */
 final class FileStream
 {
+    private bool $lastReadReturnedData = false;
+
     public function __construct(
         private readonly OpenedFile $file,
         private readonly AccessMode $mode,
@@ -43,7 +45,10 @@ final class FileStream
             return '';
         }
 
-        return $this->file->read($count);
+        $data = $this->file->read($count);
+        $this->lastReadReturnedData = $data !== '';
+
+        return $data;
     }
 
     /** @return int amount of bytes written */
@@ -84,9 +89,13 @@ final class FileStream
         return $this->file->truncate($size);
     }
 
+    /**
+     * Like a native file, the end is only reported once a read found no more data: PHP stops reading
+     * from a stream for good after it reported its end, and another handle may still append data.
+     */
     public function eof(): bool
     {
-        return $this->file->eof();
+        return $this->file->eof() && ! $this->lastReadReturnedData;
     }
 
     public function position(): int
@@ -96,6 +105,8 @@ final class FileStream
 
     public function seek(int $offset, int $whence): bool
     {
+        $this->lastReadReturnedData = false;
+
         return $this->file->seek($offset, $whence);
     }
 

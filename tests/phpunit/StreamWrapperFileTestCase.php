@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 use function fclose;
 use function feof;
+use function fgets;
 use function file_get_contents;
 use function file_put_contents;
 use function fopen;
@@ -229,6 +230,23 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotOpenNonExistingFileReadAndWrite(): void
     {
         self::assertFalse(@fopen(VfsStream::url('root/doesNotExist.txt'), 'rb+'));
+    }
+
+    #[Test]
+    public function readHandleSeesDataWrittenThroughOtherHandleAfterReachingEnd(): void
+    {
+        $url = VfsStream::url('root/shared.txt');
+        $writer = fopen($url, 'w');
+        $reader = fopen($url, 'r');
+
+        fwrite($writer, "hello\n");
+        self::assertSame("hello\n", fgets($reader));
+
+        fwrite($writer, "hello again\n");
+        self::assertSame("hello again\n", fgets($reader));
+
+        fclose($writer);
+        fclose($reader);
     }
 
     #[Test]

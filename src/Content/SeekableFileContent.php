@@ -25,7 +25,7 @@ abstract class SeekableFileContent implements FileContent
     public function read(int $count): string
     {
         $data = $this->doRead($this->offset, $count);
-        $this->offset += $count;
+        $this->offset += strlen($data);
 
         return $data;
     }

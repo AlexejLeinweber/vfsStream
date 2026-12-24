@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Visitor;
 
-use Alein\VfsStream\Block;
+use Alein\VfsStream\BlockDevice;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
 use Alein\VfsStream\Node;
@@ -25,7 +25,7 @@ abstract class BaseVisitor implements Visitor
     /** @throws InvalidArgumentException */
     public function visit(Node $node): Visitor
     {
-        if ($node instanceof Block) {
+        if ($node instanceof BlockDevice) {
             $this->visitBlockDevice($node);
         } elseif ($node instanceof File) {
             $this->visitFile($node);
@@ -42,7 +42,7 @@ abstract class BaseVisitor implements Visitor
         return $this;
     }
 
-    public function visitBlockDevice(Block $block): Visitor
+    public function visitBlockDevice(BlockDevice $block): Visitor
     {
         return $this->visitFile($block);
     }

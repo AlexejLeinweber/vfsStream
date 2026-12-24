@@ -14,12 +14,11 @@ BC breaks:
 
   * all methods of `Alein\VfsStream\Visitor\Visitor` are declared with `self` as return type
   * `StreamWrapper::setRoot()` and `StreamWrapper::getRoot()` require and return `Alein\VfsStream\Directory` instead of `Alein\VfsStream\Container`
-  * `VfsStream::newFile()`, `VfsStream::newBlock()`, `Alein\VfsStream\File` and `Alein\VfsStream\Block` throw an exception if the filename contains a forward slash (`/`)
+  * `VfsStream::newFile()`, `VfsStream::newBlock()`, `Alein\VfsStream\File` and `Alein\VfsStream\BlockDevice` throw an exception if the filename contains a forward slash (`/`)
 
 ### New in this project
 
   * Add enums `Alein\VfsStream\ContentType`, `Alein\VfsStream\OpenMode` and `Alein\VfsStream\AccessMode`
-  * Deprecated `Node::TYPE_*` in favour of `ContentType` and the mode constants of `StreamWrapper` in favour of `OpenMode` and `AccessMode`
 
 BC breaks:
 
@@ -34,7 +33,7 @@ BC breaks:
     - `vfsStreamContainerIterator` => `ContainerIterator`
     - `vfsStreamDirectory` => `Directory`
     - `vfsStreamFile` => `File`
-    - `vfsStreamBlock` => `Block`
+    - `vfsStreamBlock` => `BlockDevice`
     - `vfsStreamErroneousFile` => `ErroneousFile`
     - `visitor\vfsStreamVisitor` => `Visitor\Visitor`
     - `visitor\vfsStreamAbstractVisitor` => `Visitor\BaseVisitor`
@@ -46,14 +45,15 @@ BC breaks:
   * `File::withContent()` and `File::setContent()` throw a `TypeError` instead of an `InvalidArgumentException` when given content is neither a string nor a `Alein\VfsStream\Content\FileContent`
   * `StreamWrapper::stream_stat()`, `StreamWrapper::url_stat()` and `StreamWrapper::dir_readdir()` declare `array|false` and `string|false` as return types
   * `VfsStream::copyFromFileSystem()` throws a `Alein\VfsStream\VfsStreamException` when a file cannot be read
-  * `Node::getType()` returns a `Alein\VfsStream\ContentType`; the deprecated `Node::TYPE_*` constants hold its cases, so comparisons keep working, but arithmetic needs `->value`
+  * `Node::getType()` returns a `Alein\VfsStream\ContentType`; the constants `Node::TYPE_FILE`, `Node::TYPE_DIR` and `Node::TYPE_BLOCK` are replaced by its cases
+  * removed the mode constants of `StreamWrapper` (`READ`, `TRUNCATE`, `APPEND`, `WRITE`, `WRITE_NEW`, `READONLY`, `WRITEONLY`, `ALL`) in favour of `OpenMode` and `AccessMode`
   * removed the protected members of `StreamWrapper`; its logic moved to internal classes
   * removed the protected property `StructureVisitor::$current`
-  * removed the protected property `BaseNode::$type`; `File`, `Block` and `Directory` implement `getType()`, other subclasses of `BaseNode` have to implement it themselves
-  * `Quota`, `DotDirectory`, `Block`, `ErroneousFile`, `ContainerIterator` and `Content\LargeFileContent` are final
+  * removed the protected property `BaseNode::$type`; `File`, `BlockDevice` and `Directory` implement `getType()`, other subclasses of `BaseNode` have to implement it themselves
+  * `Quota`, `DotDirectory`, `BlockDevice`, `ErroneousFile`, `ContainerIterator` and `Content\LargeFileContent` are final
   * `File::getResourceId()` throws a `Alein\VfsStream\VfsStreamException` for a resource not opened through vfsStream
   * `ContainerIterator::current()` and `ContainerIterator::key()` throw an `OutOfBoundsException` behind the last child instead of returning `null`
-  * `Block` accepts `0` as name
+  * `BlockDevice` accepts `0` as name
   * methods whose names did not say what they do were renamed:
     - `lastModified()`, `lastAccessed()`, `lastAttributeModified()` => `setLastModified()`, `setLastAccessed()`, `setLastAttributeModified()`
     - `File::withContent()` => `File::setContent()`, which was its alias before
@@ -63,5 +63,6 @@ BC breaks:
     - `File::getContent()` => `File::content()`, `File::getContentObject()` => `File::fileContent()`
     - the current position is `position()` everywhere: `FileContent::bytesRead()`, `File::getBytesRead()` and `OpenedFile::getBytesRead()` were renamed
     - `Node::getUser()` => `Node::getOwner()`, `Node::isOwnedByUser()` => `Node::isOwnedBy()`
+    - `OpenedFile::getBaseFile()` => `OpenedFile::file()`
   * the protected methods `Directory::updateModifications()`, `Directory::getRealChildName()` and `Directory::getChildName()` are replaced by `touchModificationTimes()` and `relativePath()`
   * parameters were renamed, which matters for named arguments: nodes are `$node` instead of `$content`, directories `$directory` instead of `$dir`, lock holders `$owner` instead of `$resource`, and the sizes of `LargeFileContent::withKilobytes()` and its siblings `$kilobytes`, `$megabytes`, `$gigabytes`

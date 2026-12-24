@@ -12,12 +12,12 @@ declare(strict_types=1);
 namespace Alein\VfsStream;
 
 /** @api */
-final class Block extends File
+final class BlockDevice extends File
 {
     public function __construct(string $name, int|null $permissions = null)
     {
         if ($name === '') {
-            throw new VfsStreamException('Name of Block device was empty');
+            throw new VfsStreamException('Name of block device was empty');
         }
 
         parent::__construct($name, $permissions);

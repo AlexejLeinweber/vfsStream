@@ -29,7 +29,7 @@ final class OpenedFile
     {
     }
 
-    public function getBaseFile(): File
+    public function file(): File
     {
         return $this->base;
     }

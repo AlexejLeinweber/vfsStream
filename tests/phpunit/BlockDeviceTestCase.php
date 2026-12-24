@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests;
 
-use Alein\VfsStream\Block;
+use Alein\VfsStream\BlockDevice;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
@@ -20,36 +20,36 @@ use PHPUnit\Framework\TestCase;
 
 use function filetype;
 
-class BlockTestCase extends TestCase
+class BlockDeviceTestCase extends TestCase
 {
     #[Test]
     public function isOfTypeBlock(): void
     {
-        self::assertSame(ContentType::Block, (new Block('foo'))->getType());
+        self::assertSame(ContentType::Block, (new BlockDevice('foo'))->getType());
     }
 
     #[Test]
     public function appliesForSelf(): void
     {
-        self::assertTrue((new Block('foo'))->matchesPath('foo'));
+        self::assertTrue((new BlockDevice('foo'))->matchesPath('foo'));
     }
 
     #[Test]
     public function doesNotApplyForSubDirectories(): void
     {
-        self::assertFalse((new Block('foo'))->matchesPath('foo/bar'));
+        self::assertFalse((new BlockDevice('foo'))->matchesPath('foo/bar'));
     }
 
     #[Test]
     public function doesNotApplyForOtherNames(): void
     {
-        self::assertFalse((new Block('foo'))->matchesPath('bar'));
+        self::assertFalse((new BlockDevice('foo'))->matchesPath('bar'));
     }
 
     #[Test]
     public function hasGivenName(): void
     {
-        self::assertSame('foo', (new Block('foo'))->getName());
+        self::assertSame('foo', (new BlockDevice('foo'))->getName());
     }
 
     #[Test]

@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Visitor;
 
-use Alein\VfsStream\Block;
+use Alein\VfsStream\BlockDevice;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
 
@@ -42,7 +42,7 @@ class StructureVisitor extends BaseVisitor
     }
 
     /** @return  StructureVisitor */
-    public function visitBlockDevice(Block $block): Visitor
+    public function visitBlockDevice(BlockDevice $block): Visitor
     {
         $this->structure['[' . $block->getName() . ']'] = $block->content();
 

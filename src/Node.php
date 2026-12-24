@@ -13,15 +13,6 @@ namespace Alein\VfsStream;
 
 interface Node
 {
-    /** @deprecated use ContentType::File instead */
-    public const ContentType TYPE_FILE = ContentType::File;
-
-    /** @deprecated use ContentType::Directory instead */
-    public const ContentType TYPE_DIR = ContentType::Directory;
-
-    /** @deprecated use ContentType::Block instead */
-    public const ContentType TYPE_BLOCK = ContentType::Block;
-
     public function getName(): string;
 
     public function rename(string $newName): void;

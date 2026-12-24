@@ -34,30 +34,6 @@ use const STREAM_REPORT_ERRORS;
  */
 class StreamWrapper
 {
-    /** @deprecated use OpenMode::Read instead */
-    public const string READ = OpenMode::Read->value;
-
-    /** @deprecated use OpenMode::Truncate instead */
-    public const string TRUNCATE = OpenMode::Truncate->value;
-
-    /** @deprecated use OpenMode::Append instead */
-    public const string APPEND = OpenMode::Append->value;
-
-    /** @deprecated use OpenMode::Write instead */
-    public const string WRITE = OpenMode::Write->value;
-
-    /** @deprecated use OpenMode::WriteNew instead */
-    public const string WRITE_NEW = OpenMode::WriteNew->value;
-
-    /** @deprecated use AccessMode::ReadOnly instead */
-    public const int READONLY = AccessMode::ReadOnly->value;
-
-    /** @deprecated use AccessMode::WriteOnly instead */
-    public const int WRITEONLY = AccessMode::WriteOnly->value;
-
-    /** @deprecated use AccessMode::ReadWrite instead */
-    public const int ALL = AccessMode::ReadWrite->value;
-
     /** @var resource|null */
     public $context;
 

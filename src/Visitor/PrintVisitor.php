@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Visitor;
 
-use Alein\VfsStream\Block;
+use Alein\VfsStream\BlockDevice;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
 use InvalidArgumentException;
@@ -55,7 +55,7 @@ class PrintVisitor extends BaseVisitor
     }
 
     /** @return  PrintVisitor */
-    public function visitBlockDevice(Block $block): Visitor
+    public function visitBlockDevice(BlockDevice $block): Visitor
     {
         $name = '[' . $block->getName() . ']';
         $this->printContent($name);

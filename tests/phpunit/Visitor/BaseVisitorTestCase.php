@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests\Visitor;
 
-use Alein\VfsStream\Block;
+use Alein\VfsStream\BlockDevice;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\Directory;
 use Alein\VfsStream\File;
@@ -58,7 +58,7 @@ class BaseVisitorTestCase extends TestCase
     #[Test]
     public function visitWithBlockEventuallyCallsVisitFile(): void
     {
-        $block = new Block('foo');
+        $block = new BlockDevice('foo');
         $this->abstractVisitor->expects(self::once())->method('visitFile')->with($block)->willReturnSelf();
         $this->abstractVisitor->visit($block);
     }

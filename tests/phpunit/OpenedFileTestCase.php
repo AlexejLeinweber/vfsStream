@@ -33,11 +33,11 @@ class OpenedFileTestCase extends TestCase
     /** @var list<array{int, int}> */
     private array $seeks = [];
 
-    public function testGetBaseFile(): void
+    public function testFileReturnsBaseFile(): void
     {
         $base = $this->stubBase();
 
-        self::assertSame($base, (new OpenedFile($base))->getBaseFile());
+        self::assertSame($base, (new OpenedFile($base))->file());
     }
 
     public function testOpenCallsBase(): void

@@ -104,7 +104,7 @@ final class FileStream
     /** @return array<int|string, int>|false */
     public function stat(): array|false
     {
-        return Stat::of($this->file->getBaseFile());
+        return Stat::of($this->file->file());
     }
 
     public function lock(StreamWrapper $owner, int $operation): bool

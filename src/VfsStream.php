@@ -370,9 +370,9 @@ class VfsStream
         return $directory;
     }
 
-    public static function newBlock(string $name, int|null $permissions = null): Block
+    public static function newBlock(string $name, int|null $permissions = null): BlockDevice
     {
-        return new Block($name, $permissions);
+        return new BlockDevice($name, $permissions);
     }
 
     /**

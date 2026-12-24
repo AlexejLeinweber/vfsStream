@@ -8,9 +8,28 @@ This repository is an independently maintained continuation of [bovigo/vfsStream
 
 vfsStream was created by [Frank Kleine](http://frankkleine.de/) and developed by the contributors of [bovigo/vfsStream](https://github.com/bovigo/vfsStream/graphs/contributors). This repository builds on their work and is not affiliated with or endorsed by them.
 
-### Documentation
+### Usage
 
-The [wiki of the original project](https://github.com/bovigo/vfsStream/wiki) still describes the API.
+`VfsStream::setup()` registers the `vfs://` stream wrapper and creates a root directory. The code under test gets a `vfs://` URL and uses the usual file functions, so nothing touches the real file system:
+
+```php
+use Alein\VfsStream\VfsStream;
+use PHPUnit\Framework\TestCase;
+
+final class ExampleTest extends TestCase
+{
+    public function testDirectoryIsCreated(): void
+    {
+        $root = VfsStream::setup('exampleDir');
+
+        mkdir(VfsStream::url('exampleDir/id'));
+
+        self::assertTrue($root->hasChild('id'));
+    }
+}
+```
+
+More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
 ### License
 

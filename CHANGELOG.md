@@ -6,6 +6,8 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 Unreleased
 ----------
 
+  * Add `VfsStream::setCurrentUser()` and `VfsStream::setCurrentGroup()` to check permissions for another user or group than the one of the PHP process
+  * `VfsStream::inspect()` always returns the given visitor and declares it as its return type, so `VfsStream::inspect(new StructureVisitor())->getStructure()` passes static analysis
   * `File::getResourceId()` no longer triggers an "Undefined array key" warning for a stream not opened through vfsStream before throwing its exception
   * the warnings of `stat()` for a missing path and of `fopen()` for an illegal mode no longer contain stray spaces
   * `rename()` of a directory into its own subtree fails with an "Invalid argument" warning instead of detaching the directory; for the root directory it emptied the whole file system

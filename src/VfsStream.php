@@ -55,6 +55,8 @@ class VfsStream
     public const int GROUP_USER_2 = 2;
     protected static int $umask = 0000;
     private static bool $dotFiles = true;
+    private static int|null $currentUser = null;
+    private static int|null $currentGroup = null;
 
     /** prepends the scheme to the given URL */
     public static function url(string $path): string
@@ -376,19 +378,45 @@ class VfsStream
     }
 
     /**
-     * If the system does not support posix_getuid() the current user will be root (0).
+     * Without a user set by setCurrentUser() it is the user of the PHP process, or root (0) if the
+     * system does not support posix_getuid().
      */
     public static function getCurrentUser(): int
     {
-        return function_exists('posix_getuid') ? posix_getuid() : self::OWNER_ROOT;
+        return self::$currentUser ?? (function_exists('posix_getuid') ? posix_getuid() : self::OWNER_ROOT);
     }
 
     /**
-     * If the system does not support posix_getgid() the current group will be root (0).
+     * Sets the user that permissions are checked for; null restores the user of the PHP process.
+     * The setting is kept until changed again, also across setup().
+     *
+     * is_readable(), is_writable() and is_executable() are evaluated by PHP itself against the user
+     * of the PHP process and ignore this setting.
+     */
+    public static function setCurrentUser(int|null $user): void
+    {
+        self::$currentUser = $user;
+    }
+
+    /**
+     * Without a group set by setCurrentGroup() it is the group of the PHP process, or root (0) if the
+     * system does not support posix_getgid().
      */
     public static function getCurrentGroup(): int
     {
-        return function_exists('posix_getgid') ? posix_getgid() : self::GROUP_ROOT;
+        return self::$currentGroup ?? (function_exists('posix_getgid') ? posix_getgid() : self::GROUP_ROOT);
+    }
+
+    /**
+     * Sets the group that permissions are checked for; null restores the group of the PHP process.
+     * The setting is kept until changed again, also across setup().
+     *
+     * is_readable(), is_writable() and is_executable() are evaluated by PHP itself against the group
+     * of the PHP process and ignore this setting.
+     */
+    public static function setCurrentGroup(int|null $group): void
+    {
+        self::$currentGroup = $group;
     }
 
     /**
@@ -397,15 +425,21 @@ class VfsStream
      *
      * Returns given visitor for method chaining comfort.
      *
-     * @param Visitor   $visitor the visitor who inspects
+     * @param T         $visitor the visitor who inspects
      * @param Node|null $node    directory structure to inspect
      *
+     * @return T
+     *
      * @throws InvalidArgumentException
+     *
+     * @template T of Visitor
      */
     public static function inspect(Visitor $visitor, Node|null $node = null): Visitor
     {
         if ($node !== null) {
-            return $visitor->visit($node);
+            $visitor->visit($node);
+
+            return $visitor;
         }
 
         $root = StreamWrapper::getRoot();
@@ -413,7 +447,9 @@ class VfsStream
             throw new InvalidArgumentException('No content given and no root directory set.');
         }
 
-        return $visitor->visitDirectory($root);
+        $visitor->visitDirectory($root);
+
+        return $visitor;
     }
 
     /**

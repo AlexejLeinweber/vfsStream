@@ -356,6 +356,23 @@ class VfsStreamTestCase extends TestCase
     }
 
     #[Test]
+    public function inspectReturnsGivenVisitorWhateverVisitReturns(): void
+    {
+        $visitor = self::createStub(Visitor::class);
+        $visitor->method('visit')->willReturn(self::createStub(Visitor::class));
+        self::assertSame($visitor, VfsStream::inspect($visitor, self::createStub(Node::class)));
+    }
+
+    #[Test]
+    public function inspectOfRootReturnsGivenVisitorWhateverVisitDirectoryReturns(): void
+    {
+        VfsStream::setup();
+        $visitor = self::createStub(Visitor::class);
+        $visitor->method('visitDirectory')->willReturn(self::createStub(Visitor::class));
+        self::assertSame($visitor, VfsStream::inspect($visitor));
+    }
+
+    #[Test]
     public function inspectWithContentGivesContentToVisitor(): void
     {
         $content = self::createStub(Node::class);

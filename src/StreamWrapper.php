@@ -28,6 +28,7 @@ use function trigger_error;
 use const E_USER_WARNING;
 use const LOCK_NB;
 use const LOCK_UN;
+use const STREAM_MKDIR_RECURSIVE;
 use const STREAM_REPORT_ERRORS;
 
 /**
@@ -141,16 +142,13 @@ class StreamWrapper
         }
 
         $this->file = null;
-        $openedFile = self::fileSystem()->openFile(Path::ofUrl($path), $openMode, $options);
+        $accessMode = AccessMode::of($openMode, str_contains($mode, '+'));
+        $openedFile = self::fileSystem()->openFile(self::path($path), $openMode, $accessMode, $options);
         if ($openedFile === null) {
             return false;
         }
 
-        $this->file = new FileStream(
-            $openedFile,
-            AccessMode::of($openMode, str_contains($mode, '+')),
-            self::fileSystem(),
-        );
+        $this->file = new FileStream($openedFile, $accessMode, self::fileSystem());
 
         return true;
     }
@@ -160,13 +158,13 @@ class StreamWrapper
         $this->openedFile()->lock($this, LOCK_UN);
     }
 
-    public function stream_read(int $count): string
+    public function stream_read(int $count): string|false
     {
         return $this->openedFile()->read($count);
     }
 
     /** @return  int     amount of bytes written */
-    public function stream_write(string $data): int
+    public function stream_write(string $data): int|false
     {
         return $this->openedFile()->write($data);
     }
@@ -178,7 +176,7 @@ class StreamWrapper
 
     public function stream_metadata(string $path, int $option, mixed $var): bool
     {
-        return self::fileSystem()->changeMetadata(Path::ofUrl($path), $option, $var);
+        return self::fileSystem()->changeMetadata(self::path($path), $option, $var);
     }
 
     public function stream_eof(): bool
@@ -237,28 +235,33 @@ class StreamWrapper
 
     public function unlink(string $path): bool
     {
-        return self::fileSystem()->unlink(Path::ofUrl($path), $path);
+        return self::fileSystem()->unlink(self::path($path), $path);
     }
 
     public function rename(string $path_from, string $path_to): bool
     {
-        return self::fileSystem()->rename(Path::ofUrl($path_from), Path::ofUrl($path_to));
+        return self::fileSystem()->rename(self::path($path_from), self::path($path_to));
     }
 
     public function mkdir(string $path, int $mode, int $options): bool
     {
-        return self::fileSystem()->mkdir(Path::ofUrl($path), $mode, $options);
+        if (($options & STREAM_MKDIR_RECURSIVE) !== 0) {
+            // like PHP itself, which resolves the path by name only before it creates missing directories
+            return self::fileSystem()->mkdir(Path::resolve(VfsStream::path($path)), $mode, $options);
+        }
+
+        return self::fileSystem()->mkdir(self::path($path), $mode, $options);
     }
 
     /** @todo    consider $options with STREAM_MKDIR_RECURSIVE */
     public function rmdir(string $path, int $options): bool
     {
-        return self::fileSystem()->rmdir(Path::ofUrl($path));
+        return self::fileSystem()->rmdir(self::path($path));
     }
 
     public function dir_opendir(string $path, int $options): bool
     {
-        $dir = self::fileSystem()->findDirectory(Path::ofUrl($path));
+        $dir = self::fileSystem()->findDirectory(self::path($path));
         if ($dir === null || ! $dir->isReadable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
             return false;
         }
@@ -298,12 +301,17 @@ class StreamWrapper
     /** @return array<int|string, int>|false */
     public function url_stat(string $path, int $flags): array|false
     {
-        return self::fileSystem()->stat(Path::ofUrl($path), $path, $flags);
+        return self::fileSystem()->stat(self::path($path), $path, $flags);
     }
 
     /**
      * PHP calls the stream_* methods only on a successfully opened stream
      */
+    private static function path(string $url): string
+    {
+        return self::fileSystem()->resolve(VfsStream::path($url));
+    }
+
     private function openedFile(): FileStream
     {
         return $this->file ?? throw new VfsStreamException('No file has been opened.');

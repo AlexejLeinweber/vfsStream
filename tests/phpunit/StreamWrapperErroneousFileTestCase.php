@@ -165,7 +165,7 @@ class StreamWrapperErroneousFileTestCase extends StreamWrapperBaseTestCase
     {
         $file = VfsStream::newErroneousFile('foo', ['eof' => uniqid()])->at($this->root)->setContent(uniqid());
 
-        $fh = fopen($file->url(), 'w+');
+        $fh = fopen($file->url(), 'r+');
         $actual = @feof($fh);
 
         self::assertTrue($actual);

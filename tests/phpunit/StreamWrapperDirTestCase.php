@@ -282,7 +282,7 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function rmdirDirCanNotRemoveDirFromNonWritingDirectory(): void
     {
         $nonRemovable = VfsStream::newDirectory('nonRemovableFolder')->at($this->root);
-        $this->root->chmod(0000);
+        $this->root->chmod(0555);
         self::assertFalse(rmdir($nonRemovable->url()));
         self::assertTrue($this->root->hasChild('nonRemovableFolder'));
     }

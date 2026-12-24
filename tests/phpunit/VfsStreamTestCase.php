@@ -63,10 +63,14 @@ class VfsStreamTestCase extends TestCase
             ['vfs://foo/bar.baz', 'foo/bar.baz'],
             ['vfs://foo\bar.baz', 'foo/bar.baz'],
             ['vfs://foo\\bar', 'foo/bar'],
-            ['vfs://foo/bar ', 'foo/bar'],
+            ['vfs://foo/bar ', 'foo/bar '],
             ['vfs://foo/bar/', 'foo/bar'],
-            ['vfs://foo/bar/ ', 'foo/bar'],
+            ['vfs://foo/bar/ ', 'foo/bar/ '],
+            ["vfs://foo/bar\n", "foo/bar\n"],
             ['vfs://foo//bar', 'foo/bar'],
+            ['vfs://foo///bar', 'foo/bar'],
+            ['vfs://foo////bar//baz//', 'foo/bar/baz'],
+            ['vfs://foo/a%20b', 'foo/a b'],
         ];
     }
 
@@ -539,5 +543,16 @@ class VfsStreamTestCase extends TestCase
         VfsStream::setup();
         $root = VfsStream::create($structure);
         self::assertTrue($root->hasChild('topLevel/anotherFile'));
+    }
+
+    #[Test]
+    public function createThrowsExceptionForContentItCanNotTurnIntoANode(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Can not create "count.txt": expected an array, a string, a FileContent or a File, got int.',
+        );
+
+        VfsStream::setup('root', null, ['dir' => ['count.txt' => 123]]);
     }
 }

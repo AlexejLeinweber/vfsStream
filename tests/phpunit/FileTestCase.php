@@ -125,6 +125,24 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
+    public function emptyNameThrowsException(): void
+    {
+        $this->expectException(VfsStreamException::class);
+        $this->expectExceptionMessage('Name of a file can not be empty.');
+
+        VfsStream::newFile('');
+    }
+
+    #[Test]
+    public function renameToEmptyNameThrowsException(): void
+    {
+        $this->expectException(VfsStreamException::class);
+        $this->expectExceptionMessage('Name of a file can not be empty.');
+
+        $this->file->rename('');
+    }
+
+    #[Test]
     public function renameToInvalidNameThrowsException(): void
     {
         $this->expectException(VfsStreamException::class);

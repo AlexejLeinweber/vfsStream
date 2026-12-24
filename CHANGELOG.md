@@ -20,9 +20,23 @@ Unreleased
   * `rename()` no longer replaces a file with a directory, a directory with a file or a non-empty directory; it fails with a "Not a directory", "Is a directory" or "Directory not empty" warning and keeps both
   * a path is only looked up inside the root directory if its first segment is the root's name: with a root `root`, `vfs://rootdir/file` no longer resolves to `vfs://root/rootdir/file`
   * with a quota, `ftruncate()` of a non-empty file grows it by the space left instead of cutting it down to the space left, existing bytes can be overwritten when the quota is reached, and a gap created by writing behind the end counts against the quota
+  * `chmod()`, `chown()` and `chgrp()` no longer require write permission on the directory of the file, only ownership of the file
+  * `fopen()` checks the permissions of an existing file for the access the mode asks for: `r+`, `w+`, `a+` and `c+` need read and write permission, `c` needs write permission only; a denied open no longer truncates the file
+  * permissions are checked when a file is opened, not on each access: an open stream keeps its access when the permissions change afterwards, and the stream that created a read-only file can write to it
+  * a path is resolved through a directory only with execute permission on it: without it the entries of the directory are not found and can not be created, removed or renamed
+  * only path separators are trimmed from the end of a URL, so a trailing space or line feed belongs to the name; any number of consecutive slashes counts as one
+  * `..` is only resolved behind an existing directory: `vfs://root/file.txt/..` and `vfs://root/missing/..` are not found; a recursive `mkdir()` resolves it by name, like PHP does
+  * `mkdir()` without a root directory creates a nested path only with the recursive flag
+  * a stream opened with mode `a` or `a+` starts at position 0, so `a+` reads from the beginning of the file
+  * `feof()` is false until a read found no more data, also for an empty file and after `fseek()` to the end
+  * writing to a file, truncating it and opening it with mode `w` update `filectime()`
+  * `stat()` reports a link count of 1 for files and 2 for directories instead of 0
+  * `fwrite()` on a stream opened for reading and `fread()` on a stream opened for writing return `false` instead of `0` and `''`
 
 BC breaks:
 
+  * `VfsStream::setup()` and `VfsStream::create()` throw an `InvalidArgumentException` for a structure value that is neither an array, a string, a `FileContent` nor a `File`; such values were skipped silently
+  * a file can not have an empty name: `VfsStream::newFile('')` and `File::rename('')` throw a `VfsStreamException`
   * `Quota`, `OpenedFile`, `DotDirectory` and `ContainerIterator` moved to the namespace `Alein\VfsStream\Internal`; like everything in it they are internal and may change without notice
   * `StreamWrapper::setQuota()` is internal, use `VfsStream::setQuota()` instead
 

@@ -39,7 +39,7 @@ class PermissionsTestCase extends TestCase
     }
 
     #[Test]
-    public function canNotChangePermissionWhenDirectoryNotWriteable(): void
+    public function canNotChangePermissionWhenDirectoryNotSearchable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
         self::assertFalse(@chmod(VfsStream::url('root/test_directory/test.file'), 0777));
@@ -53,7 +53,7 @@ class PermissionsTestCase extends TestCase
     }
 
     #[Test]
-    public function canNotChangeOwnerWhenDirectoryNotWriteable(): void
+    public function canNotChangeOwnerWhenDirectoryNotSearchable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
         self::assertFalse(@chown(VfsStream::url('root/test_directory/test.file'), VfsStream::OWNER_USER_2));
@@ -67,7 +67,7 @@ class PermissionsTestCase extends TestCase
     }
 
     #[Test]
-    public function canNotChangeGroupWhenDirectoryNotWriteable(): void
+    public function canNotChangeGroupWhenDirectoryNotSearchable(): void
     {
         $this->root->getChild('test_directory')->chmod(0444);
         self::assertFalse(@chgrp(VfsStream::url('root/test_directory/test.file'), VfsStream::GROUP_USER_2));
@@ -99,5 +99,32 @@ class PermissionsTestCase extends TestCase
         $this->root->chmod(0555);
         self::assertFalse(@touch($this->root->url() . '/touch.txt'));
         self::assertFalse($this->root->hasChild('touch.txt'));
+    }
+
+    #[Test]
+    public function canChangePermissionOfOwnFileInNonWritableDirectory(): void
+    {
+        $this->root->getChild('test_directory')->chmod(0555);
+
+        self::assertTrue(chmod(VfsStream::url('root/test_directory/test.file'), 0600));
+        self::assertSame(0600, $this->root->getChild('test_directory/test.file')->getPermissions());
+    }
+
+    #[Test]
+    public function canChangeOwnerOfOwnFileInNonWritableDirectory(): void
+    {
+        $this->root->getChild('test_directory')->chmod(0555);
+
+        self::assertTrue(chown(VfsStream::url('root/test_directory/test.file'), VfsStream::OWNER_USER_2));
+        self::assertSame(VfsStream::OWNER_USER_2, $this->root->getChild('test_directory/test.file')->getOwner());
+    }
+
+    #[Test]
+    public function canChangeGroupOfOwnFileInNonWritableDirectory(): void
+    {
+        $this->root->getChild('test_directory')->chmod(0555);
+
+        self::assertTrue(chgrp(VfsStream::url('root/test_directory/test.file'), VfsStream::GROUP_USER_2));
+        self::assertSame(VfsStream::GROUP_USER_2, $this->root->getChild('test_directory/test.file')->getGroup());
     }
 }

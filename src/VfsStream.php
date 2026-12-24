@@ -23,6 +23,7 @@ use function explode;
 use function file_get_contents;
 use function filetype;
 use function function_exists;
+use function get_debug_type;
 use function implode;
 use function is_array;
 use function is_string;
@@ -30,13 +31,14 @@ use function octdec;
 use function posix_getgid;
 use function posix_getuid;
 use function preg_match;
+use function preg_replace;
 use function rawurldecode;
+use function rtrim;
 use function sprintf;
 use function str_replace;
 use function strlen;
 use function strpos;
 use function substr;
-use function trim;
 
 class VfsStream
 {
@@ -58,7 +60,13 @@ class VfsStream
     private static int|null $currentUser = null;
     private static int|null $currentGroup = null;
 
-    /** prepends the scheme to the given URL */
+    /**
+     * Returns the URL of the given path, with each path segment percent-encoded.
+     *
+     * vfsStream decodes every URL it is asked for, because libxml and others hand over encoded URLs. A name
+     * containing a sequence like %20 therefore has to pass through this method: in a URL assembled by hand
+     * the sequence addresses the decoded name.
+     */
     public static function url(string $path): string
     {
         return self::SCHEME . '://' . implode(
@@ -76,14 +84,10 @@ class VfsStream
     /** restores the path from the url */
     public static function path(string $url): string
     {
-        // remove line feeds and trailing whitespaces and path separators
-        $path = trim($url, " \t\r\n\0\x0B/\\");
-        $path = substr($path, strlen(self::SCHEME . '://'));
+        $path = substr(rtrim($url, '/\\'), strlen(self::SCHEME . '://'));
         $path = str_replace('\\', '/', $path);
-        // replace double slashes with single slashes
-        $path = str_replace('//', '/', $path);
 
-        return rawurldecode($path);
+        return rawurldecode(preg_replace('~/+~', '/', $path) ?? $path);
     }
 
     /**
@@ -138,9 +142,12 @@ class VfsStream
      * </pre>
      * Arrays will become directories with their key as directory name, and
      * strings becomes files with their key as file name and their value as file
-     * content.
+     * content. Values of any other type than array, string, FileContent or File
+     * are rejected.
      *
      * @param array<string, mixed> $structure directory structure to add under root directory
+     *
+     * @throws InvalidArgumentException When the structure contains a value no directory or file can be created from.
      */
     public static function setup(
         string $rootDirName = 'root',
@@ -182,7 +189,8 @@ class VfsStream
      * </pre>
      * Arrays will become directories with their key as directory name, and
      * strings becomes files with their key as file name and their value as file
-     * content.
+     * content. Values of any other type than array, string, FileContent or File
+     * are rejected.
      *
      * If no baseDir is given it will try to add the structure to the existing
      * root directory without replacing existing childs except those with equal
@@ -191,7 +199,8 @@ class VfsStream
      * @param array<string, mixed> $structure directory structure to add under root directory
      * @param Directory|null       $baseDir   base directory to add structure to
      *
-     * @throws InvalidArgumentException
+     * @throws InvalidArgumentException When no base directory is available or the structure contains a value
+     *                                  no directory or file can be created from.
      */
     public static function create(array $structure, Directory|null $baseDir = null): Directory
     {
@@ -228,6 +237,12 @@ class VfsStream
                 self::newFile($name)->setContent($data)->at($baseDir);
             } elseif ($data instanceof File) {
                 $baseDir->addChild($data);
+            } else {
+                throw new InvalidArgumentException(sprintf(
+                    'Can not create "%s": expected an array, a string, a FileContent or a File, got %s.',
+                    $name,
+                    get_debug_type($data),
+                ));
             }
         }
 

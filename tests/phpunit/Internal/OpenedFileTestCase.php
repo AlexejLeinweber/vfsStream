@@ -56,9 +56,12 @@ class OpenedFileTestCase extends TestCase
         (new OpenedFile($base))->openForAppend();
     }
 
-    public function testOpenForAppendChecksPosition(): void
+    public function testOpenForAppendKeepsPositionAtStart(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->openForAppend();
+        $openedFile = new OpenedFile((new File('foo'))->setContent('content'));
+        $openedFile->openForAppend();
+
+        self::assertSame(0, $openedFile->position());
     }
 
     public function testOpenWithTruncateCallsBase(): void

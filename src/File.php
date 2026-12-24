@@ -45,9 +45,24 @@ class File extends BaseNode
 
     public function __construct(string $name, int|null $permissions = null)
     {
+        self::assertNotEmpty($name);
         $this->content = new StringBasedFileContent('');
 
         parent::__construct($name, $permissions);
+    }
+
+    public function rename(string $newName): void
+    {
+        self::assertNotEmpty($newName);
+
+        parent::rename($newName);
+    }
+
+    private static function assertNotEmpty(string $name): void
+    {
+        if ($name === '') {
+            throw new VfsStreamException('Name of a file can not be empty.');
+        }
     }
 
     public function getType(): ContentType
@@ -107,9 +122,7 @@ class File extends BaseNode
     {
         $this->open();
         $this->content->truncate(0);
-        $time = time();
-        $this->lastAccessed = $time;
-        $this->lastModified = $time;
+        $this->touchModificationTimes();
     }
 
     /**
@@ -141,7 +154,7 @@ class File extends BaseNode
      */
     public function write(string $data): int
     {
-        $this->lastModified = time();
+        $this->touchModificationTimes();
 
         return $this->content->write($data);
     }
@@ -149,7 +162,7 @@ class File extends BaseNode
     public function truncate(int $size): bool
     {
         $this->content->truncate($size);
-        $this->lastModified = time();
+        $this->touchModificationTimes();
 
         return true;
     }

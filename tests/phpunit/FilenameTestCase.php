@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use UnexpectedValueException;
 
+use function file_put_contents;
 use function mkdir;
 
 use const DIRECTORY_SEPARATOR;
@@ -80,5 +81,21 @@ class FilenameTestCase extends TestCase
             ],
             $results,
         );
+    }
+
+    #[Test]
+    public function trailingSpaceBelongsToTheName(): void
+    {
+        file_put_contents($this->rootDir . '/name ', 'content');
+
+        self::assertFileExists($this->rootDir . '/name ');
+        self::assertFileDoesNotExist($this->rootDir . '/name');
+    }
+
+    #[Test]
+    public function repeatedSlashesAreTreatedAsOne(): void
+    {
+        self::assertDirectoryExists('vfs://root///lost+found');
+        self::assertDirectoryExists('vfs://root//lost+found////');
     }
 }

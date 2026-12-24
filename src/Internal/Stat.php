@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Internal;
 
 use Alein\VfsStream\BaseNode;
+use Alein\VfsStream\ContentType;
 
 use function array_merge;
 use function array_values;
@@ -43,7 +44,7 @@ final class Stat
             'dev' => 0,
             'ino' => spl_object_id($node),
             'mode' => $node->getType()->value | $node->getPermissions(),
-            'nlink' => 0,
+            'nlink' => $node->getType() === ContentType::Directory ? 2 : 1,
             'uid' => $node->getOwner(),
             'gid' => $node->getGroup(),
             'rdev' => 0,

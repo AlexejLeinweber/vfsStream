@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
-use Alein\VfsStream\VfsStream;
-
 use function array_pop;
 use function count;
 use function explode;
@@ -27,14 +25,6 @@ use function substr;
  */
 final class Path
 {
-    /**
-     * returns the resolved path of given vfs:// URL
-     */
-    public static function ofUrl(string $url): string
-    {
-        return self::resolve(VfsStream::path($url));
-    }
-
     /**
      * resolves . and .. segments, e.g. from /foo/bar/. to /foo/bar
      */

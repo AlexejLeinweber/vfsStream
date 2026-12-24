@@ -18,7 +18,6 @@ use function array_values;
 use function count;
 use function strlen;
 use function substr;
-use function time;
 
 class Directory extends BaseNode implements Container
 {
@@ -95,13 +94,6 @@ class Directory extends BaseNode implements Container
         }
 
         return false;
-    }
-
-    protected function touchModificationTimes(): void
-    {
-        $time = time();
-        $this->lastAttributeModified = $time;
-        $this->lastModified = $time;
     }
 
     public function hasChild(string $name): bool

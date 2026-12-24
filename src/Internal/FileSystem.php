@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
+use Alein\VfsStream\AccessMode;
 use Alein\VfsStream\BaseNode;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\Directory;
@@ -20,9 +21,12 @@ use Alein\VfsStream\OpenMode;
 use Alein\VfsStream\VfsStream;
 use Closure;
 
+use function array_pop;
+use function array_shift;
 use function clearstatcache;
 use function count;
 use function explode;
+use function implode;
 use function is_array;
 use function is_int;
 use function str_contains;
@@ -35,6 +39,7 @@ use const STREAM_META_ACCESS;
 use const STREAM_META_GROUP;
 use const STREAM_META_OWNER;
 use const STREAM_META_TOUCH;
+use const STREAM_MKDIR_RECURSIVE;
 use const STREAM_REPORT_ERRORS;
 use const STREAM_URL_STAT_QUIET;
 
@@ -42,7 +47,7 @@ use const STREAM_URL_STAT_QUIET;
  * The virtual file system behind the stream wrapper: its root, its quota and
  * the operations on its contents.
  *
- * Paths are expected to be resolved already, see Path::ofUrl().
+ * Paths are expected to be resolved already, see resolve().
  *
  * @internal
  */
@@ -88,21 +93,61 @@ final class FileSystem
         return $this->quota->spaceLeft($this->root?->totalSize() ?? 0);
     }
 
+    /**
+     * Resolves the . and .. segments of a path. A .. segment that does not follow an existing directory is
+     * kept: such a path leads nowhere, and with the segment left in place no lookup finds anything for it.
+     */
+    public function resolve(string $path): string
+    {
+        $resolved = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '.') {
+                continue;
+            }
+
+            if ($segment !== '..') {
+                $resolved[] = $segment;
+            } elseif (count($resolved) > 1) {
+                if ($this->find(implode('/', $resolved)) instanceof Directory) {
+                    array_pop($resolved);
+                } else {
+                    $resolved[] = $segment;
+                }
+            }
+        }
+
+        return implode('/', $resolved);
+    }
+
+    /** A node is only found if every directory on the way to it may be searched by the current user. */
     public function find(string $path): Node|null
     {
-        if ($this->root === null) {
+        $names = explode('/', $path);
+        $node = $this->root;
+        if ($node === null || array_shift($names) !== $node->getName()) {
             return null;
         }
 
-        if ($this->root->getName() === $path) {
-            return $this->root;
+        foreach ($names as $name) {
+            if (! $node instanceof Directory || ! self::isSearchable($node)) {
+                return null;
+            }
+
+            $node = $node->getChild($name);
         }
 
-        if (str_starts_with($path, $this->root->getName() . '/') && $this->root->hasChild($path)) {
-            return $this->root->getChild($path);
-        }
+        return $node;
+    }
 
-        return null;
+    private static function isSearchable(Directory $directory): bool
+    {
+        return $directory->isExecutable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup());
+    }
+
+    private static function allowsChangingEntries(Directory $directory): bool
+    {
+        return self::isSearchable($directory)
+            && $directory->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup());
     }
 
     public function findFile(string $path): File|null
@@ -128,7 +173,7 @@ final class FileSystem
     /**
      * opens the file at given path, creating it if the mode allows
      */
-    public function openFile(string $path, OpenMode $mode, int $options): OpenedFile|null
+    public function openFile(string $path, OpenMode $mode, AccessMode $access, int $options): OpenedFile|null
     {
         $file = $this->findFile($path);
         if ($file === null) {
@@ -151,28 +196,23 @@ final class FileSystem
             return null;
         }
 
-        $openedFile = new OpenedFile($file);
-        if ($mode === OpenMode::Truncate || $mode === OpenMode::Append) {
-            if (! $openedFile->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
-                return null;
-            }
-
-            if ($mode === OpenMode::Truncate) {
-                $openedFile->openWithTruncate();
-            } else {
-                $openedFile->openForAppend();
-            }
-
-            return $openedFile;
-        }
-
-        if (! $openedFile->isReadable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
+        $user = VfsStream::getCurrentUser();
+        $group = VfsStream::getCurrentGroup();
+        if (
+            ($access->allowsReading() && ! $file->isReadable($user, $group))
+            || ($access->allowsWriting() && ! $file->isWritable($user, $group))
+        ) {
             $this->reportError($options, 'Permission denied');
 
             return null;
         }
 
-        $openedFile->open();
+        $openedFile = new OpenedFile($file);
+        match ($mode) {
+            OpenMode::Truncate => $openedFile->openWithTruncate(),
+            OpenMode::Append => $openedFile->openForAppend(),
+            OpenMode::Read, OpenMode::WriteNew => $openedFile->open(),
+        };
 
         return $openedFile;
     }
@@ -196,7 +236,7 @@ final class FileSystem
         if ($dir->hasChild($names['basename'])) {
             $this->reportError(
                 $options,
-                'Directory ' . $names['dirname'] . ' already contains a director named ' . $names['basename'],
+                'Directory ' . $names['dirname'] . ' already contains a directory named ' . $names['basename'],
             );
 
             return null;
@@ -208,7 +248,7 @@ final class FileSystem
             return null;
         }
 
-        if (! $dir->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
+        if (! self::allowsChangingEntries($dir)) {
             $this->reportError($options, 'Can not create new file in non-writable path ' . $names['dirname']);
 
             return null;
@@ -232,9 +272,9 @@ final class FileSystem
         }
 
         return match ($option) {
-            STREAM_META_OWNER => $this->changePermissions($path, $node, static fn () => $node->chown($value)),
-            STREAM_META_GROUP => $this->changePermissions($path, $node, static fn () => $node->chgrp($value)),
-            STREAM_META_ACCESS => $this->changePermissions($path, $node, static fn () => $node->chmod($value)),
+            STREAM_META_OWNER => self::changePermissions($node, static fn () => $node->chown($value)),
+            STREAM_META_GROUP => self::changePermissions($node, static fn () => $node->chgrp($value)),
+            STREAM_META_ACCESS => self::changePermissions($node, static fn () => $node->chmod($value)),
             default => false,
         };
     }
@@ -261,17 +301,10 @@ final class FileSystem
      *
      * @param Closure(): Node $change
      */
-    private function changePermissions(string $path, Node $node, Closure $change): bool
+    private static function changePermissions(Node $node, Closure $change): bool
     {
         if (! $node->isOwnedBy(VfsStream::getCurrentUser())) {
             return false;
-        }
-
-        if (! $this->isRoot($path)) {
-            $parent = $this->find(Path::split($path)['dirname']);
-            if ($parent === null || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
-                return false;
-            }
         }
 
         $change();
@@ -326,14 +359,14 @@ final class FileSystem
             return false;
         }
 
-        if (! $targetParent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
-            trigger_error('Permission denied', E_USER_WARNING);
+        if (! $targetParent instanceof Directory) {
+            trigger_error('Target is not a directory', E_USER_WARNING);
 
             return false;
         }
 
-        if (! $targetParent instanceof Directory) {
-            trigger_error('Target is not a directory', E_USER_WARNING);
+        if (! self::allowsChangingEntries($targetParent)) {
+            trigger_error('Permission denied', E_USER_WARNING);
 
             return false;
         }
@@ -375,6 +408,7 @@ final class FileSystem
 
     public function mkdir(string $path, int $mode, int $options): bool
     {
+        $recursive = ($options & STREAM_MKDIR_RECURSIVE) !== 0;
         $umask = VfsStream::umask();
         $permissions = 0 < $umask ? $mode & ~$umask : $mode;
         if ($this->find($path) !== null) {
@@ -384,6 +418,10 @@ final class FileSystem
         }
 
         if ($this->root === null) {
+            if (str_contains($path, '/') && ! $recursive) {
+                return false;
+            }
+
             $this->root = VfsStream::newDirectory($path, $permissions);
 
             return true;
@@ -404,14 +442,11 @@ final class FileSystem
             $i++;
         }
 
-        if (
-            ! $dir instanceof Directory
-            || ! $dir->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-        ) {
+        if (! $dir instanceof Directory || ! self::allowsChangingEntries($dir)) {
             return false;
         }
 
-        if (str_contains($newDirs, '/') && (STREAM_MKDIR_RECURSIVE & $options) === 0) {
+        if (str_contains($newDirs, '/') && ! $recursive) {
             return false;
         }
 
@@ -438,7 +473,7 @@ final class FileSystem
         }
 
         $parent = $this->findDirectory(Path::split($path)['dirname']);
-        if ($parent === null || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())) {
+        if ($parent === null || ! self::allowsChangingEntries($parent)) {
             return false;
         }
 
@@ -475,10 +510,7 @@ final class FileSystem
     {
         $names = Path::split($path);
         $parent = $this->find($names['dirname']);
-        if (
-            ! $parent instanceof Directory
-            || ! $parent->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-        ) {
+        if (! $parent instanceof Directory || ! self::allowsChangingEntries($parent)) {
             return false;
         }
 

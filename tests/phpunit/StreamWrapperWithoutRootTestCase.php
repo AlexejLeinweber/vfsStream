@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 use function dir;
 use function fopen;
+use function mkdir;
 use function rename;
 use function unlink;
 
@@ -50,5 +51,19 @@ class StreamWrapperWithoutRootTestCase extends TestCase
     public function canNotRename(): void
     {
         self::assertFalse(@rename(VfsStream::url('foo'), VfsStream::url('bar')));
+    }
+
+    #[Test]
+    public function canNotCreateNestedDirectoriesWithoutRecursiveFlag(): void
+    {
+        self::assertFalse(@mkdir(VfsStream::url('foo/bar')));
+        self::assertNull(StreamWrapper::getRoot());
+    }
+
+    #[Test]
+    public function createsNestedDirectoriesWithRecursiveFlag(): void
+    {
+        self::assertTrue(mkdir(VfsStream::url('foo/bar'), 0777, true));
+        self::assertDirectoryExists(VfsStream::url('foo/bar'));
     }
 }

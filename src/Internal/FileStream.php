@@ -13,7 +13,6 @@ namespace Alein\VfsStream\Internal;
 
 use Alein\VfsStream\AccessMode;
 use Alein\VfsStream\StreamWrapper;
-use Alein\VfsStream\VfsStream;
 
 use function max;
 use function min;
@@ -23,11 +22,14 @@ use function substr;
  * A file opened through the stream wrapper, restricted to its access mode and
  * the quota of the file system.
  *
+ * Permissions are checked when the file is opened, not on each access: like a native handle, the stream
+ * keeps the access it was opened with.
+ *
  * @internal
  */
 final class FileStream
 {
-    private bool $lastReadReturnedData = false;
+    private bool $lastReadFoundNoData = false;
 
     public function __construct(
         private readonly OpenedFile $file,
@@ -36,29 +38,24 @@ final class FileStream
     ) {
     }
 
-    public function read(int $count): string
+    /** @return string|false false when the stream was not opened for reading */
+    public function read(int $count): string|false
     {
-        if (
-            ! $this->mode->allowsReading()
-            || ! $this->file->isReadable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-        ) {
-            return '';
+        if (! $this->mode->allowsReading()) {
+            return false;
         }
 
         $data = $this->file->read($count);
-        $this->lastReadReturnedData = $data !== '';
+        $this->lastReadFoundNoData = $data === '';
 
         return $data;
     }
 
-    /** @return int amount of bytes written */
-    public function write(string $data): int
+    /** @return int|false amount of bytes written, false when the stream was not opened for writing */
+    public function write(string $data): int|false
     {
-        if (
-            ! $this->mode->allowsWriting()
-            || ! $this->file->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-        ) {
-            return 0;
+        if (! $this->mode->allowsWriting()) {
+            return false;
         }
 
         if ($this->fileSystem->isQuotaLimited()) {
@@ -71,10 +68,7 @@ final class FileStream
 
     public function truncate(int $size): bool
     {
-        if (
-            ! $this->mode->allowsWriting()
-            || ! $this->file->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup())
-        ) {
+        if (! $this->mode->allowsWriting()) {
             return false;
         }
 
@@ -96,7 +90,12 @@ final class FileStream
      */
     public function eof(): bool
     {
-        return $this->file->eof() && ! $this->lastReadReturnedData;
+        if (! $this->file->eof()) {
+            return false;
+        }
+
+        // an end the file reports before its last byte is a failure, which counts as the end right away
+        return $this->lastReadFoundNoData || $this->file->position() < $this->file->size();
     }
 
     public function position(): int
@@ -106,7 +105,7 @@ final class FileStream
 
     public function seek(int $offset, int $whence): bool
     {
-        $this->lastReadReturnedData = false;
+        $this->lastReadFoundNoData = false;
 
         return $this->file->seek($offset, $whence);
     }

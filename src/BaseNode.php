@@ -12,9 +12,9 @@ declare(strict_types=1);
 namespace Alein\VfsStream;
 
 use function clearstatcache;
+use function str_contains;
 use function strlen;
 use function strncmp;
-use function strstr;
 use function time;
 
 abstract class BaseNode implements Node
@@ -29,9 +29,7 @@ abstract class BaseNode implements Node
 
     public function __construct(protected string $name, int|null $permissions = null)
     {
-        if (strstr($name, '/') !== false) {
-            throw new VfsStreamException('Name can not contain /.');
-        }
+        self::assertValidName($name);
 
         $time = time();
         if ($permissions === null) {
@@ -55,11 +53,23 @@ abstract class BaseNode implements Node
 
     public function rename(string $newName): void
     {
-        if (strstr($newName, '/') !== false) {
-            throw new VfsStreamException('Name can not contain /.');
-        }
+        self::assertValidName($newName);
 
         $this->name = $newName;
+    }
+
+    private static function assertValidName(string $name): void
+    {
+        if (str_contains($name, '/')) {
+            throw new VfsStreamException('Name can not contain /.');
+        }
+    }
+
+    protected function touchModificationTimes(): void
+    {
+        $time = time();
+        $this->lastAttributeModified = $time;
+        $this->lastModified = $time;
     }
 
     public function matchesPath(string $path): bool

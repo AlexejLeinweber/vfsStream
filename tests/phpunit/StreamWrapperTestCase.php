@@ -27,6 +27,7 @@ use function dirname;
 use function fclose;
 use function file_exists;
 use function file_get_contents;
+use function file_put_contents;
 use function filegroup;
 use function filemtime;
 use function fileowner;
@@ -41,6 +42,7 @@ use function is_executable;
 use function is_file;
 use function is_readable;
 use function is_writable;
+use function mkdir;
 use function rename;
 use function spl_object_id;
 use function stat;
@@ -651,7 +653,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 0 => 0,
                 1 => spl_object_id($this->fileInRoot),
                 2 => 0100666,
-                3 => 0,
+                3 => 1,
                 4 => VfsStream::getCurrentUser(),
                 5 => VfsStream::getCurrentGroup(),
                 6 => 0,
@@ -664,7 +666,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'dev' => 0,
                 'ino' => spl_object_id($this->fileInRoot),
                 'mode' => 0100666,
-                'nlink' => 0,
+                'nlink' => 1,
                 'uid' => VfsStream::getCurrentUser(),
                 'gid' => VfsStream::getCurrentGroup(),
                 'rdev' => 0,
@@ -690,7 +692,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 0 => 0,
                 1 => spl_object_id($this->root),
                 2 => 0040777,
-                3 => 0,
+                3 => 2,
                 4 => VfsStream::getCurrentUser(),
                 5 => VfsStream::getCurrentGroup(),
                 6 => 0,
@@ -703,7 +705,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'dev' => 0,
                 'ino' => spl_object_id($this->root),
                 'mode' => 0040777,
-                'nlink' => 0,
+                'nlink' => 2,
                 'uid' => VfsStream::getCurrentUser(),
                 'gid' => VfsStream::getCurrentGroup(),
                 'rdev' => 0,
@@ -729,7 +731,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 0 => 0,
                 1 => spl_object_id($this->root),
                 2 => 0040777,
-                3 => 0,
+                3 => 2,
                 4 => VfsStream::getCurrentUser(),
                 5 => VfsStream::getCurrentGroup(),
                 6 => 0,
@@ -742,7 +744,7 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
                 'dev' => 0,
                 'ino' => spl_object_id($this->root),
                 'mode' => 0040777,
-                'nlink' => 0,
+                'nlink' => 2,
                 'uid' => VfsStream::getCurrentUser(),
                 'gid' => VfsStream::getCurrentGroup(),
                 'rdev' => 0,
@@ -788,13 +790,31 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     }
 
     #[Test]
-    public function truncateOfFileThatBecameReadOnlyFails(): void
+    public function openStreamKeepsItsAccessWhenPermissionsAreRevoked(): void
     {
         $handle = fopen($this->fileInSubdir->url(), 'r+');
-        $this->fileInSubdir->chmod(0444);
-        self::assertFalse(ftruncate($handle, 0));
+        $this->fileInSubdir->chmod(0000);
+
+        self::assertSame('fi', fread($handle, 2));
+        self::assertSame(2, fwrite($handle, 'XY'));
+        self::assertTrue(ftruncate($handle, 5));
         fclose($handle);
-        self::assertSame('file 1', file_get_contents($this->fileInSubdir->url()));
+        self::assertSame('fiXY ', $this->fileInSubdir->content());
+    }
+
+    #[Test]
+    public function streamThatCreatedReadOnlyFileCanWriteToIt(): void
+    {
+        VfsStream::umask(0222);
+        try {
+            $handle = fopen(VfsStream::url('root/readonly.txt'), 'w');
+        } finally {
+            VfsStream::umask(0000);
+        }
+
+        self::assertSame(3, fwrite($handle, 'abc'));
+        fclose($handle);
+        self::assertSame('abc', $this->root->getChild('readonly.txt')->content());
     }
 
     #[Test]
@@ -931,5 +951,49 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         fclose($fp2);
 
         self::assertSame($contentB . $contentA, file_get_contents($url));
+    }
+
+    #[Test]
+    public function parentOfFileIsNotFound(): void
+    {
+        self::assertFileDoesNotExist('vfs://root/file2/..');
+        self::assertFileDoesNotExist('vfs://root/file2/../subdir');
+    }
+
+    #[Test]
+    public function parentOfMissingDirectoryIsNotFound(): void
+    {
+        self::assertFileDoesNotExist('vfs://root/missing/..');
+        self::assertFileDoesNotExist('vfs://root/missing/../file2');
+    }
+
+    #[Test]
+    public function parentOfDirectoryIsResolved(): void
+    {
+        self::assertDirectoryExists('vfs://root/subdir/..');
+        self::assertSame('file 2', file_get_contents('vfs://root/subdir/../file2'));
+        self::assertSame('file 1', file_get_contents('vfs://root/subdir/../subdir/./file1'));
+    }
+
+    #[Test]
+    public function canNotCreateFileBehindParentOfFile(): void
+    {
+        self::assertFalse(@file_put_contents('vfs://root/file2/../new.txt', 'new'));
+        self::assertFalse($this->root->hasChild('new.txt'));
+    }
+
+    #[Test]
+    public function mkdirBehindParentOfMissingDirectoryFails(): void
+    {
+        self::assertFalse(@mkdir('vfs://root/missing/../new'));
+        self::assertFalse($this->root->hasChild('new'));
+    }
+
+    #[Test]
+    public function recursiveMkdirResolvesParentOfMissingDirectoryByName(): void
+    {
+        self::assertTrue(mkdir('vfs://root/./missing/../new', 0777, true));
+        self::assertTrue($this->root->hasChild('new'));
+        self::assertFalse($this->root->hasChild('missing'));
     }
 }

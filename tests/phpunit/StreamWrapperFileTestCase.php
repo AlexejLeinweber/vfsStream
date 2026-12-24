@@ -29,8 +29,10 @@ use function fseek;
 use function ftell;
 use function ftruncate;
 use function fwrite;
+use function in_array;
 use function is_file;
 use function rename;
+use function sprintf;
 use function unlink;
 
 use const E_USER_WARNING;
@@ -80,7 +82,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     #[Group('permissions')]
     public function file_put_contentsExistingFileNonWritableDirectory(): void
     {
-        $this->root->chmod(0000);
+        $this->root->chmod(0555);
         file_put_contents($this->fileInRoot->url(), 'This does work.');
         self::assertSame('This does work.', $this->fileInRoot->content());
     }
@@ -141,7 +143,9 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function recognizesEof(): void
     {
         $fp = fopen($this->fileInSubdir->url(), 'r');
-        fseek($fp, 1, SEEK_END);
+        fseek($fp, 0, SEEK_END);
+        self::assertFalse(feof($fp));
+        self::assertSame('', fread($fp, 1));
         self::assertTrue(feof($fp));
         fclose($fp);
     }
@@ -287,7 +291,7 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $fp = fopen($this->fileInRoot->url(), 'rb');
         self::assertSame('file 2', fread($fp, 4096));
-        self::assertSame(0, fwrite($fp, 'foo'));
+        self::assertFalse(fwrite($fp, 'foo'));
         fclose($fp);
         self::assertSame('file 2', $this->fileInRoot->content());
     }
@@ -296,10 +300,10 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotReadFromWriteOnlyFileWithModeW(): void
     {
         $fp = fopen($this->fileInRoot->url(), 'wb');
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         fclose($fp);
         self::assertSame('foo', $this->fileInRoot->content());
     }
@@ -308,10 +312,10 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotReadFromWriteOnlyFileWithModeA(): void
     {
         $fp = fopen($this->fileInRoot->url(), 'ab');
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         fclose($fp);
         self::assertSame('file 2foo', $this->fileInRoot->content());
     }
@@ -321,10 +325,10 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $vfsFile = VfsStream::url('root/modeXtest.txt');
         $fp = fopen($vfsFile, 'xb');
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertSame('', fread($fp, 4096));
+        self::assertFalse(fread($fp, 4096));
         fclose($fp);
         self::assertSame('foo', file_get_contents($vfsFile));
     }
@@ -507,5 +511,88 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         fclose($fp);
 
         self::assertSame("ab\0\0\0\0X", file_get_contents($url));
+    }
+
+    /** @return array<string, array{int, string, bool}> */
+    public static function permissionsAndModes(): array
+    {
+        $modes = ['r', 'r+', 'w', 'w+', 'a', 'a+', 'c', 'c+'];
+        $cases = [];
+        foreach ([0400 => ['r'], 0200 => ['w', 'a', 'c'], 0600 => $modes] as $permissions => $opening) {
+            foreach ($modes as $mode) {
+                $cases[sprintf('%04o with %s', $permissions, $mode)] = [
+                    $permissions,
+                    $mode,
+                    in_array($mode, $opening, true),
+                ];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[Test]
+    #[Group('permissions')]
+    #[DataProvider('permissionsAndModes')]
+    public function openingExistingFileRequiresPermissionsForRequestedAccess(
+        int $permissions,
+        string $mode,
+        bool $opens,
+    ): void {
+        $this->fileInRoot->chmod($permissions);
+
+        self::assertSame($opens, @fopen($this->fileInRoot->url(), $mode) !== false);
+    }
+
+    #[Test]
+    #[Group('permissions')]
+    public function deniedOpenDoesNotTruncateFile(): void
+    {
+        $this->fileInRoot->chmod(0200);
+
+        self::assertFalse(@fopen($this->fileInRoot->url(), 'w+'));
+        self::assertSame('file 2', $this->fileInRoot->content());
+    }
+
+    #[Test]
+    public function emptyFileIsNotAtEndBeforeFirstRead(): void
+    {
+        $fp = fopen(VfsStream::newFile('empty.txt')->at($this->root)->url(), 'r');
+
+        self::assertFalse(feof($fp));
+        self::assertSame('', fread($fp, 1));
+        self::assertTrue(feof($fp));
+        fclose($fp);
+    }
+
+    #[Test]
+    public function positionOfAppendingStreamStartsAtZero(): void
+    {
+        $fp = fopen($this->fileInRoot->url(), 'a');
+
+        self::assertSame(0, ftell($fp));
+        fclose($fp);
+    }
+
+    #[Test]
+    public function appendAndReadModeReadsFromStart(): void
+    {
+        $fp = fopen($this->fileInRoot->url(), 'a+');
+
+        self::assertSame('file 2', fread($fp, 4096));
+        fclose($fp);
+    }
+
+    #[Test]
+    public function appendAndReadModeContinuesReadingBehindAppendedData(): void
+    {
+        $fp = fopen($this->fileInRoot->url(), 'a+');
+
+        self::assertSame('fi', fread($fp, 2));
+        fwrite($fp, 'XY');
+        self::assertSame('', fread($fp, 4096));
+        fseek($fp, 2);
+        self::assertSame('le 2XY', fread($fp, 4096));
+        fclose($fp);
     }
 }

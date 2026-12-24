@@ -28,7 +28,7 @@ use const SEEK_SET;
 final class OpenedFile
 {
     private int $position = 0;
-    /** an appending handle writes to the end of the file, wherever it is positioned */
+    /** an appending handle starts at the beginning, but writes to the end of the file wherever it is positioned */
     private bool $appending = false;
 
     public function __construct(private readonly File $base)
@@ -49,7 +49,6 @@ final class OpenedFile
     {
         $this->appending = true;
         $this->base->openForAppend();
-        $this->savePosition();
     }
 
     public function openWithTruncate(): void

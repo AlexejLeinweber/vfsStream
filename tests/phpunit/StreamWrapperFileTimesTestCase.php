@@ -24,6 +24,7 @@ use function filectime;
 use function filemtime;
 use function fopen;
 use function fread;
+use function ftruncate;
 use function fwrite;
 use function rename;
 use function sleep;
@@ -108,7 +109,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         fclose(fopen($file->url(), 'wb'));
         self::assertEqualsWithDelta(time(), fileatime($file->url()), 2);
         self::assertEqualsWithDelta(time(), filemtime($file->url()), 2);
-        self::assertSame(100, filectime($file->url()));
+        self::assertEqualsWithDelta(time(), filectime($file->url()), 2);
     }
 
     #[Test]
@@ -144,7 +145,7 @@ class StreamWrapperFileTimesTestCase extends TestCase
         fclose($fp);
         self::assertEqualsWithDelta($openTime + 2, filemtime($file->url()), 1);
         self::assertEqualsWithDelta($openTime, fileatime($file->url()), 1);
-        self::assertSame(100, filectime($file->url()));
+        self::assertEqualsWithDelta($openTime + 2, filectime($file->url()), 1);
     }
 
     #[Test]
@@ -224,5 +225,22 @@ class StreamWrapperFileTimesTestCase extends TestCase
         self::assertSame(300, filemtime($target));
         self::assertSame(300, fileatime($target));
         self::assertSame(300, filectime($target));
+    }
+
+    #[Test]
+    public function truncateFileChangesModificationAndAttributeModificationTime(): void
+    {
+        $file = VfsStream::newFile('foo.txt')
+             ->setContent('content')
+             ->at($this->root)
+             ->setLastModified(100)
+             ->setLastAccessed(100)
+             ->setLastAttributeModified(100);
+        $fp = fopen($file->url(), 'r+');
+        ftruncate($fp, 2);
+        fclose($fp);
+
+        self::assertEqualsWithDelta(time(), filemtime($file->url()), 2);
+        self::assertEqualsWithDelta(time(), filectime($file->url()), 2);
     }
 }

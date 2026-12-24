@@ -101,7 +101,7 @@ jobs:
     name: Coverage
     runs-on: ubuntu-latest
     env:
-      MIN_LINE_COVERAGE: 95
+      MIN_LINE_COVERAGE: 98
 
     steps:
       - name: Checkout

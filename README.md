@@ -6,7 +6,7 @@ This repository is an independently maintained continuation of [bovigo/vfsStream
 
 ### Credits
 
-vfsStream was created by [Frank Kleine](http://frankkleine.de/) and developed by the contributors of [bovigo/vfsStream](https://github.com/bovigo/vfsStream/graphs/contributors). This repository builds on their work and is not affiliated with or endorsed by them.
+vfsStream was created by [Frank Kleine](https://frankkleine.de/) and developed by the contributors of [bovigo/vfsStream](https://github.com/bovigo/vfsStream/graphs/contributors). This repository builds on their work and is not affiliated with or endorsed by them.
 
 ### Installation
 

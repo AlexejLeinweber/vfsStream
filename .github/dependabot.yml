@@ -1,15 +1,30 @@
 version: 2
 updates:
-- package-ecosystem: composer
-  directory: "/"
-  schedule:
-    interval: weekly
-  open-pull-requests-limit: 10
-  cooldown:
-    default-days: 7
-- package-ecosystem: "github-actions"
-  directory: "/"
-  cooldown:
-    default-days: 7
-  schedule:
-    interval: "weekly"
+  # vfsStream has no runtime dependencies: every package is a development tool
+  - package-ecosystem: composer
+    directory: "/"
+    schedule:
+      interval: weekly
+    # minor and patch updates come as one pull request; each major update comes on its own,
+    # as it may need changes to code or configuration
+    groups:
+      development-tools:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 7

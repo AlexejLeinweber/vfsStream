@@ -349,4 +349,68 @@ class ErroneousFileTestCase extends FileTestCase
 
         self::assertSame(-1, $actual);
     }
+
+    public function testOpenWithErrorMessageKeepsPosition(): void
+    {
+        $file = VfsStream::newErroneousFile('foo', ['open' => 'failure'])->setContent('data');
+        $file->read(2);
+
+        @$file->open();
+
+        self::assertSame(2, $file->position());
+    }
+
+    public function testOpenForAppendWithErrorMessageKeepsPosition(): void
+    {
+        $file = VfsStream::newErroneousFile('foo', ['open' => 'failure'])->setContent('data');
+
+        @$file->openForAppend();
+
+        self::assertSame(0, $file->position());
+    }
+
+    public function testOpenWithTruncateWithErrorMessageKeepsContent(): void
+    {
+        $file = VfsStream::newErroneousFile('foo', ['open' => 'failure'])->setContent('data');
+
+        @$file->openWithTruncate();
+
+        self::assertSame('data', $file->content());
+    }
+
+    public function testOpenWithoutErrorMessageRewinds(): void
+    {
+        $this->file->setContent('data');
+        $this->file->read(2);
+
+        $this->file->open();
+
+        self::assertSame(0, $this->file->position());
+    }
+
+    public function testOpenForAppendWithoutErrorMessageMovesToEnd(): void
+    {
+        $this->file->setContent('data');
+
+        $this->file->openForAppend();
+
+        self::assertSame(4, $this->file->position());
+    }
+
+    public function testOpenWithTruncateWithoutErrorMessageTruncates(): void
+    {
+        $this->file->setContent('data');
+
+        $this->file->openWithTruncate();
+
+        self::assertSame('', $this->file->content());
+    }
+
+    public function testReadWithErrorMessageReturnsNoContent(): void
+    {
+        $file = VfsStream::newErroneousFile('foo', ['read' => 'failure'])->setContent('data');
+
+        self::assertSame('', @$file->read(4));
+        self::assertSame('', @$file->readUntilEnd());
+    }
 }

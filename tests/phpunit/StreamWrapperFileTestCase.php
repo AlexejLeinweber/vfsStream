@@ -33,6 +33,7 @@ use function in_array;
 use function is_file;
 use function rename;
 use function sprintf;
+use function touch;
 use function unlink;
 
 use const E_USER_NOTICE;
@@ -637,5 +638,55 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
         fseek($fp, 2);
         self::assertSame('le 2XY', fread($fp, 4096));
         fclose($fp);
+    }
+
+    #[Test]
+    public function illegalModeIsNotReportedWithoutReportErrorsOption(): void
+    {
+        $url = $this->fileInRoot->url();
+
+        self::assertNull(self::captureLastError(static function () use ($url): void {
+            self::assertFalse((new StreamWrapper())->stream_open($url, 'invalid', 0));
+        }));
+    }
+
+    #[Test]
+    public function illegalModeIsReportedWithoutItsFlavours(): void
+    {
+        $url = $this->fileInRoot->url();
+
+        self::assertErrorTriggered(
+            static function () use ($url): void {
+                (new StreamWrapper())->stream_open($url, 'zbt+', STREAM_REPORT_ERRORS);
+            },
+            E_USER_WARNING,
+            'Illegal mode z, use r, w, a, x or c, flavoured with t, b and/or +',
+        );
+    }
+
+    #[Test]
+    #[Group('permissions')]
+    public function deniedOpenIsReportedWithReportErrorsOption(): void
+    {
+        $this->fileInRoot->chmod(0000);
+        $url = $this->fileInRoot->url();
+
+        self::assertErrorTriggered(
+            static function () use ($url): void {
+                self::assertFalse((new StreamWrapper())->stream_open($url, 'r', STREAM_REPORT_ERRORS));
+            },
+            E_USER_WARNING,
+            'Permission denied',
+        );
+    }
+
+    #[Test]
+    public function touchOfPathOutsideRootReportsMissingFile(): void
+    {
+        $messages = self::captureErrorMessages(static function (): void {
+            self::assertFalse(touch(VfsStream::url('missing')));
+        });
+
+        self::assertSame(['File missing does not exist'], $messages);
     }
 }

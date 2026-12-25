@@ -73,4 +73,12 @@ class StructureVisitorTestCase extends TestCase
         $root = VfsStream::setup('root', null, $structure['root']);
         self::assertSame($structure, $this->structureVisitor->visitDirectory($root)->getStructure());
     }
+
+    #[Test]
+    public function resetForgetsCollectedStructure(): void
+    {
+        $this->structureVisitor->visitFile(VfsStream::newFile('foo.txt'));
+
+        self::assertSame([], $this->structureVisitor->reset()->getStructure());
+    }
 }

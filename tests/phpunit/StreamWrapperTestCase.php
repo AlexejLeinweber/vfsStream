@@ -1014,4 +1014,62 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
         self::assertTrue($this->root->hasChild('new'));
         self::assertFalse($this->root->hasChild('missing'));
     }
+
+    /** @return iterable<string, array{callable(string): bool, string}> */
+    public static function ownershipChangesOfMissingPath(): iterable
+    {
+        yield 'chown with id' => [static fn (string $url): bool => chown($url, 1), 'chown'];
+        yield 'chown with name' => [static fn (string $url): bool => chown($url, 'someone'), 'chown'];
+        yield 'chgrp with id' => [static fn (string $url): bool => chgrp($url, 1), 'chgrp'];
+        yield 'chgrp with name' => [static fn (string $url): bool => chgrp($url, 'someone'), 'chgrp'];
+    }
+
+    /** @param callable(string): bool $change */
+    #[Test]
+    #[DataProvider('ownershipChangesOfMissingPath')]
+    public function ownershipChangeOfMissingPathNamesTheFunction(callable $change, string $function): void
+    {
+        self::assertErrorTriggered(
+            static function () use ($change): void {
+                self::assertFalse($change(VfsStream::url('root/doesNotExist')));
+            },
+            E_USER_WARNING,
+            $function . '(): No such file or directory',
+        );
+    }
+
+    #[Test]
+    #[Group('permissions')]
+    public function chmodOfFileOwnedByOtherUserIsNotPermitted(): void
+    {
+        $this->fileInRoot->chown(VfsStream::getCurrentUser() + 1);
+        $url = $this->fileInRoot->url();
+
+        self::assertErrorTriggered(
+            static function () use ($url): void {
+                self::assertFalse(chmod($url, 0777));
+            },
+            E_USER_WARNING,
+            'chmod(): Operation not permitted',
+        );
+    }
+
+    #[Test]
+    public function renameToNameStartingWithSourceName(): void
+    {
+        self::assertTrue(rename($this->subdir->url(), $this->subdir->url() . 'Renamed'));
+        self::assertTrue($this->root->hasChild('subdirRenamed'));
+    }
+
+    #[Test]
+    public function renameIntoMissingDirectoryWarnsOnce(): void
+    {
+        $from = $this->fileInRoot->url();
+
+        $messages = self::captureErrorMessages(static function () use ($from): void {
+            self::assertFalse(rename($from, VfsStream::url('root/missing/file')));
+        });
+
+        self::assertSame(['No such file or directory'], $messages);
+    }
 }

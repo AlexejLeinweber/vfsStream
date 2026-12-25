@@ -13,15 +13,6 @@ namespace Alein\VfsStream;
 
 final class BlockDevice extends File
 {
-    public function __construct(string $name, int|null $permissions = null)
-    {
-        if ($name === '') {
-            throw new VfsStreamException('Name of block device was empty');
-        }
-
-        parent::__construct($name, $permissions);
-    }
-
     public function getType(): ContentType
     {
         return ContentType::Block;

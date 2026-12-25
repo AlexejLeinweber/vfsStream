@@ -350,4 +350,37 @@ class DirectoryTestCase extends TestCase
 
         return $root;
     }
+
+    #[Test]
+    public function totalSizeSumsUpAllSubdirectories(): void
+    {
+        $root = VfsStream::setup('root', null, ['a' => ['f' => 'abc'], 'b' => ['g' => 'de'], 'x' => 'z']);
+
+        self::assertSame(6, $root->totalSize());
+    }
+
+    #[Test]
+    public function pathsOfNestedChildrenFollowWhenDirectoryIsAdded(): void
+    {
+        $directory = VfsStream::newDirectory('a');
+        $file = VfsStream::newFile('c')->at(VfsStream::newDirectory('b')->at($directory));
+
+        $directory->at(VfsStream::setup());
+
+        self::assertSame('vfs://root/a/b/c', $file->url());
+    }
+
+    #[Test]
+    public function directoriesNamedLikeDotEntriesAreDots(): void
+    {
+        self::assertTrue(VfsStream::newDirectory('.')->isDot());
+        self::assertTrue(VfsStream::newDirectory('..')->isDot());
+        self::assertFalse(VfsStream::newDirectory('...')->isDot());
+    }
+
+    #[Test]
+    public function leadingSlashIsRemovedFromName(): void
+    {
+        self::assertSame('foo', VfsStream::newDirectory('/foo')->getName());
+    }
 }

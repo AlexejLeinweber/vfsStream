@@ -23,7 +23,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use function bin2hex;
-use function chmod;
 use function clearstatcache;
 use function file_get_contents;
 use function file_put_contents;
@@ -31,23 +30,17 @@ use function fileatime;
 use function filemtime;
 use function fileperms;
 use function filesize;
-use function is_dir;
-use function is_file;
 use function mkdir;
 use function posix_geteuid;
 use function random_bytes;
-use function rmdir;
 use function scandir;
 use function str_repeat;
 use function sys_get_temp_dir;
-use function unlink;
-
-use const DIRECTORY_SEPARATOR;
-use const PHP_OS_FAMILY;
 
 class CopyToFileSystemTestCase extends TestCase
 {
     use StructureAssertions;
+    use TemporaryFiles;
 
     private string $target;
 
@@ -59,39 +52,6 @@ class CopyToFileSystemTestCase extends TestCase
     protected function tearDown(): void
     {
         self::remove($this->target);
-    }
-
-    private static function remove(string $path): void
-    {
-        if (is_file($path)) {
-            unlink($path);
-
-            return;
-        }
-
-        if (! is_dir($path)) {
-            return;
-        }
-
-        chmod($path, 0700);
-        foreach (scandir($path) ?: [] as $entry) {
-            if ($entry === '.' || $entry === '..') {
-                continue;
-            }
-
-            self::remove($path . DIRECTORY_SEPARATOR . $entry);
-        }
-
-        rmdir($path);
-    }
-
-    private function skipOnWindows(): void
-    {
-        if (PHP_OS_FAMILY !== 'Windows') {
-            return;
-        }
-
-        self::markTestSkipped('Windows does not support Unix permissions.');
     }
 
     #[Test]
@@ -315,5 +275,25 @@ class CopyToFileSystemTestCase extends TestCase
         $copy = VfsStream::copyFromFileSystem($this->target, VfsStream::setup('copy'));
 
         self::assertDirectoryHasStructure($structure, $copy);
+    }
+
+    #[Test]
+    public function writesContentUpToMaximumSize(): void
+    {
+        VfsStream::setup('root', null, ['file' => str_repeat('a', 1048576)]);
+
+        VfsStream::copyToFileSystem($this->target);
+
+        self::assertSame(str_repeat('a', 1048576), file_get_contents($this->target . '/file'));
+    }
+
+    #[Test]
+    public function writesNoContentAboveMaximumSize(): void
+    {
+        VfsStream::setup('root', null, ['file' => str_repeat('a', 1048577)]);
+
+        VfsStream::copyToFileSystem($this->target);
+
+        self::assertSame(str_repeat("\0", 1048577), file_get_contents($this->target . '/file'));
     }
 }

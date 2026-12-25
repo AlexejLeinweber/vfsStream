@@ -527,8 +527,6 @@ final class FileSystem
             return false;
         }
 
-        clearstatcache();
-
         return $parent->removeChild($node->getName());
     }
 

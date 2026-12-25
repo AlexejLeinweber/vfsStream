@@ -175,4 +175,17 @@ class LargeFileContentTestCase extends TestCase
         self::assertSame(113, $this->largeFileContent->size());
         self::assertSame(str_repeat(' ', 110) . 'abc', $this->largeFileContent->content());
     }
+
+    #[Test]
+    public function truncateRemovesDataFromNewSizeOn(): void
+    {
+        $content = new LargeFileContent(10);
+        $content->seek(5, SEEK_SET);
+        $content->write('x');
+
+        $content->truncate(5);
+        $content->truncate(10);
+
+        self::assertSame(str_repeat(' ', 10), $content->content());
+    }
 }

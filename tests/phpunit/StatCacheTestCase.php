@@ -27,6 +27,7 @@ use function fileowner;
 use function filesize;
 use function fopen;
 use function ftruncate;
+use function rmdir;
 use function touch;
 
 /**
@@ -138,5 +139,27 @@ class StatCacheTestCase extends TestCase
         $this->file->setContent('other');
 
         self::assertSame(5, filesize($this->file->url()));
+    }
+
+    #[Test]
+    public function rmdirIsVisibleToNextStat(): void
+    {
+        $root = VfsStream::setup('root', null, ['dir' => []]);
+        self::assertDirectoryExists($root->url() . '/dir');
+
+        rmdir($root->url() . '/dir');
+
+        self::assertDirectoryDoesNotExist($root->url() . '/dir');
+    }
+
+    #[Test]
+    public function rmdirOfRootIsVisibleToNextStat(): void
+    {
+        $root = VfsStream::setup();
+        self::assertDirectoryExists($root->url());
+
+        rmdir($root->url());
+
+        self::assertDirectoryDoesNotExist(VfsStream::url('root'));
     }
 }

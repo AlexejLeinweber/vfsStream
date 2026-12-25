@@ -555,4 +555,13 @@ class VfsStreamTestCase extends TestCase
 
         VfsStream::setup('root', null, ['dir' => ['count.txt' => 123]]);
     }
+
+    #[Test]
+    public function onlyNamesEnclosedInBracketsCreateBlockDevices(): void
+    {
+        $root = VfsStream::setup('root', null, ['a[b]' => 'x', '[c]d' => 'y']);
+
+        self::assertSame(ContentType::File, $root->getChild('a[b]')?->getType());
+        self::assertSame(ContentType::File, $root->getChild('[c]d')?->getType());
+    }
 }

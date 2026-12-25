@@ -20,6 +20,8 @@ use function dir;
 use function fopen;
 use function mkdir;
 use function rename;
+use function restore_error_handler;
+use function set_error_handler;
 use function unlink;
 
 class StreamWrapperWithoutRootTestCase extends TestCase
@@ -65,5 +67,23 @@ class StreamWrapperWithoutRootTestCase extends TestCase
     {
         self::assertTrue(mkdir(VfsStream::url('foo/bar'), 0777, true));
         self::assertDirectoryExists(VfsStream::url('foo/bar'));
+    }
+
+    #[Test]
+    public function nestedDirectoryWithoutRecursiveFlagIsReported(): void
+    {
+        $messages = [];
+        set_error_handler(static function (int $level, string $message) use (&$messages): bool {
+            $messages[] = $message;
+
+            return true;
+        });
+        try {
+            mkdir(VfsStream::url('foo/bar'));
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame(['mkdir(): No such file or directory'], $messages);
     }
 }

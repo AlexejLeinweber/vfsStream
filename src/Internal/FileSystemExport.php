@@ -56,7 +56,7 @@ final readonly class FileSystemExport
             if (! is_dir($path) || scandir($path) !== ['.', '..']) {
                 throw new InvalidArgumentException('Can not export to ' . $path . ': not an empty directory.');
             }
-        } elseif (! @mkdir($path, 0777, true)) {
+        } elseif (! @mkdir($path, recursive: true)) {
             throw new VfsStreamException('Can not create ' . $path . '.');
         }
 

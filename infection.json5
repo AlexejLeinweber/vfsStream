@@ -1,0 +1,83 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"]
+    },
+    "timeout": 30,
+    "logs": {
+        "text": "build/infection.log",
+        "summary": "build/infection-summary.log"
+    },
+    "minMsi": 100,
+    "minCoveredMsi": 100,
+    // Each ignored mutant changes no observable behaviour or only the wording of an exception message.
+    "mutators": {
+        "@default": true,
+        "Concat": {
+            "ignore": [
+                "Alein\\VfsStream\\StreamWrapper::register",
+                "Alein\\VfsStream\\StreamWrapper::unregister",
+                "Alein\\VfsStream\\Visitor\\BaseVisitor::visit"
+            ]
+        },
+        "ConcatOperandRemoval": {
+            "ignore": [
+                "Alein\\VfsStream\\StreamWrapper::register",
+                "Alein\\VfsStream\\StreamWrapper::unregister",
+                "Alein\\VfsStream\\Visitor\\BaseVisitor::visit"
+            ]
+        },
+        // the count is cut down to the bytes left anyway
+        "GreaterThan": {
+            "ignore": ["Alein\\VfsStream\\Content\\LargeFileContent::doRead"]
+        },
+        // the internal pointer of the children is at the first one already
+        "FunctionCallRemoval": {
+            "ignore": ["Alein\\VfsStream\\Internal\\ContainerIterator::__construct"]
+        },
+        // the structure is empty on construction already
+        "MethodCallRemoval": {
+            "ignore": ["Alein\\VfsStream\\Visitor\\StructureVisitor::__construct"]
+        },
+        // without a root directory nothing can be written
+        "NullSafeMethodCall": {
+            "ignore": ["Alein\\VfsStream\\Internal\\FileSystem::spaceLeft"]
+        },
+        // spaceLeft(): see NullSafeMethodCall; exportFile(): a size of 0 or 1 writes the same empty file;
+        // copyFromFileSystem(): the fifth last octal digit belongs to the file type and is 0 for files
+        "DecrementInteger": {
+            "ignore": [
+                "Alein\\VfsStream\\Internal\\FileSystem::spaceLeft",
+                "Alein\\VfsStream\\Internal\\FileSystemExport::exportFile",
+                "Alein\\VfsStream\\VfsStream::copyFromFileSystem"
+            ]
+        },
+        "IncrementInteger": {
+            "ignore": [
+                "Alein\\VfsStream\\Internal\\FileSystem::spaceLeft",
+                "Alein\\VfsStream\\Internal\\FileSystemExport::exportFile"
+            ]
+        },
+        // PHP calls the stream wrapper methods and ignores the result of rewinddir() and closedir()
+        "PublicVisibility": {
+            "ignore": [
+                "Alein\\VfsStream\\StreamWrapper::stream_cast",
+                "Alein\\VfsStream\\StreamWrapper::dir_closedir",
+                "Alein\\VfsStream\\PHPUnit\\StructureAssertions::assertDirectoryHasStructure"
+            ]
+        },
+        "ProtectedVisibility": {
+            "ignore": ["Alein\\VfsStream\\Visitor\\PrintVisitor::printContent"]
+        },
+        "TrueValue": {
+            "ignore": [
+                "Alein\\VfsStream\\StreamWrapper::dir_rewinddir",
+                "Alein\\VfsStream\\StreamWrapper::dir_closedir"
+            ]
+        },
+        // PHP calls readdir() and rewinddir() only on an opened directory
+        "Throw_": {
+            "ignore": ["Alein\\VfsStream\\StreamWrapper::openedDirectory"]
+        }
+    }
+}

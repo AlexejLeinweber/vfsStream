@@ -34,7 +34,8 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "shipmonk/phpstan-rules": "^4.4"
+        "shipmonk/phpstan-rules": "^4.4",
+        "infection/infection": "^0.35.16"
     },
     "autoload": {
         "psr-4": {
@@ -53,11 +54,13 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "mutation": "infection --threads=max"
     },
     "config": {
       "allow-plugins": {
-        "dealerdirect/phpcodesniffer-composer-installer": true
-      }
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "infection/extension-installer": true
+        }
     }
 }

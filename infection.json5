@@ -3,7 +3,9 @@
     "source": {
         "directories": ["src"]
     },
-    "timeout": 30,
+    // a mutant runs only the tests covering it, which take less than a second; a mutant causing an endless loop
+    // waits for the whole timeout
+    "timeout": 10,
     "logs": {
         "text": "build/infection.log",
         "summary": "build/infection-summary.log"

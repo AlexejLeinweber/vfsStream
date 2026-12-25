@@ -177,6 +177,6 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress
 
-      # the minimum MSI is set in infection.json5
+      # the minimum MSI is set in infection.json5; with --threads=max Infection leaves one core of the runner unused
       - name: Run Infection
-        run: vendor/bin/infection --threads=max --no-progress --logger-github
+        run: vendor/bin/infection --threads="$(nproc)" --no-progress --logger-github

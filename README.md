@@ -27,6 +27,8 @@ Then require it as a development dependency. Only pre-releases exist so far, so 
 composer require --dev alein/vfsstream:^1.0@alpha
 ```
 
+vfsStream requires PHP 8.5 or later and works with any test framework. Its PHPUnit integration in `Alein\VfsStream\PHPUnit`, the structure assertions and the reset extension, is tested with PHPUnit 13.5 and later.
+
 The repository is private: Composer needs a GitHub token with access to it, see [Composer's authentication docs](https://getcomposer.org/doc/articles/authentication-for-private-packages.md#github-oauth).
 
 ### Usage

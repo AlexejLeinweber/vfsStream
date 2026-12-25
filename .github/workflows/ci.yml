@@ -63,10 +63,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-versions:
-          - '8.5'
-          - '8.6'
-        dependencies: ['install', 'update --prefer-lowest', 'update']
+        # vfsStream has no runtime dependencies: the lowest dependencies check the PHPUnit integration in
+        # src/PHPUnit against the oldest supported PHPUnit
+        include:
+          - php-versions: '8.5'
+            dependencies: install
+          - php-versions: '8.6'
+            dependencies: install
+          - php-versions: '8.5'
+            dependencies: update --prefer-lowest
 
     steps:
       - name: Checkout

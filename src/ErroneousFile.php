@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
+use Alein\VfsStream\Internal\Stat;
+
 use function trigger_error;
 
 use const E_USER_WARNING;
@@ -146,7 +148,7 @@ final class ErroneousFile extends File
         if (isset($this->errorMessages['stat'])) {
             trigger_error($this->errorMessages['stat'], E_USER_WARNING);
 
-            return -1;
+            return Stat::UNKNOWN;
         }
 
         return parent::size();
@@ -169,7 +171,7 @@ final class ErroneousFile extends File
         if (isset($this->errorMessages['stat'])) {
             trigger_error($this->errorMessages['stat'], E_USER_WARNING);
 
-            return -1;
+            return Stat::UNKNOWN;
         }
 
         return parent::filemtime();
@@ -180,7 +182,7 @@ final class ErroneousFile extends File
         if (isset($this->errorMessages['stat'])) {
             trigger_error($this->errorMessages['stat'], E_USER_WARNING);
 
-            return -1;
+            return Stat::UNKNOWN;
         }
 
         return parent::fileatime();
@@ -191,7 +193,7 @@ final class ErroneousFile extends File
         if (isset($this->errorMessages['stat'])) {
             trigger_error($this->errorMessages['stat'], E_USER_WARNING);
 
-            return -1;
+            return Stat::UNKNOWN;
         }
 
         return parent::filectime();

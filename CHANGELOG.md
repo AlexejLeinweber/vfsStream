@@ -14,6 +14,7 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 - Add PHPUnit extension `Alein\VfsStream\PHPUnit\ResetExtension`, which calls `VfsStream::reset()` after each test
 - Add `ErroneousDirectory` and `VfsStream::newErroneousDirectory()`: a directory that triggers a warning with the given message and fails on open, read, create or remove of an entry through `vfs://` URLs
 - Add `VfsStream::copyToFileSystem()`, which writes the entries below a directory to the real file system, the counterpart of `VfsStream::copyFromFileSystem()`
+- Add `VfsStream::DEFAULT_MAX_FILE_SIZE`, the default maximum size of files whose content `copyFromFileSystem()` and `copyToFileSystem()` copy
 - Add PHPUnit constraint `Alein\VfsStream\PHPUnit\HasStructure` and trait `StructureAssertions` with `assertDirectoryHasStructure()`, which compare all entries below a directory with a structure in the format of `VfsStream::setup()`
 
 ### Changed

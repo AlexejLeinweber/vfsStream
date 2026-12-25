@@ -43,13 +43,11 @@
         "NullSafeMethodCall": {
             "ignore": ["Alein\\VfsStream\\Internal\\FileSystem::spaceLeft"]
         },
-        // spaceLeft(): see NullSafeMethodCall; exportFile(): a size of 0 or 1 writes the same empty file;
-        // copyFromFileSystem(): the fifth last octal digit belongs to the file type and is 0 for files
+        // spaceLeft(): see NullSafeMethodCall; exportFile(): a size of 0 or 1 writes the same empty file
         "DecrementInteger": {
             "ignore": [
                 "Alein\\VfsStream\\Internal\\FileSystem::spaceLeft",
-                "Alein\\VfsStream\\Internal\\FileSystemExport::exportFile",
-                "Alein\\VfsStream\\VfsStream::copyFromFileSystem"
+                "Alein\\VfsStream\\Internal\\FileSystemExport::exportFile"
             ]
         },
         "IncrementInteger": {
@@ -74,6 +72,10 @@
                 "Alein\\VfsStream\\StreamWrapper::dir_rewinddir",
                 "Alein\\VfsStream\\StreamWrapper::dir_closedir"
             ]
+        },
+        // false, for a file that vanished, gives no permission bits either way
+        "CastInt": {
+            "ignore": ["Alein\\VfsStream\\VfsStream::permissionsOf"]
         },
         // PHP calls readdir() and rewinddir() only on an opened directory
         "Throw_": {

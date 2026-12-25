@@ -16,6 +16,7 @@ use Alein\VfsStream\ContentType;
 
 use function array_merge;
 use function array_values;
+use function in_array;
 use function spl_object_id;
 
 /**
@@ -25,6 +26,9 @@ use function spl_object_id;
  */
 final class Stat
 {
+    /** Value of a stat entry that is not known; for times or size it lets stat() fail */
+    public const int UNKNOWN = -1;
+
     /**
      * returns false when a time or the size of the content is unknown
      *
@@ -36,7 +40,7 @@ final class Stat
         $ctime = $node->filectime();
         $mtime = $node->filemtime();
         $size = $node->size();
-        if ($atime === -1 || $ctime === -1 || $mtime === -1 || $size === -1) {
+        if (in_array(self::UNKNOWN, [$atime, $ctime, $mtime, $size], true)) {
             return false;
         }
 
@@ -52,8 +56,8 @@ final class Stat
             'atime' => $atime,
             'mtime' => $mtime,
             'ctime' => $ctime,
-            'blksize' => -1,
-            'blocks' => -1,
+            'blksize' => self::UNKNOWN,
+            'blocks' => self::UNKNOWN,
         ];
 
         return array_merge(array_values($fileStat), $fileStat);

@@ -18,6 +18,7 @@ use Alein\VfsStream\Internal\Quota;
 use Alein\VfsStream\Visitor\Visitor;
 use DirectoryIterator;
 use InvalidArgumentException;
+use SplFileInfo;
 
 use function array_map;
 use function explode;
@@ -28,7 +29,6 @@ use function get_debug_type;
 use function implode;
 use function is_array;
 use function is_string;
-use function octdec;
 use function posix_getgid;
 use function posix_getuid;
 use function preg_match;
@@ -56,6 +56,12 @@ class VfsStream
     public const int GROUP_USER_1 = 1;
 
     public const int GROUP_USER_2 = 2;
+
+    /** Files above this size in bytes are copied by copyFromFileSystem() and copyToFileSystem() without content. */
+    public const int DEFAULT_MAX_FILE_SIZE = 1048576;
+
+    /** Permission bits of a mode, without the bits of the file type */
+    private const int PERMISSION_BITS = 07777;
     protected static int $umask = 0000;
     private static bool $dotFiles = true;
     private static int|null $currentUser = null;
@@ -258,7 +264,7 @@ class VfsStream
      * names.
      * File permissions are copied as well.
      * Please note that file contents will only be copied if their file size
-     * does not exceed the given $maxFileSize which defaults to 1024 KB. In case
+     * does not exceed the given $maxFileSize, by default DEFAULT_MAX_FILE_SIZE. In case
      * the file is larger file content will be mocked, see
      * https://github.com/mikey179/vfsStream/wiki/MockingLargeFiles.
      *
@@ -270,7 +276,7 @@ class VfsStream
     public static function copyFromFileSystem(
         string $path,
         Directory|null $baseDir = null,
-        int $maxFileSize = 1048576,
+        int $maxFileSize = self::DEFAULT_MAX_FILE_SIZE,
     ): Directory {
         if ($baseDir === null) {
             /** @var Directory|null $baseDir **/
@@ -301,7 +307,7 @@ class VfsStream
 
                     self::newFile(
                         $fileinfo->getFilename(),
-                        (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                        self::permissionsOf($fileinfo),
                     )
                         ->setContent($content)
                         ->at($baseDir);
@@ -313,7 +319,7 @@ class VfsStream
                             $fileinfo->getPathname(),
                             self::newDirectory(
                                 $fileinfo->getFilename(),
-                                (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                                self::permissionsOf($fileinfo),
                             )->at($baseDir),
                             $maxFileSize,
                         );
@@ -324,7 +330,7 @@ class VfsStream
                 case 'block':
                     self::newBlock(
                         $fileinfo->getFilename(),
-                        (int) octdec(substr(sprintf('%o', $fileinfo->getPerms()), -4)),
+                        self::permissionsOf($fileinfo),
                     )->at($baseDir);
                     break;
             }
@@ -349,7 +355,7 @@ class VfsStream
     public static function copyToFileSystem(
         string $path,
         Directory|null $directory = null,
-        int $maxFileSize = 1048576,
+        int $maxFileSize = self::DEFAULT_MAX_FILE_SIZE,
     ): void {
         $directory ??= StreamWrapper::getRoot();
         if ($directory === null) {
@@ -357,6 +363,11 @@ class VfsStream
         }
 
         (new FileSystemExport($maxFileSize))->export($directory, $path);
+    }
+
+    private static function permissionsOf(SplFileInfo $file): int
+    {
+        return (int) $file->getPerms() & self::PERMISSION_BITS;
     }
 
     public static function newFile(string $name, int|null $permissions = null): File

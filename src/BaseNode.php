@@ -19,6 +19,15 @@ use function time;
 
 abstract class BaseNode implements Node
 {
+    private const int READ = 04;
+    private const int WRITE = 02;
+    private const int EXECUTE = 01;
+
+    /** Positions of the permission bits of owner, group and others within the permissions */
+    private const int OWNER_OFFSET = 6;
+    private const int GROUP_OFFSET = 3;
+    private const int OTHERS_OFFSET = 0;
+
     protected int $lastAccessed;
     protected int $lastAttributeModified;
     protected int $lastModified;
@@ -151,41 +160,32 @@ abstract class BaseNode implements Node
 
     public function isReadable(int $user, int $group): bool
     {
-        if ($this->user === $user) {
-            $check = 0400;
-        } elseif ($this->group === $group) {
-            $check = 0040;
-        } else {
-            $check = 0004;
-        }
-
-        return (bool) ($this->permissions & $check);
+        return $this->permits(self::READ, $user, $group);
     }
 
     public function isWritable(int $user, int $group): bool
     {
-        if ($this->user === $user) {
-            $check = 0200;
-        } elseif ($this->group === $group) {
-            $check = 0020;
-        } else {
-            $check = 0002;
-        }
-
-        return (bool) ($this->permissions & $check);
+        return $this->permits(self::WRITE, $user, $group);
     }
 
     public function isExecutable(int $user, int $group): bool
     {
-        if ($this->user === $user) {
-            $check = 0100;
-        } elseif ($this->group === $group) {
-            $check = 0010;
-        } else {
-            $check = 0001;
-        }
+        return $this->permits(self::EXECUTE, $user, $group);
+    }
 
-        return (bool) ($this->permissions & $check);
+    /**
+     * Only the permissions of the first class the user belongs to count, like for a native file: an owner without
+     * read permission can not read, even if the group may.
+     */
+    private function permits(int $access, int $user, int $group): bool
+    {
+        $offset = match (true) {
+            $this->user === $user => self::OWNER_OFFSET,
+            $this->group === $group => self::GROUP_OFFSET,
+            default => self::OTHERS_OFFSET,
+        };
+
+        return ($this->permissions & ($access << $offset)) !== 0;
     }
 
     public function chown(int $user): Node

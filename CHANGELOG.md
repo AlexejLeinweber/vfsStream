@@ -8,6 +8,8 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ## [Unreleased]
 
+## [1.0.0-alpha3] - 2026-12-25
+
 ### Added
 
 - Add `VfsStream::reset()` and `StreamWrapper::reset()`, which restore the global state: no root directory, no quota, umask 0000, dotfiles enabled and the user and group of the process
@@ -129,6 +131,7 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 - **BC break:** Removed the protected property `BaseNode::$type`; `File`, `BlockDevice` and `Directory` implement `getType()`, other subclasses of `BaseNode` have to implement it themselves
 - **BC break:** The protected methods `Directory::updateModifications()`, `Directory::getRealChildName()` and `Directory::getChildName()` are replaced by `touchModificationTimes()` and `relativePath()`
 
-[unreleased]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha2...HEAD
+[unreleased]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha3...HEAD
+[1.0.0-alpha3]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha2...v1.0.0-alpha3
 [1.0.0-alpha2]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha1...v1.0.0-alpha2
 [1.0.0-alpha1]: https://github.com/AlexejLeinweber/vfsStream/releases/tag/v1.0.0-alpha1

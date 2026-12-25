@@ -9,6 +9,7 @@ Unreleased
   * added `VfsStream::reset()` and `StreamWrapper::reset()`, which restore the global state: no root directory, no quota, umask 0000, dotfiles enabled and the user and group of the process
   * added PHPUnit extension `Alein\VfsStream\PHPUnit\ResetExtension`, which calls `VfsStream::reset()` after each test
   * added `ErroneousDirectory` and `VfsStream::newErroneousDirectory()`: a directory that triggers a warning with the given message and fails on open, read, create or remove of an entry through `vfs://` URLs
+  * added `VfsStream::copyToFileSystem()`, which writes the entries below a directory to the real file system, the counterpart of `VfsStream::copyFromFileSystem()`
   * added PHPUnit constraint `Alein\VfsStream\PHPUnit\HasStructure` and trait `StructureAssertions` with `assertDirectoryHasStructure()`, which compare all entries below a directory with a structure in the format of `VfsStream::setup()`
   * `mkdir()`, `rmdir()`, `chmod()`, `chown()` and `chgrp()` trigger a warning when they fail, like for a native file, and so does `unlink()` in a directory without write permission
   * `fread()` on a stream opened for writing and `fwrite()` on a stream opened for reading trigger a notice, like for a native file

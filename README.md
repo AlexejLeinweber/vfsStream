@@ -86,6 +86,16 @@ final class ScaffoldTest extends TestCase
 }
 ```
 
+#### Exporting to the real file system
+
+To inspect what the code under test created, for example with `diff -r` or an image viewer, `VfsStream::copyToFileSystem()` writes the entries below the root directory, or below a given directory, to the real file system:
+
+```php
+VfsStream::copyToFileSystem('/tmp/vfs-export');
+```
+
+The target is created if it does not exist; an existing target has to be an empty directory. Permissions and modification and access times are copied, but files stay readable and directories accessible for their owner. Files above the maximum size of 1 MiB, adjustable by the third argument, get their size but no content, block devices are written as files. `VfsStream::copyFromFileSystem()` reads an export back.
+
 #### Resetting global state
 
 Umask, quota, dotfile setting and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:

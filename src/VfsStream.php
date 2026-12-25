@@ -13,6 +13,7 @@ namespace Alein\VfsStream;
 
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\LargeFileContent;
+use Alein\VfsStream\Internal\FileSystemExport;
 use Alein\VfsStream\Internal\Quota;
 use Alein\VfsStream\Visitor\Visitor;
 use DirectoryIterator;
@@ -330,6 +331,32 @@ class VfsStream
         }
 
         return $baseDir;
+    }
+
+    /**
+     * Writes the entries below the given directory, the root directory by default, to a directory of the real
+     * file system, for example to inspect what the code under test created.
+     *
+     * The target is created if it does not exist; an existing target has to be an empty directory. Permissions
+     * as well as modification and access times are copied. Files whose size exceeds $maxFileSize get their
+     * size, but no content, which takes little disk space on most file systems. Block devices are written as files.
+     *
+     * @param int $maxFileSize maximum file size of files to copy content from
+     *
+     * @throws InvalidArgumentException
+     * @throws VfsStreamException
+     */
+    public static function copyToFileSystem(
+        string $path,
+        Directory|null $directory = null,
+        int $maxFileSize = 1048576,
+    ): void {
+        $directory ??= StreamWrapper::getRoot();
+        if ($directory === null) {
+            throw new InvalidArgumentException('No directory given and no root directory set.');
+        }
+
+        (new FileSystemExport($maxFileSize))->export($directory, $path);
     }
 
     public static function newFile(string $name, int|null $permissions = null): File

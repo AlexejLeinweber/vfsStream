@@ -173,7 +173,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function is_readable(string $element): void
     {
         self::assertTrue(is_readable($this->$element->url()));
-        self::assertTrue(is_readable($this->$element->url() . '/.'));
     }
 
     #[Test]
@@ -230,7 +229,6 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     public function is_writable(string $element): void
     {
         self::assertTrue(is_writable($this->$element->url()));
-        self::assertTrue(is_writable($this->$element->url() . '/.'));
     }
 
     #[Test]
@@ -351,7 +349,21 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     {
         // decoct() returns a string, the data provider gives the digits as int
         self::assertEquals($permissions, decoct(fileperms($this->$element->url())));
-        self::assertEquals($permissions, decoct(fileperms($this->$element->url() . '/.')));
+    }
+
+    #[Test]
+    public function trailingDotIsResolvedForDirectories(): void
+    {
+        self::assertTrue(is_readable($this->subdir->url() . '/.'));
+        self::assertTrue(is_writable($this->subdir->url() . '/.'));
+        self::assertSame(040777, fileperms($this->subdir->url() . '/.'));
+    }
+
+    #[Test]
+    public function trailingDotIsNotResolvedForFiles(): void
+    {
+        self::assertFileDoesNotExist($this->fileInRoot->url() . '/.');
+        self::assertFileDoesNotExist($this->fileInRoot->url() . '/');
     }
 
     #[Test]
@@ -503,7 +515,13 @@ class StreamWrapperTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function chmodOfMissingPathFails(): void
     {
-        self::assertFalse(chmod(VfsStream::url('root/doesNotExist'), 0777));
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(chmod(VfsStream::url('root/doesNotExist'), 0777));
+            },
+            E_USER_WARNING,
+            'chmod(): No such file or directory',
+        );
     }
 
     #[Test]

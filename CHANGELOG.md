@@ -3,6 +3,13 @@ Changelog
 
 This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) from its unreleased development state after version 1.6.11. The changes below are relative to 1.6.11, the last release of the original; for earlier versions see the [changelog of the original](https://github.com/bovigo/vfsStream/blob/master/CHANGELOG.md).
 
+Unreleased
+----------
+
+  * `mkdir()`, `rmdir()`, `chmod()`, `chown()` and `chgrp()` trigger a warning when they fail, like for a native file, and so does `unlink()` in a directory without write permission
+  * `fread()` on a stream opened for writing and `fwrite()` on a stream opened for reading trigger a notice, like for a native file
+  * a trailing slash or `/.` requires a directory: `vfs://root/file.txt/` and `vfs://root/file.txt/.` are not found, `fopen()` fails for any URL with a trailing slash, and `rename()` of a file to a URL with a trailing slash fails
+
 1.0.0-alpha2 (2026-12-24)
 -------------------------
 

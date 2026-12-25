@@ -19,6 +19,7 @@ use Iterator;
 
 use function in_array;
 use function str_contains;
+use function str_ends_with;
 use function str_replace;
 use function stream_get_wrappers;
 use function stream_wrapper_register;
@@ -144,6 +145,10 @@ class StreamWrapper
         }
 
         $this->file = null;
+        if (str_ends_with($path, '/')) {
+            return false;
+        }
+
         $accessMode = AccessMode::of($openMode, str_contains($mode, '+'));
         $openedFile = self::fileSystem()->openFile(self::path($path), $openMode, $accessMode, $options);
         if ($openedFile === null) {
@@ -243,6 +248,12 @@ class StreamWrapper
 
     public function rename(string $path_from, string $path_to): bool
     {
+        if (str_ends_with($path_to, '/') && ! self::fileSystem()->find(self::path($path_from)) instanceof Directory) {
+            trigger_error('Not a directory', E_USER_WARNING);
+
+            return false;
+        }
+
         return self::fileSystem()->rename(self::path($path_from), self::path($path_to));
     }
 
@@ -259,7 +270,7 @@ class StreamWrapper
     /** @todo    consider $options with STREAM_MKDIR_RECURSIVE */
     public function rmdir(string $path, int $options): bool
     {
-        return self::fileSystem()->rmdir(self::path($path));
+        return self::fileSystem()->rmdir(self::path($path), $path);
     }
 
     public function dir_opendir(string $path, int $options): bool
@@ -310,9 +321,13 @@ class StreamWrapper
     /**
      * PHP calls the stream_* methods only on a successfully opened stream
      */
+
+    /** A trailing slash requires a directory, like a trailing /. does. */
     private static function path(string $url): string
     {
-        return self::fileSystem()->resolve(VfsStream::path($url));
+        $path = VfsStream::path($url);
+
+        return self::fileSystem()->resolve(str_ends_with($url, '/') ? $path . '/.' : $path);
     }
 
     private function openedFile(): FileStream

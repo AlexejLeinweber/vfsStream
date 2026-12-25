@@ -35,6 +35,7 @@ use function rename;
 use function sprintf;
 use function unlink;
 
+use const E_USER_NOTICE;
 use const E_USER_WARNING;
 use const SEEK_CUR;
 use const SEEK_END;
@@ -291,7 +292,13 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $fp = fopen($this->fileInRoot->url(), 'rb');
         self::assertSame('file 2', fread($fp, 4096));
-        self::assertFalse(fwrite($fp, 'foo'));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fwrite($fp, 'foo'));
+            },
+            E_USER_NOTICE,
+            'fwrite(): Write of 3 bytes failed with errno=9 Bad file descriptor',
+        );
         fclose($fp);
         self::assertSame('file 2', $this->fileInRoot->content());
     }
@@ -300,10 +307,22 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotReadFromWriteOnlyFileWithModeW(): void
     {
         $fp = fopen($this->fileInRoot->url(), 'wb');
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         fclose($fp);
         self::assertSame('foo', $this->fileInRoot->content());
     }
@@ -312,10 +331,22 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     public function canNotReadFromWriteOnlyFileWithModeA(): void
     {
         $fp = fopen($this->fileInRoot->url(), 'ab');
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         fclose($fp);
         self::assertSame('file 2foo', $this->fileInRoot->content());
     }
@@ -325,10 +356,22 @@ class StreamWrapperFileTestCase extends StreamWrapperBaseTestCase
     {
         $vfsFile = VfsStream::url('root/modeXtest.txt');
         $fp = fopen($vfsFile, 'xb');
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         self::assertSame(3, fwrite($fp, 'foo'));
         fseek($fp, 0);
-        self::assertFalse(fread($fp, 4096));
+        self::assertErrorTriggered(
+            static function () use ($fp): void {
+                self::assertFalse(fread($fp, 4096));
+            },
+            E_USER_NOTICE,
+            'fread(): Read of 8192 bytes failed with errno=9 Bad file descriptor',
+        );
         fclose($fp);
         self::assertSame('foo', file_get_contents($vfsFile));
     }

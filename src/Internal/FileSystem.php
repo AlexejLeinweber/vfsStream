@@ -19,7 +19,6 @@ use Alein\VfsStream\File;
 use Alein\VfsStream\Node;
 use Alein\VfsStream\OpenMode;
 use Alein\VfsStream\VfsStream;
-use Closure;
 
 use function array_pop;
 use function array_shift;
@@ -35,9 +34,10 @@ use function time;
 use function trigger_error;
 
 use const E_USER_WARNING;
-use const STREAM_META_ACCESS;
 use const STREAM_META_GROUP;
+use const STREAM_META_GROUP_NAME;
 use const STREAM_META_OWNER;
+use const STREAM_META_OWNER_NAME;
 use const STREAM_META_TOUCH;
 use const STREAM_MKDIR_RECURSIVE;
 use const STREAM_REPORT_ERRORS;
@@ -94,25 +94,25 @@ final class FileSystem
     }
 
     /**
-     * Resolves the . and .. segments of a path. A .. segment that does not follow an existing directory is
-     * kept: such a path leads nowhere, and with the segment left in place no lookup finds anything for it.
+     * Resolves the . and .. segments of a path behind a directory. Behind a file, and for .. also behind a
+     * missing node, the segment is kept: such a path leads nowhere, and no lookup finds anything for it.
      */
     public function resolve(string $path): string
     {
         $resolved = [];
         foreach (explode('/', $path) as $segment) {
-            if ($segment === '.') {
+            if ($segment !== '.' && $segment !== '..') {
+                $resolved[] = $segment;
                 continue;
             }
 
-            if ($segment !== '..') {
-                $resolved[] = $segment;
-            } elseif (count($resolved) > 1) {
-                if ($this->find(implode('/', $resolved)) instanceof Directory) {
+            $node = $this->find(implode('/', $resolved));
+            if ($node instanceof Directory) {
+                if ($segment === '..' && count($resolved) > 1) {
                     array_pop($resolved);
-                } else {
-                    $resolved[] = $segment;
                 }
+            } elseif ($node !== null || $segment === '..') {
+                $resolved[] = $segment;
             }
         }
 
@@ -267,16 +267,36 @@ final class FileSystem
             return $this->touch($path, $node, $value);
         }
 
-        if ($node === null || ! is_int($value)) {
+        $function = match ($option) {
+            STREAM_META_OWNER, STREAM_META_OWNER_NAME => 'chown',
+            STREAM_META_GROUP, STREAM_META_GROUP_NAME => 'chgrp',
+            default => 'chmod',
+        };
+        if ($node === null) {
+            trigger_error($function . '(): No such file or directory', E_USER_WARNING);
+
             return false;
         }
 
-        return match ($option) {
-            STREAM_META_OWNER => self::changePermissions($node, static fn () => $node->chown($value)),
-            STREAM_META_GROUP => self::changePermissions($node, static fn () => $node->chgrp($value)),
-            STREAM_META_ACCESS => self::changePermissions($node, static fn () => $node->chmod($value)),
-            default => false,
-        };
+        if (! is_int($value)) {
+            return false;
+        }
+
+        if (! $node->isOwnedBy(VfsStream::getCurrentUser())) {
+            trigger_error($function . '(): Operation not permitted', E_USER_WARNING);
+
+            return false;
+        }
+
+        if ($option === STREAM_META_OWNER) {
+            $node->chown($value);
+        } elseif ($option === STREAM_META_GROUP) {
+            $node->chgrp($value);
+        } else {
+            $node->chmod($value);
+        }
+
+        return true;
     }
 
     /** @param mixed $times modification and access time, the current time for those not given */
@@ -292,22 +312,6 @@ final class FileSystem
         $currentTime = time();
         $node->setLastModified(is_int($modified) ? $modified : $currentTime);
         $node->setLastAccessed(is_int($accessed) ? $accessed : $currentTime);
-
-        return true;
-    }
-
-    /**
-     * executes given permission change when the current user is allowed to
-     *
-     * @param Closure(): Node $change
-     */
-    private static function changePermissions(Node $node, Closure $change): bool
-    {
-        if (! $node->isOwnedBy(VfsStream::getCurrentUser())) {
-            return false;
-        }
-
-        $change();
 
         return true;
     }
@@ -328,7 +332,13 @@ final class FileSystem
             return false;
         }
 
-        return $this->remove($path);
+        if (! $this->remove($path)) {
+            trigger_error('unlink(' . $url . '): Permission denied', E_USER_WARNING);
+
+            return false;
+        }
+
+        return true;
     }
 
     /** @author  Benoit Aubuchon */
@@ -419,6 +429,8 @@ final class FileSystem
 
         if ($this->root === null) {
             if (str_contains($path, '/') && ! $recursive) {
+                trigger_error('mkdir(): No such file or directory', E_USER_WARNING);
+
                 return false;
             }
 
@@ -442,11 +454,21 @@ final class FileSystem
             $i++;
         }
 
-        if (! $dir instanceof Directory || ! self::allowsChangingEntries($dir)) {
+        if (! $dir instanceof Directory) {
+            $failure = $dir === null ? 'No such file or directory' : 'Not a directory';
+            trigger_error('mkdir(): ' . $failure, E_USER_WARNING);
+
             return false;
         }
 
-        if (str_contains($newDirs, '/') && ! $recursive) {
+        $failure = match (true) {
+            ! self::allowsChangingEntries($dir) => 'Permission denied',
+            str_contains($newDirs, '/') && ! $recursive => 'No such file or directory',
+            default => null,
+        };
+        if ($failure !== null) {
+            trigger_error('mkdir(): ' . $failure, E_USER_WARNING);
+
             return false;
         }
 
@@ -458,10 +480,21 @@ final class FileSystem
     /**
      * removes the empty directory at given path
      */
-    public function rmdir(string $path): bool
+
+    /** @param string $url URL the path was resolved from, used in warnings */
+    public function rmdir(string $path, string $url): bool
     {
-        $dir = $this->findDirectory($path);
-        if ($dir === null || count($dir->getChildren()) > 0) {
+        $node = $this->find($path);
+        if (! $node instanceof Directory) {
+            $failure = $node === null ? 'No such file or directory' : 'Not a directory';
+            trigger_error('rmdir(' . $url . '): ' . $failure, E_USER_WARNING);
+
+            return false;
+        }
+
+        if ($node->hasChildren()) {
+            trigger_error('rmdir(' . $url . '): Directory not empty', E_USER_WARNING);
+
             return false;
         }
 
@@ -474,12 +507,14 @@ final class FileSystem
 
         $parent = $this->findDirectory(Path::split($path)['dirname']);
         if ($parent === null || ! self::allowsChangingEntries($parent)) {
+            trigger_error('rmdir(' . $url . '): Permission denied', E_USER_WARNING);
+
             return false;
         }
 
         clearstatcache();
 
-        return $parent->removeChild($dir->getName());
+        return $parent->removeChild($node->getName());
     }
 
     /**

@@ -46,7 +46,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[DataProvider('newRoots')]
     public function mkdirDoesNotOverwriteExistingRoot(string $newRoot): void
     {
-        self::assertFalse(mkdir(VfsStream::url($newRoot), 0777, true));
+        self::assertErrorTriggered(
+            static function () use ($newRoot): void {
+                self::assertFalse(mkdir(VfsStream::url($newRoot), 0777, true));
+            },
+            E_USER_WARNING,
+            'mkdir(): No such file or directory',
+        );
         self::assertSame($this->root, StreamWrapper::getRoot());
     }
 
@@ -54,7 +60,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[Group('permissions')]
     public function mkdirNonRecursivelyIsRejectedWhenNotSpecified(): void
     {
-        self::assertFalse(mkdir($this->subdir->url() . '/another/more'));
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(mkdir($this->subdir->url() . '/another/more'));
+            },
+            E_USER_WARNING,
+            'mkdir(): No such file or directory',
+        );
         self::assertFalse($this->root->hasChild('another'));
     }
 
@@ -122,7 +134,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function mkdirOnExistingFileReturnsFalse(): void
     {
-        self::assertFalse(mkdir($this->fileInSubdir->url() . '/another/more', 0777, true));
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(mkdir($this->fileInSubdir->url() . '/another/more', 0777, true));
+            },
+            E_USER_WARNING,
+            'mkdir(): Not a directory',
+        );
     }
 
     #[Test]
@@ -130,7 +148,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     public function mkdirDirCanNotCreateNewDirInNonWritingDirectory(): void
     {
         VfsStream::newDirectory('restrictedFolder', 0000)->at($this->root);
-        self::assertFalse(mkdir(VfsStream::url('root/restrictedFolder/newFolder')));
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(mkdir(VfsStream::url('root/restrictedFolder/newFolder')));
+            },
+            E_USER_WARNING,
+            'mkdir(): Permission denied',
+        );
         self::assertFalse($this->root->hasChild('restrictedFolder/newFolder'));
     }
 
@@ -236,19 +260,37 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     #[Test]
     public function rmdirCanNotRemoveFiles(): void
     {
-        self::assertFalse(rmdir($this->fileInSubdir->url()));
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rmdir($this->fileInSubdir->url()));
+            },
+            E_USER_WARNING,
+            'rmdir(vfs://root/subdir/file1): Not a directory',
+        );
     }
 
     #[Test]
     public function rmdirCanNotRemoveNonExistingDirectory(): void
     {
-        self::assertFalse(rmdir($this->root->url() . '/another'));
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rmdir($this->root->url() . '/another'));
+            },
+            E_USER_WARNING,
+            'rmdir(vfs://root/another): No such file or directory',
+        );
     }
 
     #[Test]
     public function rmdirCanNotRemoveNonEmptyDirectory(): void
     {
-        self::assertFalse(rmdir($this->root->url()));
+        self::assertErrorTriggered(
+            function (): void {
+                self::assertFalse(rmdir($this->root->url()));
+            },
+            E_USER_WARNING,
+            'rmdir(vfs://root): Directory not empty',
+        );
     }
 
     #[Test]
@@ -283,7 +325,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
     {
         $nonRemovable = VfsStream::newDirectory('nonRemovableFolder')->at($this->root);
         $this->root->chmod(0555);
-        self::assertFalse(rmdir($nonRemovable->url()));
+        self::assertErrorTriggered(
+            static function () use ($nonRemovable): void {
+                self::assertFalse(rmdir($nonRemovable->url()));
+            },
+            E_USER_WARNING,
+            'rmdir(vfs://root/nonRemovableFolder): Permission denied',
+        );
         self::assertTrue($this->root->hasChild('nonRemovableFolder'));
     }
 
@@ -294,7 +342,13 @@ class StreamWrapperDirTestCase extends StreamWrapperBaseTestCase
         $this->root->chmod(0770)
             ->chgrp(VfsStream::GROUP_USER_1)
             ->chown(VfsStream::OWNER_USER_1);
-        self::assertFalse(mkdir(VfsStream::url('root/doesNotWork')));
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(mkdir(VfsStream::url('root/doesNotWork')));
+            },
+            E_USER_WARNING,
+            'mkdir(): Permission denied',
+        );
         self::assertFalse($this->root->hasChild('doesNotWork'));
     }
 

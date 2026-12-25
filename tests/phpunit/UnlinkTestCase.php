@@ -23,6 +23,8 @@ use function fstat;
 use function uniqid;
 use function unlink;
 
+use const E_USER_WARNING;
+
 #[Group('unlink')]
 class UnlinkTestCase extends TestCase
 {
@@ -43,9 +45,16 @@ class UnlinkTestCase extends TestCase
     {
         $structure = ['test_directory' => ['test.file' => '']];
         $root = VfsStream::setup('root', null, $structure);
-        $root->getChild('test_directory')->chmod(0444);
+        $root->getChild('test_directory')->chmod(0555);
         $root->getChild('test_directory')->getChild('test.file')->chmod(0777);
-        self::assertFalse(@unlink(VfsStream::url('root/test_directory/test.file')));
+        self::assertErrorTriggered(
+            static function (): void {
+                self::assertFalse(unlink(VfsStream::url('root/test_directory/test.file')));
+            },
+            E_USER_WARNING,
+            'unlink(vfs://root/test_directory/test.file): Permission denied',
+        );
+        self::assertTrue($root->getChild('test_directory')->hasChild('test.file'));
     }
 
     #[Test]

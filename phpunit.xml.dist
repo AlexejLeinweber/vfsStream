@@ -21,6 +21,11 @@
       <directory suffix="TestCase.php">tests/phpunit</directory>
       <!-- abstract helper shared by the wrapper tests, not a runnable test case -->
       <exclude>tests/phpunit/StreamWrapperBaseTestCase.php</exclude>
+      <exclude>tests/phpunit/Conformance</exclude>
+    </testsuite>
+    <!-- runs the same scenarios in the real file system and below vfs:// and compares the outcome -->
+    <testsuite name="conformance">
+      <directory suffix="TestCase.php">tests/phpunit/Conformance</directory>
     </testsuite>
     <testsuite name="examples">
       <directory suffix="TestCase.php">examples</directory>

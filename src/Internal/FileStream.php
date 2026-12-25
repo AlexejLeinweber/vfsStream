@@ -16,7 +16,11 @@ use Alein\VfsStream\StreamWrapper;
 
 use function max;
 use function min;
+use function strlen;
 use function substr;
+use function trigger_error;
+
+use const E_USER_NOTICE;
 
 /**
  * A file opened through the stream wrapper, restricted to its access mode and
@@ -42,6 +46,11 @@ final class FileStream
     public function read(int $count): string|false
     {
         if (! $this->mode->allowsReading()) {
+            trigger_error(
+                'fread(): Read of ' . $count . ' bytes failed with errno=9 Bad file descriptor',
+                E_USER_NOTICE,
+            );
+
             return false;
         }
 
@@ -55,6 +64,11 @@ final class FileStream
     public function write(string $data): int|false
     {
         if (! $this->mode->allowsWriting()) {
+            trigger_error(
+                'fwrite(): Write of ' . strlen($data) . ' bytes failed with errno=9 Bad file descriptor',
+                E_USER_NOTICE,
+            );
+
             return false;
         }
 

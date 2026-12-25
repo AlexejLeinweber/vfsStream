@@ -52,6 +52,18 @@ final class ExampleTest extends TestCase
 
 More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
+#### Simulating errors
+
+`VfsStream::newErroneousFile()` and `VfsStream::newErroneousDirectory()` create nodes that trigger a warning with the given message and fail on the given actions, for example to test how code handles a directory it can not write to:
+
+```php
+VfsStream::newErroneousDirectory('cache', ['create' => 'No space left on device'])->at($root);
+
+self::assertFalse(@file_put_contents(VfsStream::url('root/cache/entry'), 'data'));
+```
+
+A file fails on `open`, `read`, `write`, `truncate`, `tell`, `seek`, `stat`, `eof` and `lock`. A directory fails on `open` (`opendir()`, `scandir()`), `read` (`readdir()`), `create` (a new entry by `mkdir()`, `fopen()`, `touch()` or `rename()`) and `remove` (an entry by `unlink()`, `rmdir()` or `rename()`). Changes through the API, such as `addChild()`, always succeed.
+
 #### Asserting a structure
 
 `HasStructure` compares all entries below a directory with an array in the format of `VfsStream::setup()`. The order of entries does not matter, and a difference is shown as a diff. The trait `StructureAssertions` adds `assertDirectoryHasStructure()` to a test case:

@@ -38,6 +38,25 @@ trait CapturesErrors
         return $error;
     }
 
+    /** @return list<string> messages of all errors triggered while the code ran, in order */
+    protected static function captureErrorMessages(callable $code): array
+    {
+        $messages = [];
+        set_error_handler(static function (int $level, string $message) use (&$messages): bool {
+            $messages[] = $message;
+
+            return true;
+        });
+
+        try {
+            $code();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $messages;
+    }
+
     protected static function assertErrorTriggered(
         callable $code,
         int|null $level = null,

@@ -15,6 +15,7 @@ use Alein\VfsStream\AccessMode;
 use Alein\VfsStream\BaseNode;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\Directory;
+use Alein\VfsStream\ErroneousDirectory;
 use Alein\VfsStream\File;
 use Alein\VfsStream\Node;
 use Alein\VfsStream\OpenMode;
@@ -150,6 +151,12 @@ final class FileSystem
             && $directory->isWritable(VfsStream::getCurrentUser(), VfsStream::getCurrentGroup());
     }
 
+    /** @return bool whether an error configured for the action was triggered */
+    public static function failsTo(Directory $directory, string $action): bool
+    {
+        return $directory instanceof ErroneousDirectory && $directory->triggerError($action);
+    }
+
     public function findFile(string $path): File|null
     {
         $node = $this->find($path);
@@ -254,6 +261,10 @@ final class FileSystem
             return null;
         }
 
+        if (self::failsTo($dir, 'create')) {
+            return null;
+        }
+
         return VfsStream::newFile($names['basename'])->at($dir);
     }
 
@@ -332,13 +343,7 @@ final class FileSystem
             return false;
         }
 
-        if (! $this->remove($path)) {
-            trigger_error('unlink(' . $url . '): Permission denied', E_USER_WARNING);
-
-            return false;
-        }
-
-        return true;
+        return $this->remove($path, 'unlink(' . $url . '): Permission denied');
     }
 
     /** @author  Benoit Aubuchon */
@@ -381,6 +386,10 @@ final class FileSystem
             return false;
         }
 
+        if (self::failsTo($targetParent, 'create')) {
+            return false;
+        }
+
         $replaced = $this->find($to);
         $obstacle = $replaced === null ? null : self::replacementObstacle($source, $replaced);
         if ($obstacle !== null) {
@@ -390,9 +399,7 @@ final class FileSystem
         }
 
         // the source has to be removed before it is renamed, afterward its old path is gone
-        if (! $this->remove($from)) {
-            trigger_error('Permission denied', E_USER_WARNING);
-
+        if (! $this->remove($from, 'Permission denied')) {
             return false;
         }
 
@@ -472,6 +479,10 @@ final class FileSystem
             return false;
         }
 
+        if (self::failsTo($dir, 'create')) {
+            return false;
+        }
+
         VfsStream::newDirectory($newDirs, $permissions)->at($dir);
 
         return true;
@@ -512,6 +523,10 @@ final class FileSystem
             return false;
         }
 
+        if (self::failsTo($parent, 'remove')) {
+            return false;
+        }
+
         clearstatcache();
 
         return $parent->removeChild($node->getName());
@@ -541,11 +556,18 @@ final class FileSystem
         return $this->root !== null && $this->root->getName() === $path;
     }
 
-    private function remove(string $path): bool
+    /** @param string $deniedMessage warning when the entry may not be removed */
+    private function remove(string $path, string $deniedMessage): bool
     {
         $names = Path::split($path);
         $parent = $this->find($names['dirname']);
         if (! $parent instanceof Directory || ! self::allowsChangingEntries($parent)) {
+            trigger_error($deniedMessage, E_USER_WARNING);
+
+            return false;
+        }
+
+        if (self::failsTo($parent, 'remove')) {
             return false;
         }
 

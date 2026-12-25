@@ -51,6 +51,8 @@ class StreamWrapper
     /** @var Iterator<string, Node>|null */
     private Iterator|null $dirIterator = null;
 
+    private Directory|null $openedDirectory = null;
+
     /**
      * Please be aware that a call to this method will reset the root element
      * to null.
@@ -286,6 +288,11 @@ class StreamWrapper
             return false;
         }
 
+        if (FileSystem::failsTo($dir, 'open')) {
+            return false;
+        }
+
+        $this->openedDirectory = $dir;
         $this->dirIterator = $dir->getIterator();
 
         return true;
@@ -294,6 +301,10 @@ class StreamWrapper
     public function dir_readdir(): string|false
     {
         $iterator = $this->openedDirectory();
+        if ($this->openedDirectory !== null && FileSystem::failsTo($this->openedDirectory, 'read')) {
+            return false;
+        }
+
         if (! $iterator->valid()) {
             return false;
         }
@@ -314,6 +325,7 @@ class StreamWrapper
     public function dir_closedir(): bool
     {
         $this->dirIterator = null;
+        $this->openedDirectory = null;
 
         return true;
     }

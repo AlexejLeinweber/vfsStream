@@ -366,6 +366,22 @@ class VfsStream
      * The returned directory will always be the parent directory of this
      * directory structure.
      */
+
+    /**
+     * Returns a new directory that fails with the given messages on the given actions through vfs:// URLs.
+     *
+     * You can set errors for: open, read, create and remove, see ErroneousDirectory.
+     *
+     * @param string[] $errorMessages Formatted as [action => message], e.g. ['open' => 'error message']
+     */
+    public static function newErroneousDirectory(
+        string $name,
+        array $errorMessages,
+        int|null $permissions = null,
+    ): ErroneousDirectory {
+        return new ErroneousDirectory($name, $errorMessages, $permissions);
+    }
+
     public static function newDirectory(string $name, int|null $permissions = null): Directory
     {
         if (substr($name, 0, 1) === '/') {

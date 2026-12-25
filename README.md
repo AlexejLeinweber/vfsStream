@@ -52,6 +52,28 @@ final class ExampleTest extends TestCase
 
 More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
+#### Asserting a structure
+
+`HasStructure` compares all entries below a directory with an array in the format of `VfsStream::setup()`. The order of entries does not matter, and a difference is shown as a diff. The trait `StructureAssertions` adds `assertDirectoryHasStructure()` to a test case:
+
+```php
+use Alein\VfsStream\PHPUnit\StructureAssertions;
+
+final class ScaffoldTest extends TestCase
+{
+    use StructureAssertions;
+
+    public function testProjectIsCreated(): void
+    {
+        $root = VfsStream::setup();
+
+        (new Scaffold('demo'))->createIn(VfsStream::url('root'));
+
+        self::assertDirectoryHasStructure(['demo' => ['README.md' => "# demo\n", 'src' => []]], $root);
+    }
+}
+```
+
 #### Resetting global state
 
 Umask, quota, dotfile setting and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:

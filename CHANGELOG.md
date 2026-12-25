@@ -8,6 +8,7 @@ Unreleased
 
   * added `VfsStream::reset()` and `StreamWrapper::reset()`, which restore the global state: no root directory, no quota, umask 0000, dotfiles enabled and the user and group of the process
   * added PHPUnit extension `Alein\VfsStream\PHPUnit\ResetExtension`, which calls `VfsStream::reset()` after each test
+  * added PHPUnit constraint `Alein\VfsStream\PHPUnit\HasStructure` and trait `StructureAssertions` with `assertDirectoryHasStructure()`, which compare all entries below a directory with a structure in the format of `VfsStream::setup()`
   * `mkdir()`, `rmdir()`, `chmod()`, `chown()` and `chgrp()` trigger a warning when they fail, like for a native file, and so does `unlink()` in a directory without write permission
   * `fread()` on a stream opened for writing and `fwrite()` on a stream opened for reading trigger a notice, like for a native file
   * a trailing slash or `/.` requires a directory: `vfs://root/file.txt/` and `vfs://root/file.txt/.` are not found, `fopen()` fails for any URL with a trailing slash, and `rename()` of a file to a URL with a trailing slash fails

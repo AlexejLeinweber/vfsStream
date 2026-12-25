@@ -489,4 +489,17 @@ class VfsStream
     {
         self::$dotFiles = true;
     }
+
+    /**
+     * Restores the state before the first setup: no root directory, no quota, umask 0000, dotfiles enabled and the
+     * user and group of the process. The stream wrapper stays registered.
+     */
+    public static function reset(): void
+    {
+        StreamWrapper::reset();
+        self::$umask = 0000;
+        self::$dotFiles = true;
+        self::$currentUser = null;
+        self::$currentGroup = null;
+    }
 }

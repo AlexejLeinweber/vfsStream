@@ -11,6 +11,9 @@
   stopOnIncomplete="false"
   stopOnSkipped="false"
 >
+  <extensions>
+    <bootstrap class="Alein\VfsStream\PHPUnit\ResetExtension"/>
+  </extensions>
   <source>
     <include>
       <directory>src</directory>

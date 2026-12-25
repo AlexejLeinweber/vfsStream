@@ -52,6 +52,16 @@ final class ExampleTest extends TestCase
 
 More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
+#### Resetting global state
+
+Umask, quota, dotfile setting and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:
+
+```xml
+<extensions>
+    <bootstrap class="Alein\VfsStream\PHPUnit\ResetExtension"/>
+</extensions>
+```
+
 ### Known limitations
 
 Some functions of PHP do not support stream wrappers at all and therefore fail for `vfs://` URLs:

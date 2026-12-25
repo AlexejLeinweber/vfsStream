@@ -106,6 +106,12 @@ class StreamWrapper
         self::$registered = false;
     }
 
+    /** Removes root directory and quota. */
+    public static function reset(): void
+    {
+        self::fileSystem()->reset();
+    }
+
     public static function setRoot(Directory $root): Directory
     {
         self::fileSystem()->setRoot($root);

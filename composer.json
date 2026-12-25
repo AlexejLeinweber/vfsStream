@@ -22,6 +22,9 @@
     "require": {
         "php": "^8.5"
     },
+    "suggest": {
+        "phpunit/phpunit": "Register Alein\\VfsStream\\PHPUnit\\ResetExtension to reset vfsStream after each test"
+    },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",
         "doctrine/coding-standard": "^14.0",

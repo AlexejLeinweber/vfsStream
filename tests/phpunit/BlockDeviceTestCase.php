@@ -63,6 +63,7 @@ class BlockDeviceTestCase extends TestCase
     #[Test]
     public function addStructure(): void
     {
+        VfsStream::setup();
         VfsStream::create([
             'topLevel' => [
                 'thisIsAFile' => 'file contents',
@@ -75,6 +76,8 @@ class BlockDeviceTestCase extends TestCase
     #[Test]
     public function createWithEmptyNameThrowsException(): void
     {
+        VfsStream::setup();
+
         $this->expectException(VfsStreamException::class);
 
         VfsStream::create([

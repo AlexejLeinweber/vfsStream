@@ -8,6 +8,10 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ## [Unreleased]
 
+### Added
+
+- Add `UPGRADE.md` and the Rector set `rector/mikey179-vfsstream.php`, which upgrade code written for `mikey179/vfsstream` 1.6
+
 ### Changed
 
 - **BC break:** `at()`, `chmod()`, `chown()`, `chgrp()`, `setLastModified()`, `setLastAccessed()` and `setLastAttributeModified()` of `Node` and `BaseNode` and `File::setContent()` declare `static` as return type, so a chain keeps the type of the node; implementations of `Node` have to declare `static` as well

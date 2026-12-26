@@ -18,6 +18,8 @@ composer require --dev alein/vfsstream:^1.0@alpha
 
 vfsStream requires PHP 8.5 or later and works with any test framework. Its PHPUnit integration in `Alein\VfsStream\PHPUnit`, the structure assertions and the reset extension, is tested with PHPUnit 13.5 and later.
 
+Coming from `mikey179/vfsstream`? [UPGRADE.md](UPGRADE.md) explains the switch, with a Rector set that renames classes and methods.
+
 ### Usage
 
 `VfsStream::setup()` registers the `vfs://` stream wrapper and creates a root directory. The code under test gets a `vfs://` URL and uses the usual file functions, so nothing touches the real file system:

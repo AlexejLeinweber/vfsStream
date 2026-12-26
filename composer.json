@@ -32,7 +32,8 @@
         "php": "^8.5"
     },
     "suggest": {
-        "phpunit/phpunit": "Use the structure assertions and Alein\\VfsStream\\PHPUnit\\ResetExtension, which resets vfsStream after each test"
+        "phpunit/phpunit": "Use the structure assertions and Alein\\VfsStream\\PHPUnit\\ResetExtension, which resets vfsStream after each test",
+        "rector/rector": "Upgrade code written for mikey179/vfsstream with the set rector/mikey179-vfsstream.php, see UPGRADE.md"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",
@@ -44,7 +45,9 @@
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "shipmonk/phpstan-rules": "^4.4",
-        "infection/infection": "^0.35.16"
+        "infection/infection": "^0.35.16",
+        "rector/rector": "^2.9",
+        "mikey179/vfsstream": "^1.6.13"
     },
     "autoload": {
         "psr-4": {

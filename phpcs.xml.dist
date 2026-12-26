@@ -5,6 +5,9 @@
     <file>src</file>
     <file>tests/phpunit</file>
     <file>examples</file>
+    <file>rector</file>
+    <!-- code written for mikey179/vfsstream and its upgraded version, compared character by character -->
+    <exclude-pattern>tests/phpunit/Rector/Fixture/*</exclude-pattern>
     <arg value="p"/>
     <rule ref="Doctrine">
         <exclude name="Squiz.NamingConventions.ValidVariableName.NotCamelCaps" />

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Alein\VfsStream;
 
 use Alein\VfsStream\Internal\ContainerIterator;
+use Alein\VfsStream\Internal\Path;
 use Iterator;
 
 use function array_values;
@@ -73,6 +74,16 @@ class Directory extends BaseNode implements Container
     public function addChild(Node $child): void
     {
         $child->setParentPath($this->path());
+        if (! VfsStream::isCaseSensitive()) {
+            foreach ($this->children as $key => $existing) {
+                if (! Path::equal($existing->getName(), $child->getName())) {
+                    continue;
+                }
+
+                unset($this->children[$key]);
+            }
+        }
+
         $this->children[$child->getName()] = $child;
         $this->touchModificationTimes();
     }
@@ -80,7 +91,7 @@ class Directory extends BaseNode implements Container
     public function removeChild(string $name): bool
     {
         foreach ($this->children as $key => $child) {
-            if ($child->getName() === $name) {
+            if (Path::equal($child->getName(), $name)) {
                 $child->removeParentPath();
                 unset($this->children[$key]);
                 $this->touchModificationTimes();
@@ -105,7 +116,7 @@ class Directory extends BaseNode implements Container
     {
         $childName = $this->relativePath($name);
         foreach ($this->children as $child) {
-            if ($child->getName() === $childName) {
+            if (Path::equal($child->getName(), $childName)) {
                 return $child;
             }
 
@@ -127,7 +138,7 @@ class Directory extends BaseNode implements Container
      */
     protected function relativePath(string $path): string
     {
-        if ($path === $this->name || ! $this->matchesPath($path)) {
+        if (Path::equal($path, $this->name) || ! $this->matchesPath($path)) {
             return $path;
         }
 

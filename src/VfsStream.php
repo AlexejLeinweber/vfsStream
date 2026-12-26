@@ -14,6 +14,7 @@ namespace Alein\VfsStream;
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\LargeFileContent;
 use Alein\VfsStream\Internal\FileSystemExport;
+use Alein\VfsStream\Internal\Path;
 use Alein\VfsStream\Internal\Quota;
 use Alein\VfsStream\Visitor\Visitor;
 use DirectoryIterator;
@@ -68,6 +69,7 @@ class VfsStream
     private static int|null $currentUser = null;
     private static int|null $currentGroup = null;
     private static int|null $frozenTime = null;
+    private static bool $caseSensitive = true;
 
     /**
      * Returns the URL of the given path, with each path segment percent-encoded.
@@ -237,7 +239,7 @@ class VfsStream
         foreach ($structure as $key => $data) {
             $name = (string) $key;
             if ($data instanceof Node) {
-                if (is_string($key) && $key !== $data->getName()) {
+                if (is_string($key) && ! Path::equal($key, $data->getName())) {
                     throw new InvalidArgumentException(sprintf(
                         'Can not create "%s" from a node named "%s": the key of a node must be its name or an integer.',
                         $key,
@@ -586,6 +588,21 @@ class VfsStream
         self::$frozenTime = null;
     }
 
+    /**
+     * Whether names that differ only in the case of ASCII letters, like readme.md and README.md, name different
+     * entries. Without case sensitivity a path finds an entry in any case, while an entry keeps the name it was
+     * created with, like on the default file systems of macOS and Windows.
+     */
+    public static function setCaseSensitive(bool $caseSensitive): void
+    {
+        self::$caseSensitive = $caseSensitive;
+    }
+
+    public static function isCaseSensitive(): bool
+    {
+        return self::$caseSensitive;
+    }
+
     public static function reset(): void
     {
         StreamWrapper::reset();
@@ -594,5 +611,6 @@ class VfsStream
         self::$currentUser = null;
         self::$currentGroup = null;
         self::$frozenTime = null;
+        self::$caseSensitive = true;
     }
 }

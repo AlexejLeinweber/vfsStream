@@ -30,7 +30,6 @@ use function implode;
 use function is_array;
 use function is_int;
 use function str_contains;
-use function str_starts_with;
 use function trigger_error;
 
 use const E_USER_WARNING;
@@ -124,7 +123,7 @@ final class FileSystem
     {
         $names = explode('/', $path);
         $node = $this->root;
-        if ($node === null || array_shift($names) !== $node->getName()) {
+        if ($node === null || ! Path::equal(array_shift($names), $node->getName())) {
             return null;
         }
 
@@ -359,7 +358,7 @@ final class FileSystem
             return true;
         }
 
-        if (str_starts_with($to, $from . '/')) {
+        if (Path::startsWith($to, $from . '/')) {
             trigger_error('Invalid argument', E_USER_WARNING);
 
             return false;
@@ -390,7 +389,7 @@ final class FileSystem
         }
 
         $replaced = $this->find($to);
-        $obstacle = $replaced === null ? null : self::replacementObstacle($source, $replaced);
+        $obstacle = $replaced === null || $replaced === $source ? null : self::replacementObstacle($source, $replaced);
         if ($obstacle !== null) {
             trigger_error($obstacle, E_USER_WARNING);
 
@@ -550,7 +549,7 @@ final class FileSystem
 
     private function isRoot(string $path): bool
     {
-        return $this->root !== null && $this->root->getName() === $path;
+        return $this->root !== null && Path::equal($this->root->getName(), $path);
     }
 
     /** @param string $deniedMessage warning when the entry may not be removed */

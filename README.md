@@ -61,6 +61,19 @@ $root = VfsStream::setup('root', null, [
 ]);
 ```
 
+#### Case-insensitive file systems
+
+The default file systems of macOS and Windows do not distinguish `config.php` from `Config.php`, Linux does. `VfsStream::setCaseSensitive(false)` makes vfsStream behave like macOS and Windows, so a test finds a bug that shows up only on one of them on every system:
+
+```php
+VfsStream::setCaseSensitive(false);
+$root = VfsStream::setup('root', null, ['Config.php' => '<?php return [];']);
+
+self::assertFileExists($root->url() . '/config.php');
+```
+
+A path finds an entry in any case, while the entry keeps the name it was created with; writing to `config.php` changes `Config.php`, and `rename()` to another case changes only the case of the name. Only the ASCII letters `A` to `Z` are compared without case. `VfsStream::reset()` restores case sensitivity.
+
 #### Simulating errors
 
 `VfsStream::newErroneousFile()` and `VfsStream::newErroneousDirectory()` create nodes that trigger a warning with the given message and fail on the given actions, for example to test how code handles a directory it can not write to:
@@ -124,7 +137,7 @@ self::assertTrue($compiler->needsRecompilation($root->url()));
 
 #### Resetting global state
 
-Umask, quota, dotfile setting, frozen time and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:
+Umask, quota, dotfile setting, frozen time, case sensitivity and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:
 
 ```xml
 <extensions>

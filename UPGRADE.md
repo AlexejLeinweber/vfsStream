@@ -124,3 +124,4 @@ The [changelog](CHANGELOG.md) lists every change.
 - `VfsStream::copyToFileSystem()` writes a directory to the real file system for debugging.
 - `VfsStream::setCurrentUser()` and `setCurrentGroup()` check permissions for another user or group.
 - `VfsStream::freezeTime()` gives created and changed files a fixed time.
+- `VfsStream::setCaseSensitive(false)` simulates the case-insensitive file systems of macOS and Windows.

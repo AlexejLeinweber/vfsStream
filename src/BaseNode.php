@@ -11,10 +11,10 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream;
 
+use Alein\VfsStream\Internal\Path;
+
 use function clearstatcache;
 use function str_contains;
-use function strlen;
-use function strncmp;
 
 abstract class BaseNode implements Node
 {
@@ -83,13 +83,7 @@ abstract class BaseNode implements Node
 
     public function matchesPath(string $path): bool
     {
-        if ($path === $this->name) {
-            return true;
-        }
-
-        $prefix = $this->name . '/';
-
-        return strncmp($prefix, $path, strlen($prefix)) === 0;
+        return Path::equal($path, $this->name) || Path::startsWith($path, $this->name . '/');
     }
 
     public function setLastModified(int $filemtime): static

@@ -15,6 +15,7 @@ namespace Alein\VfsStream;
 
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
+use Alein\VfsStream\Internal\Path;
 
 use function clearstatcache;
 use function is_object;
@@ -77,7 +78,7 @@ class File extends BaseNode
 
     public function matchesPath(string $path): bool
     {
-        return $this->name === $path;
+        return Path::equal($path, $this->name);
     }
 
     /**

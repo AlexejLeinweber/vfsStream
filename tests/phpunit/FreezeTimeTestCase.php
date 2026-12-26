@@ -22,6 +22,7 @@ use function fileatime;
 use function filectime;
 use function filemtime;
 use function mkdir;
+use function rename;
 use function time;
 use function touch;
 use function unlink;
@@ -136,6 +137,18 @@ class FreezeTimeTestCase extends TestCase
         unlink($root->url() . '/file.txt');
 
         self::assertSame([self::FROZEN, self::FROZEN + 60], [$afterCreate, filemtime($root->url())]);
+    }
+
+    #[Test]
+    public function renameOntoItselfKeepsModificationTimeOfDirectory(): void
+    {
+        VfsStream::freezeTime(self::FROZEN);
+        $root = VfsStream::setup('root', null, ['file.txt' => 'content']);
+        VfsStream::freezeTime(self::FROZEN + 60);
+
+        rename($root->url() . '/file.txt', $root->url() . '/file.txt');
+
+        self::assertSame(self::FROZEN, filemtime($root->url()));
     }
 
     #[Test]

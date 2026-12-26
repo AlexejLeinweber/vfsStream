@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use function file_put_contents;
+use function function_exists;
 use function posix_getgid;
 use function posix_getuid;
 
@@ -74,8 +75,14 @@ class ResetTestCase extends TestCase
 
         VfsStream::reset();
 
-        self::assertSame(posix_getuid(), VfsStream::getCurrentUser());
-        self::assertSame(posix_getgid(), VfsStream::getCurrentGroup());
+        self::assertSame(
+            function_exists('posix_getuid') ? posix_getuid() : VfsStream::OWNER_ROOT,
+            VfsStream::getCurrentUser(),
+        );
+        self::assertSame(
+            function_exists('posix_getgid') ? posix_getgid() : VfsStream::GROUP_ROOT,
+            VfsStream::getCurrentGroup(),
+        );
     }
 
     #[Test]

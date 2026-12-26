@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function function_exists;
 use function posix_getuid;
 
 /**
@@ -43,6 +44,9 @@ class ResetExtensionTestCase extends TestCase
         self::assertNull(StreamWrapper::getRoot());
         self::assertSame(0000, VfsStream::umask());
         self::assertTrue(VfsStream::dotfilesEnabled());
-        self::assertSame(posix_getuid(), VfsStream::getCurrentUser());
+        self::assertSame(
+            function_exists('posix_getuid') ? posix_getuid() : VfsStream::OWNER_ROOT,
+            VfsStream::getCurrentUser(),
+        );
     }
 }

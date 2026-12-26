@@ -60,6 +60,11 @@ abstract class RealFileSystemComparison extends TestCase
 
     protected function tearDown(): void
     {
+        // setUp() skips the test before it sets the properties
+        if (! isset($this->umask)) {
+            return;
+        }
+
         umask($this->umask);
         self::remove($this->realDirectory);
     }

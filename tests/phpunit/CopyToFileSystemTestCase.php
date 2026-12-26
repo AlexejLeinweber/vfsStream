@@ -37,6 +37,8 @@ use function scandir;
 use function str_repeat;
 use function sys_get_temp_dir;
 
+use const DIRECTORY_SEPARATOR;
+
 class CopyToFileSystemTestCase extends TestCase
 {
     use StructureAssertions;
@@ -177,7 +179,9 @@ class CopyToFileSystemTestCase extends TestCase
         };
 
         $this->expectException(VfsStreamException::class);
-        $this->expectExceptionMessage('Can not ' . $operation . ' ' . $this->target . '/' . $name . '.');
+        $this->expectExceptionMessage(
+            'Can not ' . $operation . ' ' . $this->target . DIRECTORY_SEPARATOR . $name . '.',
+        );
 
         VfsStream::copyToFileSystem($this->target);
     }

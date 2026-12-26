@@ -10,18 +10,7 @@ vfsStream was created by [Frank Kleine](https://frankkleine.de/) and developed b
 
 ### Installation
 
-The package is not on Packagist. Add the repository to the `composer.json` of your project:
-
-```json
-"repositories": [
-    {
-        "type": "vcs",
-        "url": "https://github.com/AlexejLeinweber/vfsStream"
-    }
-]
-```
-
-Then require it as a development dependency. Only pre-releases exist so far, so the constraint has to allow alpha versions:
+vfsStream is available on [Packagist](https://packagist.org/packages/alein/vfsstream). Require it as a development dependency; only pre-releases exist so far, so the constraint has to allow alpha versions:
 
 ```sh
 composer require --dev alein/vfsstream:^1.0@alpha

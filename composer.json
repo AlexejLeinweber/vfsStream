@@ -3,6 +3,15 @@
     "type": "library",
     "homepage": "https://github.com/AlexejLeinweber/vfsStream",
     "description": "Virtual file system to mock the real file system in unit tests.",
+    "keywords": [
+        "vfs",
+        "virtual file system",
+        "stream wrapper",
+        "filesystem",
+        "mock",
+        "testing",
+        "phpunit"
+    ],
     "license": "BSD-3-Clause",
     "authors": [
         {

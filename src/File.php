@@ -85,7 +85,7 @@ class File extends BaseNode
      * Setting content with this method does not change the time when the file
      * was last modified.
      */
-    public function setContent(string|FileContent $content): File
+    public function setContent(string|FileContent $content): static
     {
         $this->content = is_string($content) ? new StringBasedFileContent($content) : $content;
         clearstatcache();

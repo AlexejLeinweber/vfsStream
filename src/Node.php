@@ -26,18 +26,16 @@ interface Node
 
     public function size(): int;
 
-    public function setLastModified(int $filemtime): self;
+    public function setLastModified(int $filemtime): static;
 
     public function filemtime(): int;
 
     /**
      * adds content to given container
-     *
-     * @return static
      */
-    public function at(Container $container): self;
+    public function at(Container $container): static;
 
-    public function chmod(int $permissions): self;
+    public function chmod(int $permissions): static;
 
     public function getPermissions(): int;
 
@@ -47,13 +45,13 @@ interface Node
 
     public function isExecutable(int $user, int $group): bool;
 
-    public function chown(int $user): self;
+    public function chown(int $user): static;
 
     public function isOwnedBy(int $user): bool;
 
     public function getOwner(): int;
 
-    public function chgrp(int $group): self;
+    public function chgrp(int $group): static;
 
     public function isOwnedByGroup(int $group): bool;
 

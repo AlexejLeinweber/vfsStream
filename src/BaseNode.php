@@ -93,7 +93,7 @@ abstract class BaseNode implements Node
         return strncmp($prefix, $path, strlen($prefix)) === 0;
     }
 
-    public function setLastModified(int $filemtime): Node
+    public function setLastModified(int $filemtime): static
     {
         $this->lastModified = $filemtime;
         clearstatcache();
@@ -106,7 +106,7 @@ abstract class BaseNode implements Node
         return $this->lastModified;
     }
 
-    public function setLastAccessed(int $fileatime): Node
+    public function setLastAccessed(int $fileatime): static
     {
         $this->lastAccessed = $fileatime;
         clearstatcache();
@@ -119,7 +119,7 @@ abstract class BaseNode implements Node
         return $this->lastAccessed;
     }
 
-    public function setLastAttributeModified(int $filectime): Node
+    public function setLastAttributeModified(int $filectime): static
     {
         $this->lastAttributeModified = $filectime;
         clearstatcache();
@@ -134,17 +134,15 @@ abstract class BaseNode implements Node
 
     /**
      * adds content to given container
-     *
-     * @return static
      */
-    public function at(Container $container): Node
+    public function at(Container $container): static
     {
         $container->addChild($this);
 
         return $this;
     }
 
-    public function chmod(int $permissions): Node
+    public function chmod(int $permissions): static
     {
         $this->permissions = $permissions;
         $this->lastAttributeModified = time();
@@ -188,7 +186,7 @@ abstract class BaseNode implements Node
         return ($this->permissions & ($access << $offset)) !== 0;
     }
 
-    public function chown(int $user): Node
+    public function chown(int $user): static
     {
         $this->user = $user;
         $this->lastAttributeModified = time();
@@ -207,7 +205,7 @@ abstract class BaseNode implements Node
         return $this->user;
     }
 
-    public function chgrp(int $group): Node
+    public function chgrp(int $group): static
     {
         $this->group = $group;
         $this->lastAttributeModified = time();

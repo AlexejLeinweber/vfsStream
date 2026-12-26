@@ -8,6 +8,10 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ## [Unreleased]
 
+### Changed
+
+- **BC break:** `at()`, `chmod()`, `chown()`, `chgrp()`, `setLastModified()`, `setLastAccessed()` and `setLastAttributeModified()` of `Node` and `BaseNode` and `File::setContent()` declare `static` as return type, so a chain keeps the type of the node; implementations of `Node` have to declare `static` as well
+
 ## [1.0.0-alpha3] - 2026-12-25
 
 ### Added

@@ -31,7 +31,6 @@ use function is_array;
 use function is_int;
 use function str_contains;
 use function str_starts_with;
-use function time;
 use function trigger_error;
 
 use const E_USER_WARNING;
@@ -320,7 +319,7 @@ final class FileSystem
 
         $modified = is_array($times) ? $times[0] ?? null : null;
         $accessed = is_array($times) ? $times[1] ?? null : null;
-        $currentTime = time();
+        $currentTime = VfsStream::time();
         $node->setLastModified(is_int($modified) ? $modified : $currentTime);
         $node->setLastAccessed(is_int($accessed) ? $accessed : $currentTime);
 

@@ -10,6 +10,7 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ### Added
 
+- Add `VfsStream::freezeTime()`, `VfsStream::unfreezeTime()` and `VfsStream::time()`: created and changed nodes get the frozen time instead of the current time, and `VfsStream::reset()` unfreezes it
 - Add `UPGRADE.md` and the Rector set `rector/mikey179-vfsstream.php`, which upgrade code written for `mikey179/vfsstream` 1.6
 
 ### Changed

@@ -15,7 +15,6 @@ use function clearstatcache;
 use function str_contains;
 use function strlen;
 use function strncmp;
-use function time;
 
 abstract class BaseNode implements Node
 {
@@ -40,7 +39,7 @@ abstract class BaseNode implements Node
     {
         self::assertValidName($name);
 
-        $time = time();
+        $time = VfsStream::time();
         if ($permissions === null) {
             $permissions = $this->getDefaultPermissions() & ~VfsStream::umask();
         }
@@ -76,7 +75,7 @@ abstract class BaseNode implements Node
 
     protected function touchModificationTimes(): void
     {
-        $time = time();
+        $time = VfsStream::time();
         $this->lastAttributeModified = $time;
         $this->lastModified = $time;
         clearstatcache();
@@ -145,7 +144,7 @@ abstract class BaseNode implements Node
     public function chmod(int $permissions): static
     {
         $this->permissions = $permissions;
-        $this->lastAttributeModified = time();
+        $this->lastAttributeModified = VfsStream::time();
         clearstatcache();
 
         return $this;
@@ -189,7 +188,7 @@ abstract class BaseNode implements Node
     public function chown(int $user): static
     {
         $this->user = $user;
-        $this->lastAttributeModified = time();
+        $this->lastAttributeModified = VfsStream::time();
         clearstatcache();
 
         return $this;
@@ -208,7 +207,7 @@ abstract class BaseNode implements Node
     public function chgrp(int $group): static
     {
         $this->group = $group;
-        $this->lastAttributeModified = time();
+        $this->lastAttributeModified = VfsStream::time();
         clearstatcache();
 
         return $this;

@@ -123,3 +123,4 @@ The [changelog](CHANGELOG.md) lists every change.
 - `ErroneousDirectory` and `ErroneousFile` simulate failing file system operations.
 - `VfsStream::copyToFileSystem()` writes a directory to the real file system for debugging.
 - `VfsStream::setCurrentUser()` and `setCurrentGroup()` check permissions for another user or group.
+- `VfsStream::freezeTime()` gives created and changed files a fixed time.

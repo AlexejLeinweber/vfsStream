@@ -40,6 +40,7 @@ use function str_replace;
 use function strlen;
 use function strpos;
 use function substr;
+use function time;
 
 class VfsStream
 {
@@ -66,6 +67,7 @@ class VfsStream
     private static bool $dotFiles = true;
     private static int|null $currentUser = null;
     private static int|null $currentGroup = null;
+    private static int|null $frozenTime = null;
 
     /**
      * Returns the URL of the given path, with each path segment percent-encoded.
@@ -548,6 +550,30 @@ class VfsStream
      * Restores the state before the first setup: no root directory, no quota, umask 0000, dotfiles enabled and the
      * user and group of the process. The stream wrapper stays registered.
      */
+
+    /**
+     * Time vfsStream sets as modification, access and change time, as Unix timestamp.
+     */
+    public static function time(): int
+    {
+        return self::$frozenTime ?? time();
+    }
+
+    /**
+     * Stops the clock of vfsStream at the given Unix timestamp: created and changed nodes get this time until the
+     * clock is frozen at another time or unfrozen. Timestamps set explicitly, such as by touch() with a time, are
+     * kept as given.
+     */
+    public static function freezeTime(int $timestamp): void
+    {
+        self::$frozenTime = $timestamp;
+    }
+
+    public static function unfreezeTime(): void
+    {
+        self::$frozenTime = null;
+    }
+
     public static function reset(): void
     {
         StreamWrapper::reset();
@@ -555,5 +581,6 @@ class VfsStream
         self::$dotFiles = true;
         self::$currentUser = null;
         self::$currentGroup = null;
+        self::$frozenTime = null;
     }
 }

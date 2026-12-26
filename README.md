@@ -87,9 +87,26 @@ VfsStream::copyToFileSystem('/tmp/vfs-export');
 
 The target is created if it does not exist; an existing target has to be an empty directory. Permissions and modification and access times are copied, but files stay readable and directories accessible for their owner. Files above the maximum size of 1 MiB, adjustable by the third argument, get their size but no content, block devices are written as files. `VfsStream::copyFromFileSystem()` reads an export back.
 
+#### Freezing time
+
+vfsStream sets modification, access and change times from the current time, so a test that compares them depends on the clock. `VfsStream::freezeTime()` stops the clock at a fixed timestamp; files and directories created or changed afterwards get exactly that time:
+
+```php
+VfsStream::freezeTime(1_700_000_000);
+file_put_contents($root->url() . '/compiled.php', '<?php return [];');
+
+VfsStream::freezeTime(1_700_000_060);
+file_put_contents($root->url() . '/config.yaml', 'debug: true');
+
+self::assertSame(1_700_000_000, filemtime($root->url() . '/compiled.php'));
+self::assertTrue($compiler->needsRecompilation($root->url()));
+```
+
+`VfsStream::unfreezeTime()` returns to the current time. Times set explicitly, such as by `touch()` with a timestamp or `setLastModified()`, are kept as given. Only vfsStream's clock is frozen: `time()` and `new DateTime()` in the code under test still return the current time.
+
 #### Resetting global state
 
-Umask, quota, dotfile setting and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:
+Umask, quota, dotfile setting, frozen time and current user are global and survive the test that set them. `VfsStream::reset()` restores all of them and removes the root directory. To reset after every test, register the PHPUnit extension in `phpunit.xml`:
 
 ```xml
 <extensions>

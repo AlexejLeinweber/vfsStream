@@ -22,7 +22,6 @@ use function is_resource;
 use function is_string;
 use function spl_object_id;
 use function stream_get_meta_data;
-use function time;
 
 use const LOCK_EX;
 use const LOCK_NB;
@@ -111,13 +110,13 @@ class File extends BaseNode
     public function open(): void
     {
         $this->content->seek(0, SEEK_SET);
-        $this->lastAccessed = time();
+        $this->lastAccessed = VfsStream::time();
     }
 
     public function openForAppend(): void
     {
         $this->content->seek(0, SEEK_END);
-        $this->lastAccessed = time();
+        $this->lastAccessed = VfsStream::time();
     }
 
     public function openWithTruncate(): void
@@ -132,7 +131,7 @@ class File extends BaseNode
      */
     public function read(int $count): string
     {
-        $this->lastAccessed = time();
+        $this->lastAccessed = VfsStream::time();
 
         return $this->content->read($count);
     }
@@ -144,7 +143,7 @@ class File extends BaseNode
      */
     public function readUntilEnd(): string
     {
-        $this->lastAccessed = time();
+        $this->lastAccessed = VfsStream::time();
 
         return $this->content->readUntilEnd();
     }

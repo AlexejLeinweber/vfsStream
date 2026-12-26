@@ -57,9 +57,31 @@ jobs:
         shell: bash
         run: vendor/bin/phpcs --report=checkstyle -q | cs2pr
 
-  tests:
-    name: PHP ${{ matrix.php-versions }} w/ ${{ matrix.dependencies }}
+  workflows:
+    name: Workflows
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # prints the findings and fails on them instead of uploading them to code scanning
+          advanced-security: false
+
+  tests:
+    name: PHP ${{ matrix.php-versions }} w/ ${{ matrix.dependencies }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -68,12 +90,22 @@ jobs:
         include:
           - php-versions: '8.5'
             dependencies: install
+            os: ubuntu-latest
           - php-versions: '8.6'
             dependencies: install
+            os: ubuntu-latest
           - php-versions: '8.5'
             dependencies: update --prefer-lowest
+            os: ubuntu-latest
+          - php-versions: '8.5'
+            dependencies: install
+            os: windows-latest
 
     steps:
+      # Windows runners convert line endings on checkout, which changes the content of test fixtures
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +129,12 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer ${{ matrix.dependencies }} --prefer-dist --no-progress
+        env:
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        # unquoted, as the variable holds a command with options
+        run: |
+          # shellcheck disable=SC2086
+          composer $DEPENDENCIES --prefer-dist --no-progress
 
       - name: Run test suite
         run: composer run-script test
@@ -137,8 +174,10 @@ jobs:
       - name: Run test suite with coverage
         run: composer run-script test -- --coverage-text --coverage-clover coverage.xml
 
+      # the single-quoted code is PHP, so its variables are expanded by PHP, not by the shell
       - name: Check line coverage
         run: |
+          # shellcheck disable=SC2016
           php -r '
             $metrics = simplexml_load_file("coverage.xml")->project->metrics;
             $coverage = 100 * (int) $metrics["coveredstatements"] / (int) $metrics["statements"];

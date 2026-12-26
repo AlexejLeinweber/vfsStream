@@ -8,12 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
   release:
     name: GitHub release
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # to create the release
 
     steps:
       - name: Checkout

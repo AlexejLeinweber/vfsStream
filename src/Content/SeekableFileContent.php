@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Alein\VfsStream\Content;
 
 use function strlen;
-use function substr;
 
 use const SEEK_CUR;
 use const SEEK_END;
@@ -82,15 +81,8 @@ abstract class SeekableFileContent implements FileContent
 
     abstract protected function doWrite(string $data, int $offset, int $length): void;
 
-    /** @internal */
     public function position(): int
     {
         return $this->offset;
-    }
-
-    /** @internal */
-    public function readUntilEnd(): string
-    {
-        return substr($this->content(), $this->offset);
     }
 }

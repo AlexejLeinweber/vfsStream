@@ -30,7 +30,6 @@ class ExampleTest
             ->setLastModified(100)
             ->at($this->root);
         $file->content();
-        $file->position();
         $file->matchesPath('large.bin');
         $this->root->getChild('file.txt')->setLastAccessed(200);
         $this->root->getChild('file.txt')->setLastAttributeModified(300);

@@ -67,7 +67,7 @@ classes, the second one the methods called on them.
 | `getUser()`, `isOwnedByUser()` | `getOwner()`, `isOwnedBy()` |
 | `vfsStreamFile::withContent()` | `File::setContent()` |
 | `vfsStreamFile::getContent()` | `File::content()` |
-| `vfsStreamFile::getBytesRead()`, `SeekableFileContent::bytesRead()` | `position()` |
+| `SeekableFileContent::bytesRead()` | `position()` |
 | `vfsStreamDirectory::sizeSummarized()` | `Directory::totalSize()` |
 
 Methods of your own visitors that implement `visit()`, `visitFile()`, `visitDirectory()` or `visitBlockDevice()`
@@ -89,9 +89,14 @@ Remove `rector/rector` too, unless you use it otherwise.
 - **Subclasses and implementations:** all properties, parameters and return values carry native types, which
   subclasses have to repeat. The chaining methods of `Node`, such as `at()`, `chmod()` or `setLastModified()`,
   return `static`. A subclass of `BaseNode` implements `getType()` and returns a `ContentType`.
-- **Final classes:** `BlockDevice` and `Content\LargeFileContent` can not be extended.
+- **Final classes:** `VfsStream`, `StreamWrapper`, `BlockDevice`, `Content\StringBasedFileContent`,
+  `Content\LargeFileContent`, `Visitor\PrintVisitor` and `Visitor\StructureVisitor` can not be extended.
+- **Stream methods of files:** `File` has no methods to read, write, seek or lock its content, such as `open()`,
+  `read()`, `write()`, `seek()`, `eof()`, `lock()` or `getBytesRead()`. Use PHP's file functions on `$file->url()`, or
+  `$file->content()` and `$file->setContent()`; `isLocked()`, `hasSharedLock()` and `hasExclusiveLock()` remain.
 - **Removed protected members:** the protected members of `StreamWrapper`, `StructureVisitor::$current`, and
-  `Directory::updateModifications()`, `getRealChildName()` and `getChildName()`.
+  `Directory::updateModifications()`, `getRealChildName()` and `getChildName()`. The lock properties of `File` and
+  `Directory::relativePath()` are private.
 - **Named arguments:** parameters were renamed: nodes are `$node` instead of `$content`, directories `$directory`
   instead of `$dir`.
 - **Stricter input:**

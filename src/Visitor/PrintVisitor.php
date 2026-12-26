@@ -26,9 +26,9 @@ use const STDOUT;
 /**
  * Visitor which traverses a content structure recursively to print it to an output stream.
  */
-class PrintVisitor extends BaseVisitor
+final class PrintVisitor extends BaseVisitor
 {
-    protected int $depth = 0;
+    private int $depth = 0;
 
     /**
      * If no file pointer given it will fall back to STDOUT.
@@ -37,7 +37,7 @@ class PrintVisitor extends BaseVisitor
      *
      * @throws InvalidArgumentException
      */
-    public function __construct(protected $out = STDOUT)
+    public function __construct(private $out = STDOUT)
     {
         if (! is_resource($out) || get_resource_type($out) !== 'stream') {
             throw new InvalidArgumentException('Given filepointer is not a resource of type stream');
@@ -75,7 +75,7 @@ class PrintVisitor extends BaseVisitor
         return $this;
     }
 
-    protected function printContent(string $name): void
+    private function printContent(string $name): void
     {
         fwrite($this->out, str_repeat('  ', $this->depth) . '- ' . $name . "\n");
     }

@@ -17,37 +17,21 @@ use Alein\VfsStream\VfsStreamException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function in_array;
-use function stream_get_wrappers;
 use function stream_wrapper_register;
 use function stream_wrapper_unregister;
-
-/**
- * Required to be able to reset the internal state of StreamWrapper.
- */
-class TestStreamWrapper extends StreamWrapper
-{
-    public static function unregister(): void
-    {
-        if (in_array(VfsStream::SCHEME, stream_get_wrappers()) === true) {
-            stream_wrapper_unregister(VfsStream::SCHEME);
-        }
-
-        self::$registered = false;
-    }
-}
 
 class StreamWrapperAlreadyRegisteredTestCase extends TestCase
 {
     protected function tearDown(): void
     {
-        TestStreamWrapper::unregister();
+        stream_wrapper_unregister(VfsStream::SCHEME);
     }
 
     #[Test]
     public function registerOverAnotherStreamWrapperThrowsException(): void
     {
-        TestStreamWrapper::unregister();
+        StreamWrapper::register();
+        StreamWrapper::unregister();
         stream_wrapper_register(
             VfsStream::SCHEME,
             ForeignStreamWrapper::class,

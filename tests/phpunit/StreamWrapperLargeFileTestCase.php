@@ -66,7 +66,9 @@ class StreamWrapperLargeFileTestCase extends TestCase
         fseek($fp, 100 * 1024 * 1024, SEEK_SET);
         fwrite($fp, 'foobarbaz');
         fclose($fp);
-        $this->largeFile->seek((100 * 1024 * 1024) - 3, SEEK_SET);
-        self::assertSame('   foobarbaz   ', $this->largeFile->read(15));
+        $fp = fopen($this->largeFile->url(), 'rb');
+        fseek($fp, (100 * 1024 * 1024) - 3, SEEK_SET);
+        self::assertSame('   foobarbaz   ', fread($fp, 15));
+        fclose($fp);
     }
 }

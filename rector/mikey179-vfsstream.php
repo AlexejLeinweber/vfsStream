@@ -47,7 +47,7 @@ return static function (RectorConfig $rectorConfig): void {
         [
             'vfsStreamFile',
             'File',
-            ['withContent' => 'setContent', 'getContent' => 'content', 'getBytesRead' => 'position'],
+            ['withContent' => 'setContent', 'getContent' => 'content'],
         ],
         ['vfsStreamDirectory', 'Directory', ['sizeSummarized' => 'totalSize']],
         ['content\\SeekableFileContent', 'Content\\SeekableFileContent', ['bytesRead' => 'position']],

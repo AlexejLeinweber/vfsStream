@@ -18,14 +18,14 @@ use Alein\VfsStream\File;
 /**
  * Visitor which traverses a content structure recursively to create an array structure from it.
  */
-class StructureVisitor extends BaseVisitor
+final class StructureVisitor extends BaseVisitor
 {
     /**
      * collected structure of the directory currently visited
      *
      * @var array<string, string|mixed[]>
      */
-    protected array $structure = [];
+    private array $structure = [];
 
     public function __construct()
     {

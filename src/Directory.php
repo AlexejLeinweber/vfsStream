@@ -136,7 +136,7 @@ class Directory extends BaseNode implements Container
     /**
      * strips this directory's name from the start of the path, if present
      */
-    protected function relativePath(string $path): string
+    private function relativePath(string $path): string
     {
         if (Path::equal($path, $this->name) || ! $this->matchesPath($path)) {
             return $path;

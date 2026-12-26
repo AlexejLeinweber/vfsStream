@@ -30,7 +30,6 @@ class ExampleTest
             ->lastModified(100)
             ->at($this->root);
         $file->getContent();
-        $file->getBytesRead();
         $file->appliesTo('large.bin');
         $this->root->getChild('file.txt')->lastAccessed(200);
         $this->root->getChild('file.txt')->lastAttributeModified(300);

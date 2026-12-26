@@ -37,12 +37,12 @@ use const STREAM_REPORT_ERRORS;
 /**
  * Stream wrapper to mock file system requests.
  */
-class StreamWrapper
+final class StreamWrapper
 {
     /** @var resource|null */
     public $context;
 
-    protected static bool $registered = false;
+    private static bool $registered = false;
 
     private static FileSystem|null $fileSystem = null;
 

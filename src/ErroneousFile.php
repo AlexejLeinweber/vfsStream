@@ -16,7 +16,6 @@ use Alein\VfsStream\Internal\Stat;
 use function trigger_error;
 
 use const E_USER_WARNING;
-use const SEEK_SET;
 
 /**
  * File to trigger errors on specific actions.
@@ -31,116 +30,20 @@ final class ErroneousFile extends File
         parent::__construct($name, $permissions);
     }
 
-    public function open(): void
+    /**
+     * @internal
+     *
+     * @return bool whether an error is configured for the action and was triggered
+     */
+    public function triggerError(string $action): bool
     {
-        if (isset($this->errorMessages['open'])) {
-            trigger_error($this->errorMessages['open'], E_USER_WARNING);
-
-            return;
-        }
-
-        parent::open();
-    }
-
-    public function openForAppend(): void
-    {
-        if (isset($this->errorMessages['open'])) {
-            trigger_error($this->errorMessages['open'], E_USER_WARNING);
-
-            return;
-        }
-
-        parent::openForAppend();
-    }
-
-    public function openWithTruncate(): void
-    {
-        if (isset($this->errorMessages['open'])) {
-            trigger_error($this->errorMessages['open'], E_USER_WARNING);
-
-            return;
-        }
-
-        parent::openWithTruncate();
-    }
-
-    public function read(int $count): string
-    {
-        if (isset($this->errorMessages['read'])) {
-            trigger_error($this->errorMessages['read'], E_USER_WARNING);
-
-            return '';
-        }
-
-        return parent::read($count);
-    }
-
-    public function readUntilEnd(): string
-    {
-        if (isset($this->errorMessages['read'])) {
-            trigger_error($this->errorMessages['read'], E_USER_WARNING);
-
-            return '';
-        }
-
-        return parent::readUntilEnd();
-    }
-
-    public function write(string $data): int
-    {
-        if (isset($this->errorMessages['write'])) {
-            trigger_error($this->errorMessages['write'], E_USER_WARNING);
-
-            return 0;
-        }
-
-        return parent::write($data);
-    }
-
-    public function truncate(int $size): bool
-    {
-        if (isset($this->errorMessages['truncate'])) {
-            trigger_error($this->errorMessages['truncate'], E_USER_WARNING);
-
+        if (! isset($this->errorMessages[$action])) {
             return false;
         }
 
-        return parent::truncate($size);
-    }
+        trigger_error($this->errorMessages[$action], E_USER_WARNING);
 
-    public function eof(): bool
-    {
-        if (isset($this->errorMessages['eof'])) {
-            trigger_error($this->errorMessages['eof'], E_USER_WARNING);
-
-            // True on error.
-            // See: https://www.php.net/manual/en/function.feof.php#refsect1-function.feof-returnvalues
-            return true;
-        }
-
-        return parent::eof();
-    }
-
-    public function position(): int
-    {
-        if (isset($this->errorMessages['tell'])) {
-            trigger_error($this->errorMessages['tell'], E_USER_WARNING);
-
-            return 0;
-        }
-
-        return parent::position();
-    }
-
-    public function seek(int $offset, int $whence = SEEK_SET): bool
-    {
-        if (isset($this->errorMessages['seek'])) {
-            trigger_error($this->errorMessages['seek'], E_USER_WARNING);
-
-            return false;
-        }
-
-        return parent::seek($offset, $whence);
+        return true;
     }
 
     public function size(): int
@@ -152,18 +55,6 @@ final class ErroneousFile extends File
         }
 
         return parent::size();
-    }
-
-    /** @param resource|StreamWrapper $owner */
-    public function lock($owner, int $operation): bool
-    {
-        if (isset($this->errorMessages['lock'])) {
-            trigger_error($this->errorMessages['lock'], E_USER_WARNING);
-
-            return false;
-        }
-
-        return parent::lock($owner, $operation);
     }
 
     public function filemtime(): int

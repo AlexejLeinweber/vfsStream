@@ -15,34 +15,15 @@ namespace Alein\VfsStream;
 
 use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
+use Alein\VfsStream\Internal\Locks;
 use Alein\VfsStream\Internal\Path;
 
 use function clearstatcache;
-use function is_object;
-use function is_resource;
 use function is_string;
-use function spl_object_id;
-use function stream_get_meta_data;
-
-use const LOCK_EX;
-use const LOCK_NB;
-use const LOCK_SH;
-use const SEEK_END;
-use const SEEK_SET;
 
 class File extends BaseNode
 {
     private FileContent $content;
-    /**
-     * Resource id which exclusively locked this file
-     */
-    protected string|null $exclusiveLock = null;
-    /**
-     * Resources ids which currently holds shared lock to this file
-     *
-     * @var  array<string, bool>
-     */
-    protected array $sharedLock = [];
 
     public function __construct(string $name, int|null $permissions = null)
     {
@@ -102,87 +83,9 @@ class File extends BaseNode
         return $this->content->content();
     }
 
-    /** @internal */
     public function fileContent(): FileContent
     {
         return $this->content;
-    }
-
-    public function open(): void
-    {
-        $this->content->seek(0, SEEK_SET);
-        $this->lastAccessed = VfsStream::time();
-    }
-
-    public function openForAppend(): void
-    {
-        $this->content->seek(0, SEEK_END);
-        $this->lastAccessed = VfsStream::time();
-    }
-
-    public function openWithTruncate(): void
-    {
-        $this->open();
-        $this->content->truncate(0);
-        $this->touchModificationTimes();
-    }
-
-    /**
-     * Using this method changes the time when the file was last accessed.
-     */
-    public function read(int $count): string
-    {
-        $this->lastAccessed = VfsStream::time();
-
-        return $this->content->read($count);
-    }
-
-    /**
-     * Using this method changes the time when the file was last accessed.
-     *
-     * @internal
-     */
-    public function readUntilEnd(): string
-    {
-        $this->lastAccessed = VfsStream::time();
-
-        return $this->content->readUntilEnd();
-    }
-
-    /**
-     * Using this method changes the time when the file was last modified.
-     *
-     * @return  int     amount of written bytes
-     */
-    public function write(string $data): int
-    {
-        $this->touchModificationTimes();
-
-        return $this->content->write($data);
-    }
-
-    public function truncate(int $size): bool
-    {
-        $this->content->truncate($size);
-        $this->touchModificationTimes();
-
-        return true;
-    }
-
-    public function eof(): bool
-    {
-        return $this->content->eof();
-    }
-
-    /** @internal */
-    public function position(): int
-    {
-        return $this->content->position();
-    }
-
-    public function seek(int $offset, int $whence = SEEK_SET): bool
-    {
-        return $this->content->seek($offset, $whence);
     }
 
     public function size(): int
@@ -190,97 +93,25 @@ class File extends BaseNode
         return $this->content->size();
     }
 
-    /** @param resource|StreamWrapper $owner */
-    public function lock($owner, int $operation): bool
-    {
-        if ((LOCK_NB & $operation) === LOCK_NB) {
-            $operation -= LOCK_NB;
-        }
-
-        // call to lock file on the same file handler firstly releases the lock
-        $this->unlock($owner);
-
-        if ($operation === LOCK_EX) {
-            if ($this->isLocked()) {
-                return false;
-            }
-
-            $this->setExclusiveLock($owner);
-        } elseif ($operation === LOCK_SH) {
-            if ($this->hasExclusiveLock()) {
-                return false;
-            }
-
-            $this->addSharedLock($owner);
-        }
-
-        return true;
-    }
-
     /**
-     * Removes lock from file acquired by given resource
+     * whether a handle holds a lock acquired with flock(), the given one or any
      *
-     * @param resource|StreamWrapper $owner
+     * @param resource|StreamWrapper|null $owner
      */
-    public function unlock($owner): void
-    {
-        if ($this->hasExclusiveLock($owner)) {
-            $this->exclusiveLock = null;
-        }
-
-        if (! $this->hasSharedLock($owner)) {
-            return;
-        }
-
-        unset($this->sharedLock[$this->getResourceId($owner)]);
-    }
-
-    /** @param resource|StreamWrapper $owner */
-    protected function setExclusiveLock($owner): void
-    {
-        $this->exclusiveLock = $this->getResourceId($owner);
-    }
-
-    /** @param resource|StreamWrapper $owner */
-    protected function addSharedLock($owner): void
-    {
-        $this->sharedLock[$this->getResourceId($owner)] = true;
-    }
-
-    /** @param resource|StreamWrapper $owner */
     public function isLocked($owner = null): bool
     {
-        return $this->hasSharedLock($owner) || $this->hasExclusiveLock($owner);
+        return Locks::of($this)->isLocked($owner);
     }
 
-    /** @param resource|StreamWrapper $owner */
+    /** @param resource|StreamWrapper|null $owner */
     public function hasSharedLock($owner = null): bool
     {
-        if ($owner !== null) {
-            return isset($this->sharedLock[$this->getResourceId($owner)]);
-        }
-
-        return $this->sharedLock !== [];
+        return Locks::of($this)->hasSharedLock($owner);
     }
 
-    /** @param resource|StreamWrapper $owner */
-    public function getResourceId($owner): string
-    {
-        $wrapper = is_resource($owner) ? stream_get_meta_data($owner)['wrapper_data'] ?? null : $owner;
-        if (! is_object($wrapper)) {
-            throw new VfsStreamException('Locks can only be held by streams opened through vfsStream.');
-        }
-
-        return (string) spl_object_id($wrapper);
-    }
-
-    /** @param resource|StreamWrapper $owner */
+    /** @param resource|StreamWrapper|null $owner */
     public function hasExclusiveLock($owner = null): bool
     {
-        if ($owner !== null) {
-            return $this->exclusiveLock === $this->getResourceId($owner);
-        }
-
-        return $this->exclusiveLock !== null;
+        return Locks::of($this)->hasExclusiveLock($owner);
     }
 }

@@ -19,7 +19,7 @@ use function substr;
 /**
  * Default implementation for file contents based on simple strings.
  */
-class StringBasedFileContent extends SeekableFileContent implements FileContent
+final class StringBasedFileContent extends SeekableFileContent implements FileContent
 {
     public function __construct(private string $content)
     {

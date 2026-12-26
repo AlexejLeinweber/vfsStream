@@ -11,18 +11,12 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Tests\Internal;
 
-use Alein\VfsStream\Content\FileContent;
-use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
 use Alein\VfsStream\Internal\OpenedFile;
-use Alein\VfsStream\StreamWrapper;
+use Alein\VfsStream\VfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-
-use function rand;
-use function uniqid;
 
 use const SEEK_CUR;
 use const SEEK_END;
@@ -30,564 +24,353 @@ use const SEEK_SET;
 
 class OpenedFileTestCase extends TestCase
 {
-    /** @var list<array{int, int}> */
-    private array $seeks = [];
+    protected File $file;
+    protected OpenedFile $opened;
 
-    public function testFileReturnsBaseFile(): void
+    protected function setUp(): void
     {
-        $base = $this->stubBase();
-
-        self::assertSame($base, (new OpenedFile($base))->file());
+        $this->file = $this->newFile();
+        $this->opened = new OpenedFile($this->file);
     }
 
-    public function testOpenCallsBase(): void
+    protected function newFile(): File
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('open')->with();
-
-        (new OpenedFile($base))->open();
+        return VfsStream::newFile('foo');
     }
 
-    public function testOpenForAppendCallsBase(): void
+    /** reads the rest of the content without moving the position */
+    private function readRest(): string
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('openForAppend')->with();
+        $position = $this->opened->position();
+        $rest = $this->opened->read($this->file->size());
+        $this->opened->seek($position, SEEK_SET);
 
-        (new OpenedFile($base))->openForAppend();
+        return $rest;
     }
 
-    public function testOpenForAppendKeepsPositionAtStart(): void
+    #[Test]
+    public function fileReturnsBaseFile(): void
     {
-        $openedFile = new OpenedFile((new File('foo'))->setContent('content'));
-        $openedFile->openForAppend();
-
-        self::assertSame(0, $openedFile->position());
+        self::assertSame($this->file, $this->opened->file());
     }
 
-    public function testOpenWithTruncateCallsBase(): void
+    #[Test]
+    public function handlesOfOneFileKeepTheirOwnPosition(): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('openWithTruncate')->with();
+        $this->file->setContent('foobarbaz');
+        $other = new OpenedFile($this->file);
 
-        (new OpenedFile($base))->openWithTruncate();
+        $this->opened->read(3);
+
+        self::assertSame('foo', $other->read(3));
+        self::assertSame('bar', $this->opened->read(3));
+        self::assertSame(3, $other->position());
     }
 
-    public function testOpenWithTruncateChecksPosition(): void
+    #[Test]
+    public function openRewinds(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->openWithTruncate();
+        $this->file->setContent('data');
+        $this->opened->read(2);
+
+        $this->opened->open();
+
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testReadCallsBase(): void
+    #[Test]
+    public function openForAppendKeepsPositionAtStart(): void
     {
-        $bytes = rand(1, 10);
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('read')->with($bytes)->willReturn('');
+        $this->file->setContent('content');
 
-        (new OpenedFile($base))->read($bytes);
+        $this->opened->openForAppend();
+
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testReadRestoresPreviousPosition(): void
+    #[Test]
+    public function appendingHandleWritesToEndWhereverItIsPositioned(): void
     {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
+        $this->file->setContent('foo');
+        $this->opened->openForAppend();
+        $this->opened->seek(1, SEEK_SET);
 
-        $file->read(3);
-        $file->read(6);
+        $this->opened->write('bar');
 
-        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
+        self::assertSame('foobar', $this->file->content());
     }
 
-    public function testReadChecksPosition(): void
+    #[Test]
+    public function openWithTruncateRemovesContent(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->read(rand(1, 10));
+        $this->file->setContent('data');
+
+        $this->opened->openWithTruncate();
+
+        self::assertSame('', $this->file->content());
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testReadResponse(): void
+    #[Test]
+    public function openingChangesOnlyTimeOfLastAccess(): void
     {
-        $data = uniqid();
-        $base = $this->stubBase();
-        $base->method('read')->willReturn($data);
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
 
-        self::assertSame($data, (new OpenedFile($base))->read(3));
+        $this->opened->open();
+
+        self::assertSame([50, 1, 1], $this->times());
     }
 
-    public function testReadUntilEndCallsBase(): void
+    #[Test]
+    public function openingWithTruncateChangesAllTimes(): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('readUntilEnd')->with()->willReturn('');
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
 
-        (new OpenedFile($base))->readUntilEnd();
+        $this->opened->openWithTruncate();
+
+        self::assertSame([50, 50, 50], $this->times());
     }
 
-    public function testReadUntilEndRestoresPreviousPosition(): void
+    #[Test]
+    public function readingChangesOnlyTimeOfLastAccess(): void
     {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
 
-        $file->read(3);
-        $file->readUntilEnd();
+        $this->opened->read(1);
 
-        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
+        self::assertSame([50, 1, 1], $this->times());
     }
 
-    public function testReadUntilEndChecksPosition(): void
+    #[Test]
+    public function writingChangesTimesOfModification(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->readUntilEnd();
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
+
+        $this->opened->write('foo');
+
+        self::assertSame([1, 50, 50], $this->times());
     }
 
-    public function testReadUntilEndResponse(): void
+    #[Test]
+    public function truncatingChangesTimesOfModification(): void
     {
-        $data = uniqid();
-        $base = $this->stubBase();
-        $base->method('readUntilEnd')->willReturn($data);
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
 
-        self::assertSame($data, (new OpenedFile($base))->readUntilEnd());
+        $this->opened->truncate(0);
+
+        self::assertSame([1, 50, 50], $this->times());
     }
 
-    public function testWriteCallsBase(): void
+    #[Test]
+    public function seekingChangesNoTime(): void
     {
-        $data = uniqid();
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('write')->with($data)->willReturn(0);
+        $this->file->setLastAccessed(1)->setLastModified(1)->setLastAttributeModified(1);
+        VfsStream::freezeTime(50);
 
-        (new OpenedFile($base))->write($data);
+        $this->opened->seek(0, SEEK_END);
+
+        self::assertSame([1, 1, 1], $this->times());
     }
 
-    public function testWriteRestoresPreviousPosition(): void
+    /** @return array{int, int, int} access, modification and attribute modification time */
+    private function times(): array
     {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(6)));
-
-        $file->write('foobar');
-        $file->write(uniqid());
-
-        self::assertSame([[0, SEEK_SET], [6, SEEK_SET]], $this->seeks);
+        return [$this->file->fileatime(), $this->file->filemtime(), $this->file->filectime()];
     }
 
-    public function testWriteChecksPosition(): void
+    #[Test]
+    public function isAtEofWhenEmpty(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->write(uniqid());
+        self::assertTrue($this->opened->eof());
     }
 
-    public function testWriteResponse(): void
+    #[Test]
+    public function readFromEmptyFileReturnsEmptyString(): void
     {
-        $bytes = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('write')->willReturn($bytes);
-
-        self::assertSame($bytes, (new OpenedFile($base))->write(uniqid()));
+        self::assertSame('', $this->opened->read(5));
     }
 
-    public function testTruncateCallsBase(): void
+    #[Test]
+    public function readFromEmptyFileDoesNotMovePointer(): void
     {
-        $bytes = rand(1, 10);
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('truncate')->with($bytes)->willReturn(true);
-
-        (new OpenedFile($base))->truncate($bytes);
+        $this->opened->read(5);
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testTruncateRestoresPreviousPosition(): void
+    #[Test]
+    public function readPastEndMovesPointerOnlyToEnd(): void
     {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
-
-        $file->read(3);
-        $file->truncate(6);
-
-        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
+        $this->file->setContent('foo');
+        $this->opened->read(5);
+        self::assertSame(3, $this->opened->position());
     }
 
-    public function testTruncateDoesNotCheckPosition(): void
+    #[Test]
+    public function isNotAtEofWhenNotAllContentRead(): void
     {
-        // truncate does not move the pointer
-        (new OpenedFile($this->stubBase($this->contentExpectingNoPositionCheck())))->truncate(rand(1, 10));
+        $this->file->setContent('foobarbaz');
+        self::assertFalse($this->opened->eof());
     }
 
-    public function testTruncateResponse(): void
+    #[Test]
+    public function readDoesNotChangeFileSize(): void
     {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('truncate')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->truncate(rand(1, 10)));
+        $this->file->setContent('foobarbaz');
+        $this->opened->read(3);
+        self::assertSame(9, $this->file->size());
     }
 
-    public function testEofCallsBase(): void
+    #[Test]
+    public function partialReads(): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('eof')->with()->willReturn(false);
+        $this->file->setContent('foobarbaz');
+        self::assertSame('foo', $this->opened->read(3));
+        self::assertSame(3, $this->opened->position());
+        self::assertFalse($this->opened->eof());
 
-        (new OpenedFile($base))->eof();
+        self::assertSame('bar', $this->opened->read(3));
+        self::assertSame(6, $this->opened->position());
+        self::assertFalse($this->opened->eof());
+
+        self::assertSame('baz', $this->opened->read(3));
+        self::assertSame(9, $this->opened->position());
+        self::assertTrue($this->opened->eof());
     }
 
-    public function testEofRestoresPreviousPosition(): void
+    #[Test]
+    public function readAfterEofReturnsEmptyString(): void
     {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
-
-        $file->read(3);
-        $file->eof();
-
-        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
+        $this->file->setContent('foobarbaz');
+        $this->opened->read(9);
+        self::assertSame('', $this->opened->read(3));
     }
 
-    public function testEofDoesNotCheckPosition(): void
+    #[Test]
+    public function seekWithInvalidSeekCommandReturnsFalse(): void
     {
-        // eof does not move the pointer
-        (new OpenedFile($this->stubBase($this->contentExpectingNoPositionCheck())))->eof();
+        self::assertFalse($this->opened->seek(0, 55));
     }
 
-    public function testEofResponse(): void
+    /** @return iterable<array{int, int, int}> */
+    public static function seekPositions(): iterable
     {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('eof')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->eof());
+        foreach (self::seeks() as [$offset, $whence, $expected]) {
+            yield [$offset, $whence, $expected];
+        }
     }
 
-    public function testPositionCallsBase(): void
+    /** @return mixed[][] */
+    public static function seeks(): array
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('position')->with()->willReturn(0);
-
-        (new OpenedFile($base))->position();
-    }
-
-    public function testPositionRestoresPreviousPosition(): void
-    {
-        $file = new OpenedFile($this->stubBase($this->contentRecordingSeeks(3)));
-
-        $file->read(3);
-        $file->position();
-
-        self::assertSame([[0, SEEK_SET], [3, SEEK_SET]], $this->seeks);
-    }
-
-    public function testPositionResponse(): void
-    {
-        $bytes = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('position')->willReturn($bytes);
-
-        self::assertSame($bytes, (new OpenedFile($base))->position());
-    }
-
-    public function testSeekCallsBase(): void
-    {
-        $offset = rand(1, 10);
-        $whence = rand(1, 10);
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('seek')->with($offset, $whence)->willReturn(true);
-
-        (new OpenedFile($base))->seek($offset, $whence);
-    }
-
-    /** @param array{int, int} $expected */
-    #[DataProvider('sampleSeeks')]
-    public function testSeekCallsContentSeek(int $offset, int $whence, array $expected): void
-    {
-        $content = $this->createMock(FileContent::class);
-        $content->expects(self::once())->method('seek')->with(...$expected)->willReturn(true);
-        $base = $this->stubBase($content);
-        $base->method('seek')->willReturn((bool) rand(0, 1));
-
-        (new OpenedFile($base))->seek($offset, $whence);
-    }
-
-    /** @return array<string, array{offset: int, whence: int, expected: array{int, int}}> */
-    public static function sampleSeeks(): array
-    {
-        $offset = rand();
-
         return [
-            'SEEK_CUR' => [
-                'offset' => $offset,
-                'whence' => SEEK_CUR,
-                'expected' => [0, SEEK_SET],
-            ],
-            'SEEK_END' => [
-                'offset' => $offset,
-                'whence' => SEEK_END,
-                'expected' => [0, SEEK_SET],
-            ],
+            [0, SEEK_SET, 0, 'foobarbaz'],
+            [5, SEEK_SET, 5, 'rbaz'],
+            [0, SEEK_END, 0, ''],
+            [2, SEEK_END, 2, ''],
         ];
     }
 
-    public function testSeekDoesNotCallContentSeek(): void
+    #[Test]
+    #[DataProvider('seekPositions')]
+    public function seekEmptyFile(int $offset, int $whence, int $expected): void
     {
-        $content = $this->createMock(FileContent::class);
-        $content->expects(self::never())->method('seek');
-        $base = $this->stubBase($content);
-        $base->method('seek')->willReturn((bool) rand(0, 1));
-
-        (new OpenedFile($base))->seek(rand(1, 10), SEEK_SET);
+        self::assertTrue($this->opened->seek($offset, $whence));
+        self::assertSame($expected, $this->opened->position());
     }
 
-    public function testSeekChecksPosition(): void
+    #[Test]
+    public function seekEmptyFileWithSEEK_CUR(): void
     {
-        (new OpenedFile($this->stubBase($this->contentExpectingPositionCheck())))->seek(rand(1, 10), SEEK_SET);
+        $this->opened->seek(5, SEEK_SET);
+        self::assertTrue($this->opened->seek(0, SEEK_CUR));
+        self::assertSame(5, $this->opened->position());
+        self::assertTrue($this->opened->seek(2, SEEK_CUR));
+        self::assertSame(7, $this->opened->position());
     }
 
-    public function testSeekResponse(): void
+    #[Test]
+    public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
     {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('seek')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->seek(rand(1, 10), SEEK_SET));
+        self::assertFalse($this->opened->seek(-5, SEEK_SET), 'Seek before beginning of file');
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testSizeCallsBase(): void
+    #[Test]
+    #[DataProvider('seeks')]
+    public function seekRead(int $offset, int $whence, int $expected, string $remaining): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('size')->with()->willReturn(0);
+        $this->file->setContent('foobarbaz');
+        if ($whence === SEEK_END) {
+            $expected += 9;
+        }
 
-        (new OpenedFile($base))->size();
+        self::assertTrue($this->opened->seek($offset, $whence));
+        self::assertSame($remaining, $this->readRest());
+        self::assertSame($expected, $this->opened->position());
     }
 
-    public function testSizeResponse(): void
+    #[Test]
+    public function seekFileWithSEEK_CUR(): void
     {
-        $size = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('size')->willReturn($size);
-
-        self::assertSame($size, (new OpenedFile($base))->size());
+        $this->file->setContent('foobarbaz');
+        $this->opened->seek(5, SEEK_SET);
+        self::assertTrue($this->opened->seek(0, SEEK_CUR));
+        self::assertSame('rbaz', $this->readRest());
+        self::assertSame(5, $this->opened->position());
+        self::assertTrue($this->opened->seek(2, SEEK_CUR));
+        self::assertSame('az', $this->readRest());
+        self::assertSame(7, $this->opened->position());
     }
 
-    public function testLockCallsBase(): void
+    #[Test]
+    public function seekFileBeforeBeginningDoesNotChangeOffset(): void
     {
-        $resource = new StreamWrapper();
-        $operation = rand();
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('lock')->with($resource, $operation)->willReturn(true);
-
-        (new OpenedFile($base))->lock($resource, $operation);
+        $this->file->setContent('foobarbaz');
+        self::assertFalse($this->opened->seek(-5, SEEK_SET), 'Seek before beginning of file');
+        self::assertSame(0, $this->opened->position());
     }
 
-    public function testLockResponse(): void
+    #[Test]
+    public function writeReturnsAmountsOfBytesWritten(): void
     {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('lock')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->lock(new StreamWrapper(), rand()));
+        self::assertSame(3, $this->opened->write('foo'));
     }
 
-    public function testGetTypeCallsBase(): void
+    #[Test]
+    public function writeEmptyFile(): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('getType')->with()->willReturn(ContentType::File);
-
-        (new OpenedFile($base))->getType();
+        $this->opened->write('foo');
+        $this->opened->write('bar');
+        self::assertSame('foobar', $this->file->content());
     }
 
-    public function testGetTypeResponse(): void
+    #[Test]
+    public function write(): void
     {
-        $base = $this->stubBase();
-        $base->method('getType')->willReturn(ContentType::Block);
-
-        self::assertSame(ContentType::Block, (new OpenedFile($base))->getType());
+        $this->file->setContent('foobarbaz');
+        $this->opened->seek(3, SEEK_SET);
+        $this->opened->write('foo');
+        self::assertSame('foofoobaz', $this->file->content());
     }
 
-    public function testFilemtimeCallsBase(): void
+    #[Test]
+    public function truncateRemovesSuperflouosContent(): void
     {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('filemtime')->with()->willReturn(0);
-
-        (new OpenedFile($base))->filemtime();
+        $this->opened->write('lorem ipsum');
+        self::assertTrue($this->opened->truncate(5));
+        self::assertSame('lorem', $this->file->content());
     }
 
-    public function testFilemtimeResponse(): void
+    #[Test]
+    public function truncateToGreaterSizeAddsZeroBytes(): void
     {
-        $time = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('filemtime')->willReturn($time);
-
-        self::assertSame($time, (new OpenedFile($base))->filemtime());
-    }
-
-    public function testFileatimeCallsBase(): void
-    {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('fileatime')->with()->willReturn(0);
-
-        (new OpenedFile($base))->fileatime();
-    }
-
-    public function testFileatimeResponse(): void
-    {
-        $time = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('fileatime')->willReturn($time);
-
-        self::assertSame($time, (new OpenedFile($base))->fileatime());
-    }
-
-    public function testFilectimeCallsBase(): void
-    {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('filectime')->with()->willReturn(0);
-
-        (new OpenedFile($base))->filectime();
-    }
-
-    public function testFilectimeResponse(): void
-    {
-        $time = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('filectime')->willReturn($time);
-
-        self::assertSame($time, (new OpenedFile($base))->filectime());
-    }
-
-    public function testGetPermissionsCallsBase(): void
-    {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('getPermissions')->with()->willReturn(0);
-
-        (new OpenedFile($base))->getPermissions();
-    }
-
-    public function testGetPermissionsResponse(): void
-    {
-        $response = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('getPermissions')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->getPermissions());
-    }
-
-    public function testGetOwnerCallsBase(): void
-    {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('getOwner')->with()->willReturn(0);
-
-        (new OpenedFile($base))->getOwner();
-    }
-
-    public function testGetOwnerResponse(): void
-    {
-        $response = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('getOwner')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->getOwner());
-    }
-
-    public function testGetGroupCallsBase(): void
-    {
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('getGroup')->with()->willReturn(0);
-
-        (new OpenedFile($base))->getGroup();
-    }
-
-    public function testGetGroupResponse(): void
-    {
-        $response = rand(1, 10);
-        $base = $this->stubBase();
-        $base->method('getGroup')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->getGroup());
-    }
-
-    public function testIsReadableCallsBase(): void
-    {
-        $user = rand();
-        $group = rand();
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('isReadable')->with($user, $group)->willReturn(true);
-
-        (new OpenedFile($base))->isReadable($user, $group);
-    }
-
-    public function testIsReadableResponse(): void
-    {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('isReadable')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->isReadable(rand(), rand()));
-    }
-
-    public function testIsWritableCallsBase(): void
-    {
-        $user = rand();
-        $group = rand();
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('isWritable')->with($user, $group)->willReturn(true);
-
-        (new OpenedFile($base))->isWritable($user, $group);
-    }
-
-    public function testIsWritableResponse(): void
-    {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('isWritable')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->isWritable(rand(), rand()));
-    }
-
-    public function testIsExecutableCallsBase(): void
-    {
-        $user = rand();
-        $group = rand();
-        $base = $this->mockBase();
-        $base->expects(self::once())->method('isExecutable')->with($user, $group)->willReturn(true);
-
-        (new OpenedFile($base))->isExecutable($user, $group);
-    }
-
-    public function testIsExecutableResponse(): void
-    {
-        $response = (bool) rand(0, 1);
-        $base = $this->stubBase();
-        $base->method('isExecutable')->willReturn($response);
-
-        self::assertSame($response, (new OpenedFile($base))->isExecutable(rand(), rand()));
-    }
-
-    private function mockBase(FileContent|null $content = null): File&MockObject
-    {
-        $base = $this->createMock(File::class);
-        $base->method('fileContent')->willReturn($content ?? self::createStub(FileContent::class));
-
-        return $base;
-    }
-
-    private function stubBase(FileContent|null $content = null): File&Stub
-    {
-        $base = self::createStub(File::class);
-        $base->method('fileContent')->willReturn($content ?? self::createStub(FileContent::class));
-
-        return $base;
-    }
-
-    private function contentExpectingPositionCheck(): FileContent&MockObject
-    {
-        $content = $this->createMock(FileContent::class);
-        $content->expects(self::once())->method('position')->with()->willReturn(0);
-
-        return $content;
-    }
-
-    private function contentExpectingNoPositionCheck(): FileContent&MockObject
-    {
-        $content = $this->createMock(FileContent::class);
-        $content->expects(self::never())->method('position');
-
-        return $content;
-    }
-
-    /** Records every seek in $this->seeks and reports $position after each operation. */
-    private function contentRecordingSeeks(int $position): FileContent&Stub
-    {
-        $content = self::createStub(FileContent::class);
-        $content->method('seek')->willReturnCallback(function (int $offset, int $whence): bool {
-            $this->seeks[] = [$offset, $whence];
-
-            return true;
-        });
-        $content->method('position')->willReturn($position);
-
-        return $content;
+        $this->opened->write('lorem ipsum');
+        self::assertTrue($this->opened->truncate(25));
+        self::assertSame("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->file->content());
     }
 }

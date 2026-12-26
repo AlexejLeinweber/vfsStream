@@ -11,17 +11,16 @@ declare(strict_types=1);
 
 namespace Alein\VfsStream\Internal;
 
-use Alein\VfsStream\ContentType;
+use Alein\VfsStream\ErroneousFile;
 use Alein\VfsStream\File;
 use Alein\VfsStream\StreamWrapper;
+use Alein\VfsStream\VfsStream;
 
 use const SEEK_SET;
 
 /**
- * Decorator for File to allow multiple instances of a file to be open.
- *
- * It works by tracking and restoring the position in the file for each specific
- * instance created, even though the underlying file is shared.
+ * One open handle of a file: reads and writes its content and keeps the position of this handle, as the content
+ * of a file is shared by all its handles.
  *
  * @internal
  */
@@ -42,34 +41,46 @@ final class OpenedFile
 
     public function open(): void
     {
-        $this->base->open();
+        if ($this->fails('open')) {
+            return;
+        }
+
+        $this->position = 0;
+        $this->base->setLastAccessed(VfsStream::time());
     }
 
     public function openForAppend(): void
     {
         $this->appending = true;
-        $this->base->openForAppend();
+        if ($this->fails('open')) {
+            return;
+        }
+
+        $this->base->setLastAccessed(VfsStream::time());
     }
 
     public function openWithTruncate(): void
     {
-        $this->base->openWithTruncate();
-        $this->savePosition();
+        if ($this->fails('open')) {
+            return;
+        }
+
+        $this->position = 0;
+        $this->base->fileContent()->truncate(0);
+        $this->base->setLastAccessed(VfsStream::time());
+        $this->touchModificationTimes();
     }
 
     public function read(int $count): string
     {
         $this->restorePosition();
-        $data = $this->base->read($count);
-        $this->savePosition();
+        if ($this->fails('read')) {
+            $data = '';
+        } else {
+            $this->base->setLastAccessed(VfsStream::time());
+            $data = $this->base->fileContent()->read($count);
+        }
 
-        return $data;
-    }
-
-    public function readUntilEnd(): string
-    {
-        $this->restorePosition();
-        $data = $this->base->readUntilEnd();
         $this->savePosition();
 
         return $data;
@@ -79,7 +90,13 @@ final class OpenedFile
     public function write(string $data): int
     {
         $this->base->fileContent()->seek($this->writePosition(), SEEK_SET);
-        $bytes = $this->base->write($data);
+        if ($this->fails('write')) {
+            $bytes = 0;
+        } else {
+            $this->touchModificationTimes();
+            $bytes = $this->base->fileContent()->write($data);
+        }
+
         $this->savePosition();
 
         return $bytes;
@@ -93,22 +110,28 @@ final class OpenedFile
     public function truncate(int $size): bool
     {
         $this->restorePosition();
+        if ($this->fails('truncate')) {
+            return false;
+        }
 
-        return $this->base->truncate($size);
+        $this->base->fileContent()->truncate($size);
+        $this->touchModificationTimes();
+
+        return true;
     }
 
     public function eof(): bool
     {
         $this->restorePosition();
 
-        return $this->base->eof();
+        // an error counts as the end, see https://www.php.net/manual/en/function.feof.php
+        return $this->fails('eof') || $this->base->fileContent()->eof();
     }
 
     public function position(): int
     {
         $this->restorePosition();
-
-        $this->position = $this->base->position();
+        $this->position = $this->fails('tell') ? 0 : $this->base->fileContent()->position();
 
         return $this->position;
     }
@@ -119,7 +142,7 @@ final class OpenedFile
             $this->restorePosition();
         }
 
-        $success = $this->base->seek($offset, $whence);
+        $success = ! $this->fails('seek') && $this->base->fileContent()->seek($offset, $whence);
         $this->savePosition();
 
         return $success;
@@ -133,57 +156,19 @@ final class OpenedFile
     /** @param resource|StreamWrapper $owner */
     public function lock($owner, int $operation): bool
     {
-        return $this->base->lock($owner, $operation);
+        return ! $this->fails('lock') && Locks::of($this->base)->lock($owner, $operation);
     }
 
-    public function getType(): ContentType
+    /** whether the file is an ErroneousFile that triggers an error for the action */
+    private function fails(string $action): bool
     {
-        return $this->base->getType();
+        return $this->base instanceof ErroneousFile && $this->base->triggerError($action);
     }
 
-    public function filemtime(): int
+    private function touchModificationTimes(): void
     {
-        return $this->base->filemtime();
-    }
-
-    public function fileatime(): int
-    {
-        return $this->base->fileatime();
-    }
-
-    public function filectime(): int
-    {
-        return $this->base->filectime();
-    }
-
-    public function getPermissions(): int
-    {
-        return $this->base->getPermissions();
-    }
-
-    public function isReadable(int $user, int $group): bool
-    {
-        return $this->base->isReadable($user, $group);
-    }
-
-    public function isWritable(int $user, int $group): bool
-    {
-        return $this->base->isWritable($user, $group);
-    }
-
-    public function isExecutable(int $user, int $group): bool
-    {
-        return $this->base->isExecutable($user, $group);
-    }
-
-    public function getOwner(): int
-    {
-        return $this->base->getOwner();
-    }
-
-    public function getGroup(): int
-    {
-        return $this->base->getGroup();
+        $time = VfsStream::time();
+        $this->base->setLastModified($time)->setLastAttributeModified($time);
     }
 
     private function restorePosition(): void

@@ -43,7 +43,7 @@ use function strpos;
 use function substr;
 use function time;
 
-class VfsStream
+final class VfsStream
 {
     public const string SCHEME = 'vfs';
 
@@ -64,7 +64,7 @@ class VfsStream
 
     /** Permission bits of a mode, without the bits of the file type */
     private const int PERMISSION_BITS = 07777;
-    protected static int $umask = 0000;
+    private static int $umask = 0000;
     private static bool $dotFiles = true;
     private static int|null $currentUser = null;
     private static int|null $currentGroup = null;
@@ -234,7 +234,7 @@ class VfsStream
      * @param mixed[]   $structure subdirectory structure to add
      * @param Directory $baseDir   directory to add the structure to
      */
-    protected static function addStructure(array $structure, Directory $baseDir): Directory
+    private static function addStructure(array $structure, Directory $baseDir): Directory
     {
         foreach ($structure as $key => $data) {
             $name = (string) $key;

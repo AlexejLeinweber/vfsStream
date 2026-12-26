@@ -15,23 +15,14 @@ use Alein\VfsStream\Content\FileContent;
 use Alein\VfsStream\Content\StringBasedFileContent;
 use Alein\VfsStream\ContentType;
 use Alein\VfsStream\File;
-use Alein\VfsStream\StreamWrapper;
 use Alein\VfsStream\VfsStream;
 use Alein\VfsStream\VfsStreamException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
-use function fopen;
 use function uniqid;
-
-use const LOCK_EX;
-use const LOCK_NB;
-use const SEEK_CUR;
-use const SEEK_END;
-use const SEEK_SET;
 
 class FileTestCase extends TestCase
 {
@@ -42,38 +33,6 @@ class FileTestCase extends TestCase
     protected function setUp(): void
     {
         $this->file = VfsStream::newFile('foo');
-    }
-
-    #[Test]
-    public function lockIgnoresNonBlockingFlag(): void
-    {
-        $owner = new StreamWrapper();
-
-        self::assertTrue($this->file->lock($owner, LOCK_EX | LOCK_NB));
-        self::assertTrue($this->file->hasExclusiveLock($owner));
-    }
-
-    #[Test]
-    public function streamNotOpenedThroughVfsStreamCanNotHoldLock(): void
-    {
-        $this->expectException(VfsStreamException::class);
-
-        $this->file->getResourceId(fopen('php://memory', 'rb'));
-    }
-
-    #[Test]
-    public function streamNotOpenedThroughVfsStreamIsRejectedWithoutWarning(): void
-    {
-        $stream = fopen('php://memory', 'rb');
-
-        $error = self::captureLastError(function () use ($stream): void {
-            try {
-                $this->file->getResourceId($stream);
-            } catch (VfsStreamException) {
-            }
-        });
-
-        self::assertNull($error);
     }
 
     #[Test]
@@ -164,43 +123,9 @@ class FileTestCase extends TestCase
     }
 
     #[Test]
-    public function isAtEofWhenEmpty(): void
-    {
-        self::assertTrue($this->file->eof());
-    }
-
-    #[Test]
     public function fileSizeIs0WhenEmpty(): void
     {
         self::assertSame(0, $this->file->size());
-    }
-
-    #[Test]
-    public function readFromEmptyFileReturnsEmptyString(): void
-    {
-        self::assertSame('', $this->file->read(5));
-    }
-
-    #[Test]
-    public function readFromEmptyFileDoesNotMovePointer(): void
-    {
-        $this->file->read(5);
-        self::assertSame(0, $this->file->position());
-    }
-
-    #[Test]
-    public function readPastEndMovesPointerOnlyToEnd(): void
-    {
-        $this->file->setContent('foo');
-        $this->file->read(5);
-        self::assertSame(3, $this->file->position());
-    }
-
-    #[Test]
-    public function isNotAtEofWhenNotAllContentRead(): void
-    {
-        $this->file->setContent('foobarbaz');
-        self::assertFalse($this->file->eof());
     }
 
     #[Test]
@@ -208,156 +133,6 @@ class FileTestCase extends TestCase
     {
         $this->file->setContent('foobarbaz');
         self::assertSame(9, $this->file->size());
-    }
-
-    #[Test]
-    public function readDoesNotChangeFileSize(): void
-    {
-        $this->file->setContent('foobarbaz');
-        $this->file->read(3);
-        self::assertSame(9, $this->file->size());
-    }
-
-    #[Test]
-    public function partialReads(): void
-    {
-        $this->file->setContent('foobarbaz');
-        self::assertSame('foo', $this->file->read(3));
-        self::assertSame(3, $this->file->position());
-        self::assertFalse($this->file->eof());
-
-        self::assertSame('bar', $this->file->read(3));
-        self::assertSame(6, $this->file->position());
-        self::assertFalse($this->file->eof());
-
-        self::assertSame('baz', $this->file->read(3));
-        self::assertSame(9, $this->file->position());
-        self::assertTrue($this->file->eof());
-    }
-
-    #[Test]
-    public function readAfterEofReturnsEmptyString(): void
-    {
-        $this->file->setContent('foobarbaz');
-        $this->file->read(9);
-        self::assertSame('', $this->file->read(3));
-    }
-
-    #[Test]
-    public function seekWithInvalidSeekCommandReturnsFalse(): void
-    {
-        self::assertFalse($this->file->seek(0, 55));
-    }
-
-    #[Test]
-    public function seekWithoutWhenceDefaultsToSeekSet(): void
-    {
-        $this->file->setContent('foobarbaz');
-        $this->file->seek(5, SEEK_SET);
-        self::assertTrue($this->file->seek(3));
-        self::assertSame('barbaz', $this->file->readUntilEnd());
-    }
-
-    /** @return iterable<array{int, int, int}> */
-    public static function seekPositions(): iterable
-    {
-        foreach (self::seeks() as [$offset, $whence, $expected]) {
-            yield [$offset, $whence, $expected];
-        }
-    }
-
-    /** @return mixed[][] */
-    public static function seeks(): array
-    {
-        return [
-            [0, SEEK_SET, 0, 'foobarbaz'],
-            [5, SEEK_SET, 5, 'rbaz'],
-            [0, SEEK_END, 0, ''],
-            [2, SEEK_END, 2, ''],
-        ];
-    }
-
-    #[Test]
-    #[DataProvider('seekPositions')]
-    public function seekEmptyFile(int $offset, int $whence, int $expected): void
-    {
-        self::assertTrue($this->file->seek($offset, $whence));
-        self::assertSame($expected, $this->file->position());
-    }
-
-    #[Test]
-    public function seekEmptyFileWithSEEK_CUR(): void
-    {
-        $this->file->seek(5, SEEK_SET);
-        self::assertTrue($this->file->seek(0, SEEK_CUR));
-        self::assertSame(5, $this->file->position());
-        self::assertTrue($this->file->seek(2, SEEK_CUR));
-        self::assertSame(7, $this->file->position());
-    }
-
-    #[Test]
-    public function seekEmptyFileBeforeBeginningDoesNotChangeOffset(): void
-    {
-        self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        self::assertSame(0, $this->file->position());
-    }
-
-    #[Test]
-    #[DataProvider('seeks')]
-    public function seekRead(int $offset, int $whence, int $expected, string $remaining): void
-    {
-        $this->file->setContent('foobarbaz');
-        if ($whence === SEEK_END) {
-            $expected += 9;
-        }
-
-        self::assertTrue($this->file->seek($offset, $whence));
-        self::assertSame($remaining, $this->file->readUntilEnd());
-        self::assertSame($expected, $this->file->position());
-    }
-
-    #[Test]
-    public function seekFileWithSEEK_CUR(): void
-    {
-        $this->file->setContent('foobarbaz');
-        $this->file->seek(5, SEEK_SET);
-        self::assertTrue($this->file->seek(0, SEEK_CUR));
-        self::assertSame('rbaz', $this->file->readUntilEnd());
-        self::assertSame(5, $this->file->position());
-        self::assertTrue($this->file->seek(2, SEEK_CUR));
-        self::assertSame('az', $this->file->readUntilEnd());
-        self::assertSame(7, $this->file->position());
-    }
-
-    #[Test]
-    public function seekFileBeforeBeginningDoesNotChangeOffset(): void
-    {
-        $this->file->setContent('foobarbaz');
-        self::assertFalse($this->file->seek(-5, SEEK_SET), 'Seek before beginning of file');
-        self::assertSame(0, $this->file->position());
-    }
-
-    #[Test]
-    public function writeReturnsAmountsOfBytesWritten(): void
-    {
-        self::assertSame(3, $this->file->write('foo'));
-    }
-
-    #[Test]
-    public function writeEmptyFile(): void
-    {
-        $this->file->write('foo');
-        $this->file->write('bar');
-        self::assertSame('foobar', $this->file->content());
-    }
-
-    #[Test]
-    public function write(): void
-    {
-        $this->file->setContent('foobarbaz');
-        $this->file->seek(3, SEEK_SET);
-        $this->file->write('foo');
-        self::assertSame('foofoobaz', $this->file->content());
     }
 
     #[Test]
@@ -413,22 +188,6 @@ class FileTestCase extends TestCase
         $this->file->chgrp(VfsStream::GROUP_USER_1);
         self::assertSame(VfsStream::GROUP_USER_1, $this->file->getGroup());
         self::assertTrue($this->file->isOwnedByGroup(VfsStream::GROUP_USER_1));
-    }
-
-    #[Test]
-    public function truncateRemovesSuperflouosContent(): void
-    {
-        $this->file->write('lorem ipsum');
-        self::assertTrue($this->file->truncate(5));
-        self::assertSame('lorem', $this->file->content());
-    }
-
-    #[Test]
-    public function truncateToGreaterSizeAddsZeroBytes(): void
-    {
-        $this->file->write('lorem ipsum');
-        self::assertTrue($this->file->truncate(25));
-        self::assertSame("lorem ipsum\0\0\0\0\0\0\0\0\0\0\0\0\0\0", $this->file->content());
     }
 
     #[Test]

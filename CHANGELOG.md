@@ -8,6 +8,16 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ## [Unreleased]
 
+### Added
+
+- `README.md` names the public API that later 1.x versions keep compatible: everything outside the namespace `Alein\VfsStream\Internal` that is not marked `@internal`
+
+### Changed
+
+- **BC break:** `File` has no stream methods anymore: `open()`, `openForAppend()`, `openWithTruncate()`, `read()`, `readUntilEnd()`, `write()`, `truncate()`, `eof()`, `position()`, `seek()`, `lock()`, `unlock()` and `getResourceId()` are gone, as reading and writing through them moved the position that all open handles of the file share; use PHP's file functions on `$file->url()`, which also update the times of the file like before
+- **BC break:** `VfsStream`, `StreamWrapper`, `Content\StringBasedFileContent`, `Visitor\PrintVisitor` and `Visitor\StructureVisitor` are final, and the protected members `File::$exclusiveLock`, `File::$sharedLock`, `File::setExclusiveLock()`, `File::addSharedLock()` and `Directory::relativePath()` are private
+- **BC break:** `Content\FileContent` has no method `readUntilEnd()` anymore; its method `position()` and `File::fileContent()` are part of the public API
+
 ## [1.0.0-alpha4] - 2026-12-26
 
 ### Added

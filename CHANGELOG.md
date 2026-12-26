@@ -10,11 +10,13 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ### Added
 
+- `VfsStream::setup()` and `VfsStream::create()` accept any node in a structure, such as a `Directory` created with permissions or an `ErroneousDirectory`, not only a `File`
 - Add `VfsStream::freezeTime()`, `VfsStream::unfreezeTime()` and `VfsStream::time()`: created and changed nodes get the frozen time instead of the current time, and `VfsStream::reset()` unfreezes it
 - Add `UPGRADE.md` and the Rector set `rector/mikey179-vfsstream.php`, which upgrade code written for `mikey179/vfsstream` 1.6
 
 ### Changed
 
+- **BC break:** `VfsStream::setup()` and `VfsStream::create()` throw an `InvalidArgumentException` for a node whose key in the structure is neither its name nor an integer; the key was ignored
 - **BC break:** `at()`, `chmod()`, `chown()`, `chgrp()`, `setLastModified()`, `setLastAccessed()` and `setLastAttributeModified()` of `Node` and `BaseNode` and `File::setContent()` declare `static` as return type, so a chain keeps the type of the node; implementations of `Node` have to declare `static` as well
 
 ## [1.0.0-alpha3] - 2026-12-25

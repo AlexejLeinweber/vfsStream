@@ -98,7 +98,7 @@ Remove `rector/rector` too, unless you use it otherwise.
   - File names must not be empty and must not contain a `/`.
   - `setContent()` accepts only a string or a `FileContent`.
   - `VfsStream::setup()` and `VfsStream::create()` reject structure values other than arrays, strings,
-    `FileContent` and `File`.
+    `FileContent` and nodes, and the key of a node must be its name or an integer.
   - `copyFromFileSystem()` throws a `VfsStreamException` for a file it can not read.
 
 ## 5. Behaviour that may change test results

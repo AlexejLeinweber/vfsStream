@@ -43,6 +43,24 @@ final class ExampleTest extends TestCase
 
 More examples, such as simulating failures or checking file permissions, are in [examples](examples).
 
+#### Creating a structure
+
+The third argument of `VfsStream::setup()` describes the content of the root directory: an array becomes a directory, a string a file with this content. Where permissions, owner or times matter, put a node instead, with its name as key; `VfsStream::create()` fills a directory node with its own structure:
+
+```php
+$root = VfsStream::setup('root', null, [
+    'composer.json' => '{}',
+    'config.php' => VfsStream::newFile('config.php', 0400)
+        ->setContent('<?php return [];')
+        ->chown(VfsStream::OWNER_USER_1),
+    'cache' => VfsStream::create(
+        ['old.cache' => VfsStream::newFile('old.cache')->setLastModified(1_700_000_000)],
+        VfsStream::newDirectory('cache', 0500),
+    ),
+    'logs' => VfsStream::newErroneousDirectory('logs', ['create' => 'No space left on device']),
+]);
+```
+
 #### Simulating errors
 
 `VfsStream::newErroneousFile()` and `VfsStream::newErroneousDirectory()` create nodes that trigger a warning with the given message and fail on the given actions, for example to test how code handles a directory it can not write to:

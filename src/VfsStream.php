@@ -151,10 +151,12 @@ class VfsStream
      * </pre>
      * Arrays will become directories with their key as directory name, and
      * strings becomes files with their key as file name and their value as file
-     * content. Values of any other type than array, string, FileContent or File
-     * are rejected.
+     * content. A Node, such as a File or a Directory created with permissions,
+     * owner or times, is added as it is; its key is its name or an integer.
+     * Values of any other type than array, string, FileContent or Node are
+     * rejected.
      *
-     * @param array<string, mixed> $structure directory structure to add under root directory
+     * @param array<string|int, mixed> $structure directory structure to add under root directory
      *
      * @throws InvalidArgumentException When the structure contains a value no directory or file can be created from.
      */
@@ -198,15 +200,17 @@ class VfsStream
      * </pre>
      * Arrays will become directories with their key as directory name, and
      * strings becomes files with their key as file name and their value as file
-     * content. Values of any other type than array, string, FileContent or File
-     * are rejected.
+     * content. A Node, such as a File or a Directory created with permissions,
+     * owner or times, is added as it is; its key is its name or an integer.
+     * Values of any other type than array, string, FileContent or Node are
+     * rejected.
      *
      * If no baseDir is given it will try to add the structure to the existing
      * root directory without replacing existing childs except those with equal
      * names.
      *
-     * @param array<string, mixed> $structure directory structure to add under root directory
-     * @param Directory|null       $baseDir   base directory to add structure to
+     * @param array<string|int, mixed> $structure directory structure to add under root directory
+     * @param Directory|null           $baseDir   base directory to add structure to
      *
      * @throws InvalidArgumentException When no base directory is available or the structure contains a value
      *                                  no directory or file can be created from.
@@ -230,9 +234,19 @@ class VfsStream
      */
     protected static function addStructure(array $structure, Directory $baseDir): Directory
     {
-        foreach ($structure as $name => $data) {
-            $name = (string) $name;
-            if (is_array($data) === true) {
+        foreach ($structure as $key => $data) {
+            $name = (string) $key;
+            if ($data instanceof Node) {
+                if (is_string($key) && $key !== $data->getName()) {
+                    throw new InvalidArgumentException(sprintf(
+                        'Can not create "%s" from a node named "%s": the key of a node must be its name or an integer.',
+                        $key,
+                        $data->getName(),
+                    ));
+                }
+
+                $baseDir->addChild($data);
+            } elseif (is_array($data) === true) {
                 self::addStructure($data, self::newDirectory($name)->at($baseDir));
             } elseif (is_string($data) === true) {
                 $matches = null;
@@ -244,11 +258,9 @@ class VfsStream
                 }
             } elseif ($data instanceof FileContent) {
                 self::newFile($name)->setContent($data)->at($baseDir);
-            } elseif ($data instanceof File) {
-                $baseDir->addChild($data);
             } else {
                 throw new InvalidArgumentException(sprintf(
-                    'Can not create "%s": expected an array, a string, a FileContent or a File, got %s.',
+                    'Can not create "%s": expected an array, a string, a FileContent or a Node, got %s.',
                     $name,
                     get_debug_type($data),
                 ));

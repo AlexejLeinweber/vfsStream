@@ -26,7 +26,12 @@ use PHPUnit\Framework\TestCase;
 
 use function dirname;
 use function file_exists;
+use function file_get_contents;
+use function filegroup;
+use function filemtime;
+use function fileowner;
 use function fileperms;
+use function mkdir;
 use function realpath;
 
 use const DIRECTORY_SEPARATOR;
@@ -531,6 +536,70 @@ class VfsStreamTestCase extends TestCase
     }
 
     #[Test]
+    public function createAddsDirectoryObjectsWithTheirPermissions(): void
+    {
+        $root = VfsStream::setup('root', null, ['private' => VfsStream::newDirectory('private', 0700)]);
+
+        self::assertSame(0700, $root->getChild('private')?->getPermissions());
+    }
+
+    #[Test]
+    public function createAddsStructureBelowDirectoryObjects(): void
+    {
+        $root = VfsStream::setup('root', null, [
+            'private' => VfsStream::create(['key.pem' => 'secret'], VfsStream::newDirectory('private', 0700)),
+        ]);
+
+        self::assertSame('secret', file_get_contents($root->url() . '/private/key.pem'));
+    }
+
+    #[Test]
+    public function createKeepsMetadataOfNodeObjects(): void
+    {
+        $root = VfsStream::setup('root', null, [
+            'config.php' => VfsStream::newFile('config.php', 0400)
+                ->chown(VfsStream::OWNER_USER_1)
+                ->chgrp(VfsStream::GROUP_USER_1)
+                ->setLastModified(100)
+                ->setContent('<?php return [];'),
+        ]);
+        $url = $root->url() . '/config.php';
+
+        self::assertSame(
+            [0100400, VfsStream::OWNER_USER_1, VfsStream::GROUP_USER_1, 100, '<?php return [];'],
+            [
+                fileperms($url),
+                fileowner($url),
+                filegroup($url),
+                filemtime($url),
+                $root->getChild('config.php')?->content(),
+            ],
+        );
+    }
+
+    #[Test]
+    public function createAddsErroneousNodes(): void
+    {
+        $root = VfsStream::setup('root', null, [
+            'broken' => VfsStream::newErroneousDirectory('broken', ['create' => 'No space left on device']),
+        ]);
+
+        self::assertFalse(@mkdir($root->url() . '/broken/sub'));
+    }
+
+    #[Test]
+    public function createThrowsExceptionWhenKeyDiffersFromNameOfNodeObject(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Can not create "config.php" from a node named "other.php": '
+                . 'the key of a node must be its name or an integer.',
+        );
+
+        VfsStream::setup('root', null, ['config.php' => VfsStream::newFile('other.php')]);
+    }
+
+    #[Test]
     public function createHandlesLargeFileContentObjects(): void
     {
         $structure = [
@@ -550,7 +619,7 @@ class VfsStreamTestCase extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Can not create "count.txt": expected an array, a string, a FileContent or a File, got int.',
+            'Can not create "count.txt": expected an array, a string, a FileContent or a Node, got int.',
         );
 
         VfsStream::setup('root', null, ['dir' => ['count.txt' => 123]]);

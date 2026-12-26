@@ -8,6 +8,8 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 
 ## [Unreleased]
 
+## [1.0.0-alpha4] - 2026-12-26
+
 ### Added
 
 - Add `VfsStream::setCaseSensitive()` and `VfsStream::isCaseSensitive()`: without case sensitivity a path finds an entry in any case of its ASCII letters, while the entry keeps the name it was created with, like on the default file systems of macOS and Windows
@@ -143,7 +145,8 @@ This project continues [bovigo/vfsStream](https://github.com/bovigo/vfsStream) f
 - **BC break:** Removed the protected property `BaseNode::$type`; `File`, `BlockDevice` and `Directory` implement `getType()`, other subclasses of `BaseNode` have to implement it themselves
 - **BC break:** The protected methods `Directory::updateModifications()`, `Directory::getRealChildName()` and `Directory::getChildName()` are replaced by `touchModificationTimes()` and `relativePath()`
 
-[unreleased]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha3...HEAD
+[unreleased]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha4...HEAD
+[1.0.0-alpha4]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha3...v1.0.0-alpha4
 [1.0.0-alpha3]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha2...v1.0.0-alpha3
 [1.0.0-alpha2]: https://github.com/AlexejLeinweber/vfsStream/compare/v1.0.0-alpha1...v1.0.0-alpha2
 [1.0.0-alpha1]: https://github.com/AlexejLeinweber/vfsStream/releases/tag/v1.0.0-alpha1
